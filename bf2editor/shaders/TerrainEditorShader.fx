@@ -62,27 +62,27 @@ texture Tex5 : TEXLAYER5;
 texture Tex6 : TEXLAYER6;
 texture Tex7 : TEXLAYER7;
 
-#define CREATE_SAMPLER(SAMPLER_TYPE, SAMPLER_NAME, TEXTURE, FILTER, ADDRESS) \
+#define CREATE_SAMPLER(SAMPLER_TYPE, SAMPLER_NAME, TEXTURE, MIN_FILTER, MAG_FILTER, MIP_FILTER, ADDRESS) \
 	sampler SAMPLER_NAME = sampler_state \
 	{ \
 		Texture = (TEXTURE); \
-		MinFilter = FILTER; \
-		MagFilter = FILTER; \
-		MipFilter = LINEAR; \
+		MinFilter = MIN_FILTER; \
+		MagFilter = MAG_FILTER; \
+		MipFilter = MIP_FILTER; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
 		MaxAnisotropy = PR_MAX_ANISOTROPY; \
 	};
 
-CREATE_SAMPLER(sampler, SampleTex0, Tex0, LINEAR, CLAMP)
-CREATE_SAMPLER(sampler, SampleTex0Point, Tex0, POINT, CLAMP)
-CREATE_SAMPLER(sampler, SampleTex1, Tex1, LINEAR, CLAMP)
-CREATE_SAMPLER(sampler, SampleTex1Wrap, Tex1, LINEAR, WRAP)
-CREATE_SAMPLER(sampler, SampleTex2, Tex2, LINEAR, CLAMP)
-CREATE_SAMPLER(sampler, SampleTex3Wrap, Tex3, LINEAR, WRAP)
-CREATE_SAMPLER(sampler, SampleTex4, Tex4, LINEAR, CLAMP)
-CREATE_SAMPLER(sampler, SampleTex5, Tex5, LINEAR, CLAMP)
-CREATE_SAMPLER(samplerCUBE, SampleTex7Cube, Tex7, LINEAR, WRAP)
+CREATE_SAMPLER(sampler, SampleTex0, Tex0, LINEAR, LINEAR, LINEAR, CLAMP)
+CREATE_SAMPLER(sampler, SampleTex0Point, Tex0, POINT, POINT, POINT, CLAMP)
+CREATE_SAMPLER(sampler, SampleTex1, Tex1, LINEAR, LINEAR, LINEAR, CLAMP)
+CREATE_SAMPLER(sampler, SampleTex1Wrap, Tex1, ANISOTROPIC, LINEAR, LINEAR, WRAP)
+CREATE_SAMPLER(sampler, SampleTex2, Tex2, LINEAR, LINEAR, LINEAR, CLAMP)
+CREATE_SAMPLER(sampler, SampleTex3Wrap, Tex3, ANISOTROPIC, LINEAR, LINEAR, WRAP)
+CREATE_SAMPLER(sampler, SampleTex4, Tex4, LINEAR, LINEAR, LINEAR, CLAMP)
+CREATE_SAMPLER(sampler, SampleTex5, Tex5, LINEAR, LINEAR, LINEAR, CLAMP)
+CREATE_SAMPLER(samplerCUBE, SampleTex7Cube, Tex7, LINEAR, LINEAR, LINEAR, WRAP)
 
 struct APP2VS
 {
@@ -325,9 +325,9 @@ float4 GetTerrainLights(sampler SampleLightMap, float2 Tex, float4 Color)
 
 float GetLerpValue(float3 WorldPos)
 {
-	float Boundary = 100.0;
+	float Boundary = 200.0;
 	float CameraDistance = length(WorldPos - _CameraPos);
-	return smoothstep(Boundary, 0.0, CameraDistance);
+	return smoothstep(0.0, Boundary, CameraDistance);
 }
 
 PS2FB GetEditorDetailTextured(VS2PS_EditorDetail Input, bool UseEnvMap, bool ColorOnly)

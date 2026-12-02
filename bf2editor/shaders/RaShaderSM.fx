@@ -173,7 +173,7 @@ VS2PS VS_SkinnedMesh(APP2VS Input)
 	#else
 		Output.WorldNormal = SkinnedWorldNormal;
 	#endif
-	Output.WorldPos = SkinnedWorldPos;
+	Output.WorldPos = float4(SkinnedWorldPos.xyz, Output.HPos.w);
 
 	// Output Depth
 	#if PR_LOG_DEPTH
@@ -320,7 +320,7 @@ PS2FB PS_SkinnedMesh(VS2PS Input)
 
 	Output.Color = OutputColor;
 	#if !_POINTLIGHT_
-		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, WorldSpaceCamPos.xyz));
+		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, WorldSpaceCamPos));
 	#endif
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 

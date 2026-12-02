@@ -58,7 +58,7 @@
 	void RDirectXTK_LinearToSRGBEst(inout float4 Color)
 	{
 		#if defined(PR_LINEARLIGHTING)
-			Color = (Color <= 0.0031308) ? 12.92 * Color : 1.055 * pow(Color, 1.0 / 2.4) - 0.055;
+			Color.rgb = (Color.rgb <= 0.0031308) ? 12.92 * Color.rgb : 1.055 * pow(Color.rgb, 1.0 / 2.4) - 0.055;
 		#endif
 	}
 
