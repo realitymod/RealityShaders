@@ -131,7 +131,8 @@
 
 		float2 FogValues = (FogDistance * FogRange.xy) + FogRange.zw;
 		float Close = max(FogValues.y, FogColor.a);
-		float Far = pow(FogValues.x, 3.0);
+		float SafeFar = max(FogValues.x, 0.0);
+		float Far = SafeFar * SafeFar * SafeFar;
 		return smoothstep(0.0, 1.0, Close - Far);
 	}
 

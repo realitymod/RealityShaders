@@ -201,4 +201,12 @@
 		return MorphPosition(WorldPos, Input.MorphDelta, Input.Pos0.z);
 	}
 
+	float3 GetBlendValue(float3 WorldNormal)
+	{
+		float3 BlendValue = smoothstep(_BlendMod, 1.0, abs(WorldNormal));
+		float BlendSum = dot(1.0, BlendValue);
+		BlendValue = (BlendSum == 0.0) ? (1.0 / 3.0) : saturate(BlendValue / BlendSum);
+		return BlendValue;
+	}
+
 #endif

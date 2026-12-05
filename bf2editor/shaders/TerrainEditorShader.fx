@@ -330,6 +330,14 @@ float GetLerpValue(float3 WorldPos)
 	return smoothstep(0.0, Boundary, CameraDistance);
 }
 
+float3 GetBlendValue(float3 WorldNormal)
+{
+	float3 BlendValue = smoothstep(_BlendMod, 1.0, abs(WorldNormal));
+	float BlendSum = dot(1.0, BlendValue);
+	BlendValue = (BlendSum == 0.0) ? (1.0 / 3.0) : saturate(BlendValue / BlendSum);
+	return BlendValue;
+}
+
 PS2FB GetEditorDetailTextured(VS2PS_EditorDetail Input, bool UseEnvMap, bool ColorOnly)
 {
 	PS2FB Output = (PS2FB)0;
@@ -337,21 +345,19 @@ PS2FB GetEditorDetailTextured(VS2PS_EditorDetail Input, bool UseEnvMap, bool Col
 	float4 WorldPos = Input.Pos;
 	float3 WorldNormal = normalize(Input.Normal.xyz);
 	float LerpValue = GetLerpValue(WorldPos.xyz);
-	float ScaledLerpValue = saturate((LerpValue * 0.5) + 0.5);
+	float ScaledLerpValue = LerpValue;
 	float WaterLerp = saturate((_WaterHeight - WorldPos.y) / 3.0);
 
-	float3 BlendValue = smoothstep(_BlendMod, 1.0, abs(WorldNormal));
-	BlendValue = saturate(BlendValue / dot(1.0, BlendValue));
-
+	float3 BlendValue = GetBlendValue(WorldNormal);
 	float4 Component = tex2D(SampleTex2, Input.Tex0.zw);
 	float ChartContribution = dot(Component.xyz, _ComponentSelector.xyz);
 
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0.zw));
 	float4 LowComponent = tex2D(SampleTex5, Input.Tex0.zw);
 	float4 YPlaneDetailmap = tex2D(SampleTex1Wrap, Input.YPlaneTex.zw);
-	float3 YPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.YPlaneTex.xy);
-	float3 XPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.XPlaneTex);
-	float3 ZPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.ZPlaneTex);
+	float3 YPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.YPlaneTex.xy).rgb;
+	float3 XPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.XPlaneTex).rgb;
+	float3 ZPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.ZPlaneTex).rgb;
 	float EnvMapScale = YPlaneDetailmap.a;
 
 	float Blue = 0.0;
@@ -404,11 +410,12 @@ PS2FB GetEditorDetailTexturedPlaneMapping(VS2PS_EditorDetailPlaneMapping Input, 
 	float4 WorldPos = Input.Pos;
 	float3 WorldNormal = normalize(Input.Normal);
 	float LerpValue = GetLerpValue(WorldPos.xyz);
-	float ScaledLerpValue = saturate((LerpValue * 0.5) + 0.5);
+	float ScaledLerpValue = LerpValue;
 	float WaterLerp = saturate((_WaterHeight - WorldPos.y) / 3.0);
 
 	float3 BlendValue = smoothstep(_BlendMod, 1.0, abs(WorldNormal));
-	BlendValue = saturate(BlendValue / dot(1.0, BlendValue));
+	float BlendSum = dot(1.0, BlendValue);
+	BlendValue = (BlendSum == 0.0) ? (1.0 / 3.0) : saturate(BlendValue / BlendSum);
 
 	float4 Component = tex2D(SampleTex2, Input.Tex0.zw);
 	float ChartContribution = dot(Component.xyz, _ComponentSelector.xyz);
@@ -418,9 +425,9 @@ PS2FB GetEditorDetailTexturedPlaneMapping(VS2PS_EditorDetailPlaneMapping Input, 
 	float4 YPlaneDetailmap = tex2D(SampleTex1Wrap, Input.YPlaneTex.xy);
 	float4 XPlaneDetailmap = tex2D(SampleTex1Wrap, Input.XPlaneTex.xy);
 	float4 ZPlaneDetailmap = tex2D(SampleTex1Wrap, Input.ZPlaneTex.xy);
-	float3 YPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.YPlaneTex.zw);
-	float3 XPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.XPlaneTex.zw);
-	float3 ZPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.ZPlaneTex.zw);
+	float3 YPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.YPlaneTex.zw).rgb;
+	float3 XPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.XPlaneTex.zw).rgb;
+	float3 ZPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.ZPlaneTex.zw).rgb;
 	float EnvMapScale = YPlaneDetailmap.a;
 
 	float Blue = 0.0;
@@ -1142,7 +1149,8 @@ PS2FB PS_SET(VS2PS_SET Input)
 	float WaterLerp = saturate((_WaterHeight - WorldPos.y) / 3.0);
 
 	float3 BlendValue = smoothstep(_BlendMod, 1.0, abs(WorldNormal));
-	BlendValue = saturate(BlendValue / dot(1.0, BlendValue));
+	float BlendSum = dot(1.0, BlendValue);
+	BlendValue = (BlendSum == 0.0) ? (1.0 / 3.0) : saturate(BlendValue / BlendSum);
 
 	SurroundingTerrain ST = GetSurroundingTerrain(WorldPos.xyz, Input.Tex0);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.BiTex.zw));

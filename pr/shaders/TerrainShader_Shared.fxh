@@ -243,9 +243,7 @@ RGraphics_PS2FB PS_Shared_LowDetail(VS2PS_Shared_LowDetail Input)
 	float3 WorldPos = Input.Pos.xyz;
 	float3 Normals = normalize(Input.Normal);
 
-	float3 BlendValue = smoothstep(_BlendMod, 1.0, abs(Normals));
-	BlendValue = saturate(BlendValue / dot(1.0, BlendValue));
-
+	float3 BlendValue = GetBlendValue(Normals);
 	float4 AccumLights = tex2Dproj(SampleTex1_Clamp, Input.LightTex);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy));
 	float4 LowComponent = tex2D(SampleTex5_Clamp, Input.Tex0.zw);
@@ -507,9 +505,7 @@ RGraphics_PS2FB PS_Shared_ST_Normal(VS2PS_Shared_ST_Normal Input)
 	float3 WorldPos = Input.Pos.xyz;
 	float3 WorldNormal = normalize(Input.Normal);
 
-	float3 BlendValue = smoothstep(_BlendMod, 1.0, abs(WorldNormal));
-	BlendValue = saturate(BlendValue / dot(1.0, BlendValue));
-
+	float3 BlendValue = GetBlendValue(WorldNormal);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy));
 	float4 LowComponent = tex2D(SampleTex5_Clamp, Input.Tex0.zw);
 	float4 YPlaneLowDetailmap = RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.YPlaneTex);

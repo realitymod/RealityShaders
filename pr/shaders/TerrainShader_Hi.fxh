@@ -75,7 +75,7 @@ VS2PS_FullDetail_Hi VS_FullDetail_Hi(APP2VS_Shared Input)
 
 	// tl: uncompress normal
 	Output.Normal.xyz = RGraphics_ConvertUNORMtoSNORM_FLT3(Input.Normal);
-	Output.Tex0.xy = (YPlaneTex * _ColorLightTex.x) + _ColorLightTex.y;
+	Output.Tex0.xy = ((Input.Pos0.xy * _ScaleBaseUV) * _ColorLightTex.x) + _ColorLightTex.y;
 	Output.Tex0.zw = (YPlaneTex * _DetailTex.x) + _DetailTex.y;
 	Output.LightTex = ProjToLighting(Output.HPos);
 
@@ -101,28 +101,26 @@ RGraphics_PS2FB FullDetail_Hi(VS2PS_FullDetail_Hi Input, uniform bool UseMounten
 	float Depth = Input.Normal.w;
 
 	float LerpValue = GetLerpValue(WorldPos.xyz, _CameraPos.xyz);
-	float ScaledLerpValue = saturate(RGraphics_ConvertSNORMtoUNORM_FLT1(LerpValue));
+	float ScaledLerpValue = LerpValue;
 
 	float4 AccumLights = tex2Dproj(SampleTex1_Clamp, Input.LightTex);
 	float4 Component = tex2D(SampleTex2_Clamp, Input.Tex0.zw);
 
-	float3 BlendValue = smoothstep(_BlendMod, 1.0, abs(WorldNormal));
-	BlendValue = saturate(BlendValue / dot(1.0, BlendValue));
-
+	float3 BlendValue = GetBlendValue(WorldNormal);
 	float3 TerrainLights = Ra_GetUnpackedAccumulatedLight(AccumLights, _SunColor);
 	float ChartContribution = dot(Component.xyz, _ComponentSelector.xyz);
 
 	#if defined(LIGHTONLY)
 		float3 OutputColor = TerrainLights;
 	#else
-		float3 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy));
+		float3 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy)).rgb;
 		float4 LowComponent = tex2D(SampleTex5_Clamp, Input.Tex0.zw);
 		float4 YPlaneDetailmap = tex2D(SampleTex3_Wrap, Input.YPlaneTex.xy);
 		float4 XPlaneDetailmap = tex2D(SampleTex6_Wrap, Input.XPlaneTex.xy);
 		float4 ZPlaneDetailmap = tex2D(SampleTex6_Wrap, Input.ZPlaneTex.xy);
-		float3 YPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.YPlaneTex.zw);
-		float3 XPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.XPlaneTex.zw);
-		float3 ZPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.ZPlaneTex.zw);
+		float3 YPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.YPlaneTex.zw).rgb;
+		float3 XPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.XPlaneTex.zw).rgb;
+		float3 ZPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.ZPlaneTex.zw).rgb;
 		float EnvMapScale = YPlaneDetailmap.a;
 
 		// If thermals assume no shadows and gray color
@@ -233,6 +231,10 @@ technique Hi_Terrain
 		AlphaBlendEnable = TRUE;
 		SrcBlend = ONE;
 		DestBlend = ONE;
+
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
 
 		#if IS_NV4X
 			GET_RENDERSTATES_NV4X
