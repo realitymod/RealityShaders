@@ -99,7 +99,7 @@
 
 		float Shadow = 1.0;
 
-c		#if NVIDIA
+		#if NVIDIA
 			// Hardware 2x2 PCF per tap via tex2Dproj (16 effective samples total)
 			float2 OffsetA = float2( 0.5, 0.5) * PR_SHADOWMAP_TEXEL;
 			float2 OffsetB = float2(-0.5, 0.5) * PR_SHADOWMAP_TEXEL;
