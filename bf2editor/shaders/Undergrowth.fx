@@ -37,10 +37,8 @@ float _LightingScale : LightingScale;
 
 float4 _Transparency_x8 : TRANSPARENCY_X8;
 
-#if NVIDIA
-	#define _CUSTOMSHADOWSAMPLER_ s3
-	#define _CUSTOMSHADOWSAMPLERINDEX_ 3
-#endif
+#define _CUSTOMSHADOWSAMPLER_ s3
+#define _CUSTOMSHADOWSAMPLERINDEX_ 3
 
 #define CREATE_SAMPLER(SAMPLER_NAME, TEXTURE) \
 	sampler2D SAMPLER_NAME = sampler_state \
@@ -119,7 +117,7 @@ VS2PS VS_Undergrowth(APP2VS Input, uniform bool ShadowMapEnable)
 
 	Output.Tex0.xy = DECODE_SHORT(Input.Tex0);
 	Output.Tex0.zw = (Pos.xz * _TerrainTexCoordScaleAndOffset.xy) + _TerrainTexCoordScaleAndOffset.zw;
-	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetShadowProjection(Pos) : 0.0;
+	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetMeshShadowProjection(Pos) : 0.0;
 
 	Output.Scale = Input.Packed.w * 0.5;
 
@@ -268,7 +266,7 @@ VS2PS_Simple VS_Undergrowth_Simple(APP2VS_Simple Input, uniform bool ShadowMapEn
 
 	Output.Tex0.xy = DECODE_SHORT(Input.Tex0);
 	Output.Tex0.z = Input.Packed.w * 0.5;
-	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetShadowProjection(Pos) : 0.0;
+	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetMeshShadowProjection(Pos) : 0.0;
 
 	Output.TerrainColorMap = saturate(Input.TerrainColorMap);
 	Output.TerrainLightMap = saturate(Input.TerrainLightMap);

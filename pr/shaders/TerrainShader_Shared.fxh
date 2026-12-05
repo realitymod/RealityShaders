@@ -310,14 +310,15 @@ VS2PS_Shared_DynamicShadowmap VS_Shared_DynamicShadowmap(APP2VS_Shared Input)
 	float4 WorldPos = GetWorldPos(Input.Pos0, Input.Pos1);
 	Output.HPos = mul(WorldPos, _ViewProj);
 	Output.ShadowTex = mul(WorldPos, _LightViewProj);
-	Output.ShadowTex.z = Output.ShadowTex.w;
+	float LightZ = mul(WorldPos, _LightViewProjOrtho).z;
+	Output.ShadowTex.z = LightZ * Output.ShadowTex.w;
 
 	return Output;
 }
 
 float4 PS_Shared_DynamicShadowmap(VS2PS_Shared_DynamicShadowmap Input) : COLOR0
 {
-	float AvgShadowValue = tex2Dproj(SampleTex2_Clamp, Input.ShadowTex).x == 1.0;
+	float AvgShadowValue = RDepth_GetShadowFactor(SampleTex2_Clamp, Input.ShadowTex);
 	return AvgShadowValue;
 }
 
@@ -352,11 +353,7 @@ VS2PS_Shared_DirectionalLightShadows VS_Shared_DirectionalLightShadows(APP2VS_Sh
 
 	Output.ShadowTex = mul(MorphedWorldPos, _LightViewProj);
 	float LightZ = mul(MorphedWorldPos, _LightViewProjOrtho).z;
-	#if NVIDIA
-		Output.ShadowTex.z = LightZ * Output.ShadowTex.w;
-	#else
-		Output.ShadowTex.z = LightZ;
-	#endif
+	Output.ShadowTex.z = LightZ * Output.ShadowTex.w;
 
 	Output.Tex0 = (Input.Pos0.xy * _ScaleBaseUV * _ColorLightTex.x) + _ColorLightTex.y;
 
@@ -612,8 +609,10 @@ technique TerrainOccludershadow
 		CullMode = NONE;
 
 		ZEnable = TRUE;
-		ZFunc = LESS;
+		ZFunc = PR_ZFUNC_NOEQUAL;
 		ZWriteEnable = TRUE;
+		DepthBias = PR_DEPTHBIAS_SHADOWMAP;
+		SlopeScaleDepthBias = PR_SLOPESCALE_SHADOWMAP;
 
 		AlphaBlendEnable = FALSE;
 		AlphaTestEnable = FALSE;

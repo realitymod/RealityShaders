@@ -505,10 +505,12 @@ float4 PS_ShadowMap_Alpha(VS2PS_ShadowMap_Alpha Input) : COLOR0
 #define GET_RENDERSTATES_SHADOWMAP \
 	CullMode = CW; \
 	ZEnable = TRUE; \
-	ZFunc = LESSEQUAL; \
+	ZFunc = PR_ZFUNC_WITHEQUAL; \
 	ZWriteEnable = TRUE; \
 	ScissorTestEnable = TRUE; \
 	AlphaBlendEnable = FALSE; \
+	DepthBias = PR_DEPTHBIAS_SHADOWMAP; \
+	SlopeScaleDepthBias = PR_SLOPESCALE_SHADOWMAP; \
 
 technique DrawShadowMap
 {

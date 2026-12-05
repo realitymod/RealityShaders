@@ -177,7 +177,7 @@ VS2PS VS_SkinnedMesh(APP2VS Input)
 
 	// Packing shadows into other data
 	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
-		Output.ShadowTex = Ra_GetMeshShadowProjection(SkinnedWorldPos);
+		Output.ShadowTex = Ra_GetMeshShadowProjection(SkinnedWorldPos, false);
 		#if _HASSHADOWOCCLUSION_
 			float OccShadowTex = Ra_GetMeshShadowProjection(SkinnedWorldPos, true).z;
 			Output.Tex0AndOccShadowTex.z = OccShadowTex;

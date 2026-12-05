@@ -157,16 +157,29 @@
 	float4x4 ShadowOccProjMat : ShadowOccProjMatrix;
 	float4x4 ShadowTrapMat : ShadowTrapMatrix;
 
+	#if NVIDIA
+		#define PR_SHADOW_FILTER LINEAR
+	#else
+		#define PR_SHADOW_FILTER LINEAR
+	#endif
+
+	#if PR_IS_REVERSED_Z
+		#define PR_SHADOW_BORDER_COLOR 0x00000000
+	#else
+		#define PR_SHADOW_BORDER_COLOR 0xFFFFFFFF
+	#endif
+
 	#define CREATE_SHADOW_SAMPLER(SAMPLER_NAME, TEXTURE) \
 		sampler SAMPLER_NAME = sampler_state \
 		{ \
 			Texture = (TEXTURE); \
-			MinFilter = LINEAR; \
-			MagFilter = LINEAR; \
-			MipFilter = LINEAR; \
-			AddressU = CLAMP; \
-			AddressV = CLAMP; \
-			AddressW = CLAMP; \
+			MinFilter = PR_SHADOW_FILTER; \
+			MagFilter = PR_SHADOW_FILTER; \
+			MipFilter = PR_SHADOW_FILTER; \
+			AddressU = BORDER; \
+			AddressV = BORDER; \
+			AddressW = BORDER; \
+			BorderColor = PR_SHADOW_BORDER_COLOR; \
 		}; \
 
 	texture ShadowMap : SHADOWMAP;
@@ -186,12 +199,8 @@
 		float4 ShadowCoords = mul(Pos, ShadowTrapMat);
 		float4 LightCoords = (IsOccluder) ? mul(Pos, ShadowOccProjMat) : mul(Pos, ShadowProjMat);
 
-		#if NVIDIA
-			// (zL*wT)/wL == zL/wL post homo
-			ShadowCoords.z = (LightCoords.z * ShadowCoords.w) / LightCoords.w;
-		#else
-			ShadowCoords.z = LightCoords.z;
-		#endif
+		// (zL*wT)/wL == zL/wL post homo
+		ShadowCoords.z = (LightCoords.z * ShadowCoords.w) / LightCoords.w;
 
 		return ShadowCoords;
 	}

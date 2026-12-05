@@ -212,7 +212,7 @@ VS2PS VS_Leaf(APP2VS Input)
 	#endif
 
 	#if _HASSHADOW_
-		Output.TexShadow = Ra_GetMeshShadowProjection(float4(Input.Pos.xyz, 1.0));
+		Output.TexShadow = Ra_GetMeshShadowProjection(float4(Input.Pos.xyz, 1.0), false);
 	#endif
 
 	return Output;

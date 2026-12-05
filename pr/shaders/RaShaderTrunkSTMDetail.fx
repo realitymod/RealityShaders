@@ -147,7 +147,7 @@ VS2PS VS_TrunkSTMDetail(APP2VS Input)
 	Output.Lighting = Lights[0].color.rgb * HalfNL;
 
 	#if _HASSHADOW_
-		Output.TexShadow = Ra_GetMeshShadowProjection(float4(ObjectPos.xyz, 1.0));
+		Output.TexShadow = Ra_GetMeshShadowProjection(float4(ObjectPos.xyz, 1.0), false);
 	#endif
 
 	return Output;

@@ -89,21 +89,18 @@ struct VS2PS
 {
 	float4 HPos : POSITION;
 	float4 Pos : TEXCOORD0;
-	float2 Tex0 : TEXCOORD1;
+	float3 Tex0AndOccShadowTex : TEXCOORD1; // .xy = Tex0; .z = OccShadowTex
 
 	#if _HASNORMALMAP_
 		float3 WorldTangent : TEXCOORD2;
 		float3 WorldBinormal : TEXCOORD3;
 	#endif
 	float3 WorldNormal : TEXCOORD4;
-	#if _HASSHADOW_
+	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
 		float4 ShadowTex : TEXCOORD5;
 	#endif
-	#if _HASSHADOWOCCLUSION_
-		float4 ShadowOccTex : TEXCOORD6;
-	#endif
 	#if _HASCOCKPIT_
-		float3 SkinLightDir : TEXCOORD7;
+		float3 SkinLightDir : TEXCOORD6;
 	#endif
 };
 
@@ -182,16 +179,16 @@ VS2PS VS_BundledMesh(APP2VS Input)
 	// Texture-space data
 	#if _HASUVANIMATION_
 		// Pass-through rotate coords
-		Output.Tex0 = GetUVRotation(Input, Vtx.SkinnedUVMatrix);
+		Output.Tex0AndOccShadowTex.xy = GetUVRotation(Input, Vtx.SkinnedUVMatrix);
 	#else
 		// Pass-through texcoord
-		Output.Tex0 = Input.TexDiffuse * TexUnpack;
+		Output.Tex0AndOccShadowTex.xy = Input.TexDiffuse * TexUnpack;
 	#endif
-	#if _HASSHADOW_
-		Output.ShadowTex = Ra_GetMeshShadowProjection(WorldPos);
-	#endif
-	#if _HASSHADOWOCCLUSION_
-		Output.ShadowOccTex = Ra_GetMeshShadowProjection(WorldPos, true);
+	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
+		Output.ShadowTex = Ra_GetMeshShadowProjection(WorldPos, false);
+		#if _HASSHADOWOCCLUSION_
+			Output.Tex0AndOccShadowTex.z = Ra_GetMeshShadowProjection(WorldPos, true).z;
+		#endif
 	#endif
 
 	// Special data
@@ -238,7 +235,7 @@ RGraphics_PS2FB PS_BundledMesh(VS2PS Input)
 			normalize(Input.WorldBinormal),
 			normalize(Input.WorldNormal)
 		};
-		float4 NormalMap = tex2D(SampleNormalMap, Input.Tex0);
+		float4 NormalMap = tex2D(SampleNormalMap, Input.Tex0AndOccShadowTex.xy);
 		float3 WorldNormal = normalize(RGraphics_ConvertUNORMtoSNORM_FLT3(NormalMap.xyz));
 		WorldNormal = normalize(mul(WorldNormal, WorldTBN));
 	#else
@@ -251,19 +248,21 @@ RGraphics_PS2FB PS_BundledMesh(VS2PS Input)
 
 	// Get color texture data
 	// We copy ColorMap to ColorTex to preserve original alpha data
-	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0));
+	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0AndOccShadowTex.xy));
 	float4 ColorTex = ColorMap;
 
 	// Get shadow texture data
-	#if _HASSHADOW_
-		float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex);
-	#else
-		float Shadow = 1.0;
-	#endif
-	#if _HASSHADOWOCCLUSION_
-		float ShadowOcc = RDepth_GetShadowFactor(SampleShadowOccluderMap, Input.ShadowOccTex);
-	#else
-		float ShadowOcc = 1.0;
+	float Shadow = 1.0;
+	float ShadowOcc = 1.0;
+	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
+		float4 ShadowTex = Input.ShadowTex;
+		#if _HASSHADOW_
+			Shadow = RDepth_GetShadowFactor(SampleShadowMap, ShadowTex);
+		#endif
+		#if _HASSHADOWOCCLUSION_
+			ShadowTex.z = Input.Tex0AndOccShadowTex.z;
+			ShadowOcc = RDepth_GetShadowFactor(SampleShadowOccluderMap, ShadowTex);
+		#endif
 	#endif
 
 	/*
@@ -302,7 +301,7 @@ RGraphics_PS2FB PS_BundledMesh(VS2PS Input)
 	#endif
 
 	#if _HASGIMAP_
-		float4 GI = RDirectXTK_SRGBToLinearEst(tex2D(SampleGIMap, Input.Tex0));
+		float4 GI = RDirectXTK_SRGBToLinearEst(tex2D(SampleGIMap, Input.Tex0AndOccShadowTex.xy));
 		float4 GI_TIS = GI; // M
 		GI = (GI_TIS.a < 0.01) ? 1.0 : GI;
 	#else

@@ -79,7 +79,7 @@ struct VS2PS
 	#if _LIGHTMAP_
 		float4 LightMapTex : TEXCOORD6;
 	#endif
-	#if _SHADOW_ && _LIGHTMAP_
+	#if _SHADOW_
 		float4 ShadowTex : TEXCOORD7;
 	#endif
 };
@@ -135,8 +135,8 @@ VS2PS VS_StaticMesh(APP2VS Input)
 	#if _LIGHTMAP_
 		Output.LightMapTex.xy = Input.TexSets[LightMapTexID].xy * TexUnpack * LightMapOffset.xy + LightMapOffset.zw;
 	#endif
-	#if _SHADOW_ && _LIGHTMAP_
-		Output.ShadowTex = Ra_GetMeshShadowProjection(ObjectPos);
+	#if _SHADOW_
+		Output.ShadowTex = Ra_GetMeshShadowProjection(ObjectPos, false);
 	#endif
 
 	return Output;
@@ -278,8 +278,14 @@ RGraphics_PS2FB PS_StaticMesh(VS2PS Input)
 	#else
 		// Directional light + Lightmap etc
 		float4 Lightmap = GetLightmap(Input);
-		#if _SHADOW_ && _LIGHTMAP_
-			Lightmap.g *= RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex);
+		#if _SHADOW_
+			float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex);
+			#if _LIGHTMAP_
+				Lightmap.g *= Shadow;
+			#else
+				DiffuseRGB *= Shadow;
+				SpecularRGB *= Shadow;
+			#endif
 		#endif
 
 		// We add ambient to get correct ambient for surfaces parallel to the sun

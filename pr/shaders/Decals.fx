@@ -53,10 +53,10 @@ CREATE_SAMPLER(SampleTex0, Tex0, CLAMP)
 texture Tex1: HemiMapTexture;
 
 texture DecalShadowMap: ShadowMapTex;
-CREATE_SAMPLER(SampleDecalShadowMap, DecalShadowMap, CLAMP)
+CREATE_SHADOW_SAMPLER(SampleDecalShadowMap, DecalShadowMap)
 
 texture DecalShadowMapOccluder: ShadowMapOccluderTex;
-CREATE_SAMPLER(SampleDecalShadowMapOccluder, DecalShadowMapOccluder, CLAMP)
+CREATE_SHADOW_SAMPLER(SampleDecalShadowMapOccluder, DecalShadowMapOccluder)
 
 struct APP2VS
 {
@@ -122,15 +122,9 @@ float4 GetPixelDecals(VS2PS Input, bool UseShadow)
 
 	if (UseShadow)
 	{
-		float4 Samples;
-		float2 Texel = fwidth(Input.ShadowTex.xy);
 		Input.ShadowTex.xy = clamp(Input.ShadowTex.xy, Input.ViewPortMap.xy, Input.ViewPortMap.zw);
 		float4 Tex = float4(Input.ShadowTex.xyz, 1.0);
-		Samples.x = tex2Dproj(SampleDecalShadowMap, Tex + float4(-Texel.x, -Texel.y, 0.0, 0.0));
-		Samples.y = tex2Dproj(SampleDecalShadowMap, Tex + float4(Texel.x, Texel.y, 0.0, 0.0));
-		Samples.z = tex2Dproj(SampleDecalShadowMap, Tex + float4(-Texel.x, Texel.y, 0.0, 0.0));
-		Samples.w = tex2Dproj(SampleDecalShadowMap, Tex + float4(Texel.x, -Texel.y, 0.0, 0.0));
-		Shadow = dot(Samples, 0.25);
+		Shadow = RDepth_GetShadowFactor(SampleDecalShadowMap, Tex);
 	}
 
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0));

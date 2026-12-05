@@ -38,10 +38,8 @@ float _LightingScale : LightingScale;
 
 float4 _Transparency_x8 : TRANSPARENCY_X8;
 
-#if NVIDIA
-	#define _CUSTOMSHADOWSAMPLER_ s3
-	#define _CUSTOMSHADOWSAMPLERINDEX_ 3
-#endif
+#define _CUSTOMSHADOWSAMPLER_ s3
+#define _CUSTOMSHADOWSAMPLERINDEX_ 3
 
 #define CREATE_SAMPLER(SAMPLER_NAME, TEXTURE) \
 	sampler2D SAMPLER_NAME = sampler_state \
