@@ -23,7 +23,11 @@ bool _AlphaTest : ALPHATEST = false;
 dword _AlphaFunc : ALPHAFUNC = D3DCMP_GREATER;
 dword _AlphaRef : ALPHAREF = 0;
 dword _ZEnable : ZMODE = D3DZB_TRUE;
-dword _ZFunc : ZFUNC = D3DCMP_LESSEQUAL;
+#if PR_IS_REVERSED_Z
+	dword _ZFunc : ZFUNC = D3DCMP_GREATEREQUAL;
+#else
+	dword _ZFunc : ZFUNC = D3DCMP_LESSEQUAL;
+#endif
 bool _ZWriteEnable : ZWRITEENABLE = true;
 
 float4x4 _WorldMatrix : matWORLD;

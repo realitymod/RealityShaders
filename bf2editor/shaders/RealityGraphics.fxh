@@ -56,8 +56,14 @@
 	// We expose it here so it is easy to port over to reversed depth buffering
 	#define PR_IS_REVERSED_Z 0
 	#if PR_IS_REVERSED_Z
+		#if defined(PR_LOG_DEPTH)
+			#undef PR_LOG_DEPTH
+		#endif
+		#define PR_LOG_DEPTH 0
+
 		#define PR_ZFUNC_NOEQUAL GREATER
 		#define PR_ZFUNC_WITHEQUAL GREATEREQUAL
+		#define PR_ZFUNC_INVERSE_NOEQUAL LESS
 
 		#define PR_DEPTHBIAS_SHADOWMAP -0.00005
 		#define PR_DEPTHBIAS_DEBUG 0.00001
@@ -74,6 +80,7 @@
 	#else
 		#define PR_ZFUNC_NOEQUAL LESS
 		#define PR_ZFUNC_WITHEQUAL LESSEQUAL
+		#define PR_ZFUNC_INVERSE_NOEQUAL GREATER
 
 		#define PR_DEPTHBIAS_SHADOWMAP 0.00005
 		#define PR_DEPTHBIAS_DEBUG -0.00001

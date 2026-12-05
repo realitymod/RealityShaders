@@ -131,7 +131,7 @@ technique DrawShadowMap
 		AlphaBlendEnable = FALSE;
 		ZEnable = TRUE;
 		ZWriteEnable = TRUE;
-		ZFunc = LESSEQUAL;
+		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ScissorTestEnable = TRUE;
 
 		// ClipPlaneEnable = 1;	// Enable clipplane 0
@@ -145,7 +145,7 @@ technique DrawShadowMap
 		AlphaBlendEnable = FALSE;
 		ZEnable = TRUE;
 		ZWriteEnable = TRUE;
-		ZFunc = LESSEQUAL;
+		ZFunc = PR_ZFUNC_WITHEQUAL;
 
 		ScissorTestEnable = TRUE;
 

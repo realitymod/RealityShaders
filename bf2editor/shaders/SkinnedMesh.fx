@@ -291,7 +291,11 @@ float4 PS_ShadowedPreSkin(VS2PS_ShadowedPreSkin Input) : COLOR0
 	StaticSamples.w = tex2D(SampleTex1, Input.ShadowTex.xy + float2(Texel.x, Texel.y * 2.0)).b;
 	StaticSamples.x = dot(StaticSamples.xyzw, 0.25);
 
-	float4 CMPBits = Samples > saturate(Input.ShadowTex.z);
+	#if PR_IS_REVERSED_Z
+		float4 CMPBits = Samples < saturate(Input.ShadowTex.z);
+	#else
+		float4 CMPBits = Samples > saturate(Input.ShadowTex.z);
+	#endif
 	float AvgShadowValue = dot(CMPBits, 0.25);
 	float TotalShadow = AvgShadowValue.x * StaticSamples.x;
 

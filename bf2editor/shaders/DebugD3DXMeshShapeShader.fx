@@ -780,7 +780,7 @@ technique wirefrustum
 		DestBlend = ONE;
 
 		ZEnable = TRUE;
-		ZFunc = GREATER;
+		ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
 		ZWriteEnable = FALSE;
 
 		CullMode = NONE;
@@ -815,7 +815,7 @@ technique solidfrustum
 		DestBlend = ONE;
 
 		ZEnable = TRUE;
-		ZFunc = GREATER;
+		ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
 		ZWriteEnable = FALSE;
 
 		CullMode = NONE;

@@ -117,7 +117,11 @@
 			Samples.z = tex2Dproj(ShadowSampler, float4(ProjCoords.xy + OffsetB, TapDepths.z, 1.0)).r;
 			Samples.w = tex2Dproj(ShadowSampler, float4(ProjCoords.xy - OffsetB, TapDepths.w, 1.0)).r;
 
-			Shadow = dot(Samples, 0.25);
+			#if PR_IS_REVERSED_Z
+				Shadow = 1.0 - dot(Samples, 0.25);
+			#else
+				Shadow = dot(Samples, 0.25);
+			#endif
 		#else
 			// 4-tap bilinear PCF with depth reads & per-tap plane bias
 			float2 TexelPos = ProjCoords.xy * PR_SHADOWMAP_SIZE - 0.5;

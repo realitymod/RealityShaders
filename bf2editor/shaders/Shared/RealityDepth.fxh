@@ -86,7 +86,11 @@
 			Samples.z = tex2Dproj(ShadowSampler, BiasedCoords + float4( OffsetB.x,  OffsetB.y, 0.0, 0.0)).r;
 			Samples.w = tex2Dproj(ShadowSampler, BiasedCoords + float4(-OffsetB.x, -OffsetB.y, 0.0, 0.0)).r;
 
-			return dot(Samples, 0.25);
+			#if PR_IS_REVERSED_Z
+				return 1.0 - dot(Samples, 0.25);
+			#else
+				return dot(Samples, 0.25);
+			#endif
 		#else
 			// Non-NVIDIA 4-tap bilinear PCF with POINT-filtered depth reads
 			float2 TexelPos = ProjCoords.xy * PR_SHADOWMAP_SIZE - 0.5;
