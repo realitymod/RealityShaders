@@ -11,6 +11,7 @@
 
 - **Distance-Based Fog**: This fogging method eliminates "corner-peeking".
 - **Half-Lambert Lighting**: [Valve Software's](https://advances.realtimerendering.com/s2006/Mitchell-ShadingInValvsSourceEngine.pdf) smoother version of the Lambertian Term used in lighting.
+- **Interpolated Shadow-Mapping**: Smoother, interpolated dynamic shadows on non-NVIDIA devices.
 - **Logarithmic Depth Buffer**: Logarithmic depth buffering eliminates flickering within distant objects.
 - **Modernized Post-Processing**: This shader package includes updated thermal and suppression effects.
 - **Optional Bicubic Lightmapping**: A smoother interpolation method to eliminate blockiness and noticeable seams in baked lighting. Credit to [Felix Westin](https://github.com/Fewes).
