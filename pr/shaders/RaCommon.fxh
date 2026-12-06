@@ -215,12 +215,14 @@
 			PackedAccumulatedLight.rgb = saturate(PackedAccumulatedLight.rgb / 1.5);
 		#endif
 		PackedAccumulatedLight.a = LightMap.g;
+		RDirectXTK_LinearToSRGBEst(PackedAccumulatedLight);
+
 		return PackedAccumulatedLight;
 	}
 
 	float4 Ra_GetUnpackedAccumulatedLight(float4 LightMap, float3 SunColor)
 	{
-		float4 AccumulatedLight = LightMap;
+		float4 AccumulatedLight = RDirectXTK_SRGBToLinearEst(LightMap);
 		#if defined(PR_TERRAIN_POINTLIGHT)
 			AccumulatedLight.rgb *= 1.5;
 		#endif
