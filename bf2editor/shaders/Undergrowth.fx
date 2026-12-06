@@ -131,7 +131,7 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 	float4 LocalPos = Input.Pos;
 	float3 TerrainSunColor = _SunColor;
 
-	float4 Base = tex2D(SampleColorMap, Input.Tex0.xy);
+	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
 	float4 TerrainColor = RDirectXTK_SRGBToLinearEst(tex2D(SampleTerrainColorMap, Input.Tex0.zw));
 	TerrainColor = lerp(TerrainColor, 1.0, Input.Scale);
 	float4 TerrainLightMap = tex2D(SampleTerrainLightMap, Input.Tex0.zw);
@@ -283,7 +283,7 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 	TerrainColor = lerp(TerrainColor, 1.0, Input.Tex0.z);
 	float3 TerrainLightMap = Input.TerrainLightMap;
 
-	float4 Base = tex2D(SampleColorMap, Input.Tex0.xy);
+	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
 	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex) : 1.0;
 
 	// If thermals assume gray color

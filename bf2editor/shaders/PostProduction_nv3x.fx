@@ -376,7 +376,7 @@ float4 PS_ThermalVision_Gradient(VS2PS_Quad Input) : COLOR0
 		float Gray = RPixel_Desaturate(Color.rgb);
 
 		float TVFactor = lerp(Gray, 1.0, _TVAmbient) + (_Interference * Random);
-		float4 GradientColor = tex2D(SampleTex3, float2(TVFactor, 0.0));
+		float4 GradientColor = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3, float2(TVFactor, 0.0)));
 		OutputColor = float4(RPixel_QuantizeRGB(GradientColor.rgb, 32.0), TVFactor);
 		RDirectXTK_LinearToSRGBEst(OutputColor);
 	}

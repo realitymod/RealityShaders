@@ -354,10 +354,10 @@ PS2FB GetEditorDetailTextured(VS2PS_EditorDetail Input, bool UseEnvMap, bool Col
 
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0.zw));
 	float4 LowComponent = tex2D(SampleTex5, Input.Tex0.zw);
-	float4 YPlaneDetailmap = tex2D(SampleTex1Wrap, Input.YPlaneTex.zw);
-	float3 YPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.YPlaneTex.xy).rgb;
-	float3 XPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.XPlaneTex).rgb;
-	float3 ZPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.ZPlaneTex).rgb;
+	float4 YPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex1Wrap, Input.YPlaneTex.zw));
+	float3 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, Input.YPlaneTex.xy)).rgb;
+	float3 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, Input.XPlaneTex)).rgb;
+	float3 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, Input.ZPlaneTex)).rgb;
 	float EnvMapScale = YPlaneDetailmap.a;
 
 	float Blue = 0.0;
@@ -422,12 +422,12 @@ PS2FB GetEditorDetailTexturedPlaneMapping(VS2PS_EditorDetailPlaneMapping Input, 
 
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0.zw));
 	float4 LowComponent = tex2D(SampleTex5, Input.Tex0.zw);
-	float4 YPlaneDetailmap = tex2D(SampleTex1Wrap, Input.YPlaneTex.xy);
-	float4 XPlaneDetailmap = tex2D(SampleTex1Wrap, Input.XPlaneTex.xy);
-	float4 ZPlaneDetailmap = tex2D(SampleTex1Wrap, Input.ZPlaneTex.xy);
-	float3 YPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.YPlaneTex.zw).rgb;
-	float3 XPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.XPlaneTex.zw).rgb;
-	float3 ZPlaneLowDetailmap = tex2D(SampleTex3Wrap, Input.ZPlaneTex.zw).rgb;
+	float4 YPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex1Wrap, Input.YPlaneTex.xy));
+	float4 XPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex1Wrap, Input.XPlaneTex.xy));
+	float4 ZPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex1Wrap, Input.ZPlaneTex.xy));
+	float3 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, Input.YPlaneTex.zw)).rgb;
+	float3 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, Input.XPlaneTex.zw)).rgb;
+	float3 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, Input.ZPlaneTex.zw)).rgb;
 	float EnvMapScale = YPlaneDetailmap.a;
 
 	float Blue = 0.0;
@@ -1156,9 +1156,9 @@ PS2FB PS_SET(VS2PS_SET Input)
 	SurroundingTerrain ST = GetSurroundingTerrain(WorldPos.xyz, Input.Tex0);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.BiTex.zw));
 	float4 LowComponent = tex2D(SampleTex4, Input.BiTex.zw);
-	float4 YPlaneLowDetailmap = RPixel_GetProceduralTiles(SampleTex3Wrap, ST.YPlane);
-	float4 XPlaneLowDetailmap = RPixel_GetProceduralTiles(SampleTex3Wrap, ST.XPlane);
-	float4 ZPlaneLowDetailmap = RPixel_GetProceduralTiles(SampleTex3Wrap, ST.ZPlane);
+	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.YPlane));
+	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.XPlane));
+	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.ZPlane));
 
 	float Blue = 0.0;
 	Blue += (XPlaneLowDetailmap.y * BlendValue.x);

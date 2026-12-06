@@ -49,7 +49,8 @@
 	float4 RDirectXTK_SRGBToLinearEst(float4 ColorMap)
 	{
 		#if defined(PR_LINEARLIGHTING)
-			ColorMap.rgb = (ColorMap <= 0.04045) ? ColorMap / 12.92 : pow((ColorMap + 0.055) / 1.055, 2.4);
+			float3 LinearRGB = max(ColorMap.rgb, 0.0);
+			ColorMap.rgb = (LinearRGB <= 0.04045) ? (LinearRGB / 12.92) : pow((LinearRGB + 0.055) / 1.055, 2.4);
 		#endif
 		return ColorMap;
 	}
@@ -58,7 +59,8 @@
 	void RDirectXTK_LinearToSRGBEst(inout float4 Color)
 	{
 		#if defined(PR_LINEARLIGHTING)
-			Color.rgb = (Color.rgb <= 0.0031308) ? 12.92 * Color.rgb : 1.055 * pow(Color.rgb, 1.0 / 2.4) - 0.055;
+			float3 ClampedRGB = max(Color.rgb, 0.0);
+			Color.rgb = (ClampedRGB <= 0.0031308) ? (12.92 * ClampedRGB) : (1.055 * pow(ClampedRGB, 1.0 / 2.4) - 0.055);
 		#endif
 	}
 

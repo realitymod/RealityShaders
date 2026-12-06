@@ -226,7 +226,7 @@ RGraphics_PS2FB PS_Trail_High(VS2PS Input)
 	float4 DiffuseMap = lerp(TDiffuse1, TDiffuse2, VF.AnimationBlend);
 
 	// Get hemi map
-	float4 HemiMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleLUT, Input.HemiTex));
+	float4 HemiMap = tex2D(SampleLUT, Input.HemiTex);
 
 	// Apply lighting
 	float3 Lighting = GetParticleLighting(HemiMap.a, VF.LightMapOffset, saturate(Template.m_color1AndLightFactor.a));

@@ -116,12 +116,12 @@ RGraphics_PS2FB FullDetail_Hi(VS2PS_FullDetail_Hi Input, uniform bool UseMounten
 	#else
 		float3 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy)).rgb;
 		float4 LowComponent = tex2D(SampleTex5_Clamp, Input.Tex0.zw);
-		float4 YPlaneDetailmap = tex2D(SampleTex3_Wrap, Input.YPlaneTex.xy);
-		float4 XPlaneDetailmap = tex2D(SampleTex6_Wrap, Input.XPlaneTex.xy);
-		float4 ZPlaneDetailmap = tex2D(SampleTex6_Wrap, Input.ZPlaneTex.xy);
-		float3 YPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.YPlaneTex.zw).rgb;
-		float3 XPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.XPlaneTex.zw).rgb;
-		float3 ZPlaneLowDetailmap = tex2D(SampleTex4_Wrap, Input.ZPlaneTex.zw).rgb;
+		float4 YPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3_Wrap, Input.YPlaneTex.xy));
+		float4 XPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex6_Wrap, Input.XPlaneTex.xy));
+		float4 ZPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex6_Wrap, Input.ZPlaneTex.xy));
+		float3 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.YPlaneTex.zw)).rgb;
+		float3 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.XPlaneTex.zw)).rgb;
+		float3 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.ZPlaneTex.zw)).rgb;
 		float EnvMapScale = YPlaneDetailmap.a;
 
 		// If thermals assume no shadows and gray color

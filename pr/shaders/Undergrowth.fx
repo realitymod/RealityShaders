@@ -123,7 +123,7 @@ RGraphics_PS2FB PS_Undergrowth(VS2PS Input, uniform int LightCount, uniform bool
 
 	float3 LocalPos = Input.Pos.xyz;
 
-	float4 Base = tex2D(SampleColorMap, Input.Tex0.xy);
+	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
 	float3 TerrainColor = RDirectXTK_SRGBToLinearEst(tex2D(SampleTerrainColorMap, Input.Tex0.zw)).rgb;
 	float4 TerrainLightMap = RPixel_SampleLightMap(SampleTerrainLightMap, Input.Tex0.zw, PR_LIGHTMAP_SIZE_TERRAIN);
 	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex) : 1.0;
@@ -254,7 +254,7 @@ RGraphics_PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform int LightCount
 	float3 LocalPos = Input.Pos.xyz;
 	float4 TerrainLightMap = Input.TerrainLightMap;
 
-	float4 Base = tex2D(SampleColorMap, Input.Tex0.xy);
+	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
 	float3 TerrainColor = RDirectXTK_SRGBToLinearEst(Input.TerrainColorMap).rgb;
 	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex) : 1.0;
 

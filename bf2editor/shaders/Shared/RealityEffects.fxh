@@ -100,9 +100,9 @@
 		float2 BlueShift = Tex;
 
 		float3 RGB = 0.0;
-		RGB.r = tex2D(Image, RedShift).r;
-		RGB.g = tex2D(Image, GreenShift).g;
-		RGB.b = tex2D(Image, BlueShift).b;
+		RGB.r = RDirectXTK_SRGBToLinearEst(tex2D(Image, RedShift)).r;
+		RGB.g = RDirectXTK_SRGBToLinearEst(tex2D(Image, GreenShift)).g;
+		RGB.b = RDirectXTK_SRGBToLinearEst(tex2D(Image, BlueShift)).b;
 
 		return RGB;
 	}

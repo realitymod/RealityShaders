@@ -340,7 +340,7 @@ float4 PS_ApplySkin(VS2PS_ApplySkin Input) : COLOR0
 {
 	// Tangent-space data
 	float4 TangentNormal = tex2D(SampleTex1, Input.Tex0);
-	float4 DiffuseMap = tex2D(SampleTex2, Input.Tex0);
+	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex2, Input.Tex0));
 	float4 DiffuseLight = tex2D(SampleTex3, Input.Tex0);
 
 	// World-space data
@@ -349,7 +349,7 @@ float4 PS_ApplySkin(VS2PS_ApplySkin Input) : COLOR0
 	// Hemi-mapping
 	float HemiLerp = GetHemiLerp(WS);
 	float2 HemiTex = RPixel_GetHemiTex(WS.Pos, WS.Normal, _HemiMapInfo.xyz, true);
-	float4 HemiMap = tex2D(SampleTex0, HemiTex);
+	float4 HemiMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, HemiTex));
 	float4 HemiColor = lerp(HemiMap, _SkyColor, HemiLerp);
 
 	// Get lighting data
@@ -364,7 +364,10 @@ float4 PS_ApplySkin(VS2PS_ApplySkin Input) : COLOR0
 	Light.Specular *= DiffuseMap.a * ShadowIntensity;
 	float3 Lighting = saturate((DiffuseMap * (Ambient + Diffuse)) + Light.Specular);
 
-	return float4(Lighting, DiffuseMap.a);
+	float4 OutputColor = float4(Lighting, DiffuseMap.a);
+	RDirectXTK_TonemapAndLinearToSRGBEst(OutputColor);
+
+	return OutputColor;
 }
 
 #define GET_RENDERSTATES_SKIN(CULLMODE) \

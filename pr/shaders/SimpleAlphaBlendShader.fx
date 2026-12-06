@@ -61,7 +61,8 @@ RGraphics_PS2FB PS_Shader(VS2PS Input)
 {
 	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
 
-	Output.Color = tex2D(SampleBaseTex, Input.Tex0.xy);
+	Output.Color = RDirectXTK_SRGBToLinearEst(tex2D(SampleBaseTex, Input.Tex0.xy));
+	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Tex0.z);

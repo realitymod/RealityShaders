@@ -81,9 +81,10 @@ RGraphics_PS2FB PS_DiffuseBone(VS2PS Input)
 {
 	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
 
-	float4 ColorTex = tex2D(SampleDiffuseMap, Input.Tex0.xy);
+	float4 ColorTex = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
 
 	Output.Color = ColorTex * float4(1.0, 0.0, 1.0, 1.0);
+	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Tex0.z);

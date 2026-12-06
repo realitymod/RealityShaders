@@ -105,7 +105,7 @@ PS2FB PS_Diffuse(VS2PS Input)
 
 	// Textures
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
-	float4 HemiMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleLUT, Input.Tex0.zw));
+	float4 HemiMap = tex2D(SampleLUT, Input.Tex0.zw);
 
 	// Lighting
 	float3 Lighting = GetParticleLighting(HemiMap.a, Input.Altitude, saturate(m_color1AndLightFactor.a));
@@ -125,16 +125,15 @@ PS2FB PS_Additive(VS2PS Input)
 	PS2FB Output = (PS2FB)0.0;
 
 	// Textures
-	float4 DiffuseMap = tex2D(SampleDiffuseMap, Input.Tex0.xy) * Input.Color;
+	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy)) * Input.Color;
 	DiffuseMap.rgb = (_EffectSunColor.b < -0.1) ? float3(1.0, 0.0, 0.0) : DiffuseMap.rgb;
 
 	// Mask with alpha since were doing an add
 	float3 AlphaMask = DiffuseMap.aaa * Input.Color.aaa;
 	float4 OutputColor = DiffuseMap;
 
-	Output.Color = OutputColor;
+	Output.Color = OutputColor * float4(AlphaMask, 1.0);
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
-	Output.Color *= float4(AlphaMask, 1.0);
 
 	return Output;
 }

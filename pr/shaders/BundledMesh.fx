@@ -172,7 +172,7 @@ float4 PS_Lighting(VS2PS_Specular Input) : COLOR0
 	// Texture data
 	// What should we do with DiffuseMap.a now?
 	float4 TangentNormal = tex2D(SampleNormalMap, Input.Tex);
-	float4 DiffuseMap = tex2D(SampleDiffuseMap, Input.Tex);
+	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex));
 	float Gloss = TangentNormal.a;
 
 	// World-space data
@@ -200,7 +200,10 @@ float4 PS_Lighting(VS2PS_Specular Input) : COLOR0
 	float3 Specular = Light.Specular * Gloss;
 	float3 Lighting = saturate(Diffuse + Specular);
 
-	return float4(Lighting, DiffuseMap.a);
+	float4 OutputColor = float4(Lighting, DiffuseMap.a);
+	RDirectXTK_TonemapAndLinearToSRGBEst(OutputColor);
+
+	return OutputColor;
 }
 
 technique Full
@@ -256,9 +259,11 @@ float4 PS_Diffuse(VS2PS_Diffuse Input) : COLOR0
 	float3 WorldLightDir = normalize(-MatsLightDir);
 
 	// Get lighting data
-	float4 DiffuseMap = tex2D(SampleDiffuseMap, Input.Tex0);
+	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0));
 	float3 HalfNL = RDirectXTK_GetHalfNL(WorldNormal, WorldLightDir);
 	float4 Lighting = DiffuseMap * float4(Ambient.rgb + HalfNL, 1.0);
+
+	RDirectXTK_TonemapAndLinearToSRGBEst(Lighting);
 
 	return Lighting;
 }
@@ -318,12 +323,13 @@ VS2PS_Alpha VS_Alpha(APP2VS Input)
 float4 PS_Alpha(VS2PS_Alpha Input) : COLOR0
 {
 	// Texture data
-	float4 DiffuseMap = tex2D(SampleTex0, Input.Tex0);
+	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0));
 	float4 ProjLight = tex2Dproj(SampleTex1, Input.ProjTex);
 
 	// Composite lighting
 	float4 Lighting = 0.0;
 	Lighting.rgb = (DiffuseMap.rgb * ProjLight.rgb) + ProjLight.a;
+	RDirectXTK_TonemapAndLinearToSRGBEst(Lighting);
 
 	return Lighting;
 }
@@ -379,7 +385,7 @@ VS2PS_EnvMap_Alpha VS_EnvMap_Alpha(APP2VS Input)
 float4 PS_EnvMap_Alpha(VS2PS_EnvMap_Alpha Input) : COLOR0
 {
 	// Tangent-space data
-	float4 DiffuseMap = tex2D(SampleTex0, Input.Tex);
+	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex));
 	float4 AccumLight = tex2Dproj(SampleTex1, Input.ProjTex);
 	float4 TangentNormal = tex2D(SampleTex2, Input.Tex);
 
@@ -399,10 +405,13 @@ float4 PS_EnvMap_Alpha(VS2PS_EnvMap_Alpha Input) : COLOR0
 
 	// Get reflection data
 	float3 EnvMapTex = reflect(WorldViewDir, WorldNormal);
-	float3 EnvMap = texCUBE(SampleCubeTex3, EnvMapTex) * (Reflection * TangentNormal.a);
+	float3 EnvMap = RDirectXTK_SRGBToLinearEst(texCUBE(SampleCubeTex3, EnvMapTex)).rgb * (Reflection * TangentNormal.a);
 	float3 Lighting = ((DiffuseMap.rgb * AccumLight.rgb) + EnvMap) + AccumLight.a;
 
-	return float4(Lighting, DiffuseMap.a);
+	float4 OutputColor = float4(Lighting, DiffuseMap.a);
+	RDirectXTK_TonemapAndLinearToSRGBEst(OutputColor);
+
+	return OutputColor;
 }
 
 #define GET_RENDERSTATES_ALPHA \

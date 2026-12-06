@@ -118,8 +118,7 @@ technique Overlay_States <bool Restore = true;>
 
 float4 PS_Overlay_HPos(VS2PS Input) : COLOR0
 {
-	float4 InputTexture0 = tex2D(SampleTex0_Wrap, Input.TexCoord);
-	return InputTexture0 * float4(1.0, 1.0, 1.0, _Alpha.a);
+	return tex2D(SampleTex0_Wrap, Input.TexCoord) * float4(1.0, 1.0, 1.0, _Alpha.a);
 }
 
 technique Overlay <
