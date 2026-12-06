@@ -92,7 +92,7 @@ struct APP2VS_Blit
 struct VS2PS_4Tap
 {
 	float4 HPos : POSITION;
-	float2 FilterCoords[4] : TEXCOORD0;
+	float4 FilterCoords[2] : TEXCOORD0;
 };
 
 struct VS2PS_5Tap
@@ -181,10 +181,10 @@ VS2PS_4Tap VS_ScaleDown4x4(APP2VS_Blit Input)
 {
 	VS2PS_4Tap Output = (VS2PS_4Tap)0.0;
 	Output.HPos = float4(Input.Pos.xy, 0.0, 1.0);
-	Output.FilterCoords[0] = Input.TexCoord0 + _ScaleDown4x4LinearSampleOffsets[0].xy;
-	Output.FilterCoords[1] = Input.TexCoord0 + _ScaleDown4x4LinearSampleOffsets[1].xy;
-	Output.FilterCoords[2] = Input.TexCoord0 + _ScaleDown4x4LinearSampleOffsets[2].xy;
-	Output.FilterCoords[3] = Input.TexCoord0 + _ScaleDown4x4LinearSampleOffsets[3].xy;
+	Output.FilterCoords[0].xy = Input.TexCoord0 + _ScaleDown4x4LinearSampleOffsets[0].xy;
+	Output.FilterCoords[0].zw = Input.TexCoord0 + _ScaleDown4x4LinearSampleOffsets[1].xy;
+	Output.FilterCoords[1].xy = Input.TexCoord0 + _ScaleDown4x4LinearSampleOffsets[2].xy;
+	Output.FilterCoords[1].zw = Input.TexCoord0 + _ScaleDown4x4LinearSampleOffsets[3].xy;
 	return Output;
 }
 
@@ -285,9 +285,9 @@ float4 PS_ScaleDown4x4Linear(VS2PS_4Tap Input) : COLOR0
 {
 	float4 OutputColor = 0.0;
 	OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.FilterCoords[0].xy)) * 0.25;
+	OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.FilterCoords[0].zw)) * 0.25;
 	OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.FilterCoords[1].xy)) * 0.25;
-	OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.FilterCoords[2].xy)) * 0.25;
-	OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.FilterCoords[3].xy)) * 0.25;
+	OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.FilterCoords[1].zw)) * 0.25;
 
 	RDirectXTK_LinearToSRGBEst(OutputColor);
 	return OutputColor;

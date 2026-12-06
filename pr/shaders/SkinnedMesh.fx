@@ -171,11 +171,11 @@ Lighting GetLighting(WorldSpace WS)
 	float DotNL = dot(WS.Normal, WS.LightDir);
 	float DotNV = dot(WS.Normal, WS.ViewDir);
 	float DotLV = dot(WS.LightDir, WS.ViewDir);
-	float IDotNV = 1.0 - DotNV;
+	float IDotNV = saturate(1.0 - DotNV);
 
 	// Calculate lighting
 	Output.Wrap = saturate((DotNL + 0.5) / 1.5);
-	Output.Rim = pow(IDotNV, 3.0) * saturate(0.75 - saturate(DotLV));
+	Output.Rim = (IDotNV * IDotNV * IDotNV) * saturate(0.75 - saturate(DotLV));
 
 	return Output;
 }
@@ -356,7 +356,8 @@ float4 PS_ApplySkin(VS2PS_ApplySkin Input) : COLOR0
 	// NOTE: Glossmap is in the Diffuse alpha channel.
 	float4 Ambient = _AmbientColor * HemiColor;
 	float4 Diffuse = (DiffuseLight.r * DiffuseLight.b) * _SunColor;
-	float ShadowIntensity = pow(saturate(DiffuseLight.g), 2.0);
+	float ShadowBase = saturate(DiffuseLight.g);
+	float ShadowIntensity = ShadowBase * ShadowBase;
 
 	// Composite diffuse lighting
 	RDirectXTK_ColorPair Light = RDirectXTK_ComputeLights(WS.Normal.xyz, WS.LightDir, WS.ViewDir);

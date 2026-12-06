@@ -173,6 +173,10 @@ technique roadeditable
 		ZEnable = TRUE;
 		ZWriteEnable = FALSE;
 
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
+
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;
 		DestBlend = INVSRCALPHA;
@@ -187,6 +191,10 @@ technique roadeditable
 		ZWriteEnable = FALSE;
 		DepthBias = PR_DEPTHBIAS_ROAD;
 		SlopeScaleDepthBias = PR_SLOPESCALE_ROAD;
+
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
 
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;

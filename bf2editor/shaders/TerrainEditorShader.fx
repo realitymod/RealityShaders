@@ -585,7 +585,8 @@ PS2FB PS_Basic_HemimapLightOnly(VS2PS Input)
 	float4 LightMap = tex2D(SampleTex1, Input.Tex0.zw);
 	LightMap.a = 1.0;
 
-	Output.Color = pow(LightMap.g * 2.0, 2.0);
+	float LightG = LightMap.g * 2.0;
+	Output.Color = LightG * LightG;
 	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 

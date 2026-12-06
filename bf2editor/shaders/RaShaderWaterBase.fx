@@ -278,6 +278,7 @@ technique defaultShader
 		CullMode = NONE;
 		AlphaTestEnable = TRUE;
 		AlphaRef = 1;
+		AlphaFunc = GREATER;
 
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;

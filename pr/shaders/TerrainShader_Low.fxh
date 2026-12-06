@@ -139,6 +139,10 @@ technique Low_Terrain
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = FALSE;
 
+		AlphaTestEnable = TRUE;
+		AlphaRef = 15;
+		AlphaFunc = GREATER;
+
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;
 		DestBlend = INVSRCALPHA;

@@ -111,6 +111,10 @@ technique Point
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = FALSE; // TRUE;
 
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
+
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;
 		DestBlend = ONE; // INVSRCALPHA;
@@ -177,6 +181,10 @@ technique Line
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = FALSE; // TRUE;
 
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
+
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;
 		DestBlend = ONE; // INVSRCALPHA;
@@ -238,6 +246,10 @@ technique Cells
 		ZEnable = TRUE;
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = FALSE; // TRUE;
+
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
 
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SrcAlpha;

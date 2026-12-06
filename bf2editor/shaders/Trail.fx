@@ -81,7 +81,9 @@ VS2PS VS_Trail(APP2VS Input)
 	float Alpha = Input.IntensityAgeAnimBlendFactorAndAlpha[3];
 
 	// Compute and age cubic polynomial factors
-	float4 CubicPolynomial = float4(pow(Age, float3(3.0, 2.0, 1.0)), 1.0);
+	float Age2 = Age * Age;
+	float Age3 = Age2 * Age;
+	float4 CubicPolynomial = float4(Age3, Age2, Age, 1.0);
 	float Size = min(dot(Template.m_sizeGraph, CubicPolynomial), 1.0) * Template.m_uvRangeLMapIntensiyAndParticleMaxSize.w;
 	float ColorBlendFactor = min(dot(Template.m_colorBlendGraph, CubicPolynomial), 1.0);
 	float AlphaBlendFactor = min(dot(Template.m_transparencyGraph, CubicPolynomial), 1.0) * Alpha;

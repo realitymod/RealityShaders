@@ -162,7 +162,8 @@
 
 		// Calculate random hash rotation
 		float Hash = RPixel_GetHash_FLT1(I + O, Bias) * TwoPi;
-		float2 HashSinCos = float2(sin(Hash), cos(Hash));
+		float2 HashSinCos = 0.0;
+		sincos(Hash, HashSinCos.x, HashSinCos.y);
 
 		// Calculate final dot-product
 		return dot(HashSinCos, F - O);
@@ -175,12 +176,16 @@
 
 		// Calculate random hash rotation
 		float2 Hash = RPixel_GetHash_FLT2(I + O, Bias) * TwoPi;
-		float2 HashSinCos1 = float2(sin(Hash.x), cos(Hash.x));
-		float2 HashSinCos2 = float2(sin(Hash.y), cos(Hash.y));
+		float2 HashSin = 0.0;
+		float2 HashCos = 0.0;
+		sincos(Hash, HashSin, HashCos);
 		float2 Gradient = F - O;
 
 		// Calculate final dot-product
-		return float2(dot(HashSinCos1, Gradient), dot(HashSinCos2, Gradient));
+		return float2(
+			dot(float2(HashSin.x, HashCos.x), Gradient),
+			dot(float2(HashSin.y, HashCos.y), Gradient)
+		);
 	}
 
 	float3 RPixel_GetGradient_FLT3(float2 I, float2 F, float2 O, float Bias)
@@ -190,13 +195,17 @@
 
 		// Calculate random hash rotation
 		float3 Hash = RPixel_GetHash_FLT3(I + O, Bias) * TwoPi;
-		float2 HashSinCos1 = float2(sin(Hash.x), cos(Hash.x));
-		float2 HashSinCos2 = float2(sin(Hash.y), cos(Hash.y));
-		float2 HashSinCos3 = float2(sin(Hash.z), cos(Hash.z));
+		float3 HashSin = 0.0;
+		float3 HashCos = 0.0;
+		sincos(Hash, HashSin, HashCos);
 		float2 Gradient = F - O;
 
 		// Calculate final dot-product
-		return float3(dot(HashSinCos1, Gradient), dot(HashSinCos2, Gradient), dot(HashSinCos3, Gradient));
+		return float3(
+			dot(float2(HashSin.x, HashCos.x), Gradient),
+			dot(float2(HashSin.y, HashCos.y), Gradient),
+			dot(float2(HashSin.z, HashCos.z), Gradient)
+		);
 	}
 
 	#define TEMPLATE_RPIXEL_GET_GRADIENT_NOISE(DATA_TYPE, LENGTH) \

@@ -236,7 +236,7 @@ RGraphics_PS2FB PS_BundledMesh(VS2PS Input)
 			normalize(Input.WorldNormal)
 		};
 		float4 NormalMap = tex2D(SampleNormalMap, Input.Tex0AndOccShadowTex.xy);
-		float3 WorldNormal = normalize(RGraphics_ConvertUNORMtoSNORM_FLT3(NormalMap.xyz));
+		float3 WorldNormal = RGraphics_ConvertUNORMtoSNORM_FLT3(NormalMap.xyz);
 		WorldNormal = normalize(mul(WorldNormal, WorldTBN));
 	#else
 		float3 WorldNormal = normalize(Input.WorldNormal);

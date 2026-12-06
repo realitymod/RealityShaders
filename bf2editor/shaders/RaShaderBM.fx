@@ -264,7 +264,7 @@ PS2FB PS_BundledMesh(VS2PS Input)
 			normalize(Input.WorldNormal)
 		};
 		float4 NormalMap = tex2D(SampleNormalMap, Input.Tex0AndOccShadowTex.xy);
-		float3 WorldNormal = normalize((NormalMap.xyz * 2.0) - 1.0);
+		float3 WorldNormal = (NormalMap.xyz * 2.0) - 1.0;
 		WorldNormal = normalize(mul(WorldNormal, WorldTBN));
 	#else
 		float3 WorldNormal = normalize(Input.WorldNormal);

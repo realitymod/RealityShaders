@@ -78,7 +78,9 @@ VS2PS VS_Particle(APP2VS Input)
 	float4 UVOffsets = DECODE_SHORT(Input.UVOffsets);
 
 	// Compute cubic polynomial factors.
-	float4 CubicPolynomial = float4(pow(AgeFactor, float3(3.0, 2.0, 1.0)), 1.0);
+	float AgeFactor2 = AgeFactor * AgeFactor;
+	float AgeFactor3 = AgeFactor2 * AgeFactor;
+	float4 CubicPolynomial = float4(AgeFactor3, AgeFactor2, AgeFactor, 1.0);
 	float ColorBlendFactor = min(dot(Template[ID].m_colorBlendGraph, CubicPolynomial), 1.0);
 	float AlphaBlendFactor = min(dot(Template[ID].m_transparencyGraph, CubicPolynomial), 1.0);
 	float SizeFactor = min(dot(Template[ID].m_sizeGraph, CubicPolynomial), 1.0);

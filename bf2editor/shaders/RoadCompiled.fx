@@ -169,6 +169,10 @@ technique roadcompiledFull
 		DepthBias = PR_DEPTHBIAS_ROAD;
 		SlopeScaleDepthBias = PR_SLOPESCALE_ROAD;
 
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
+
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;
 		DestBlend = INVSRCALPHA;
@@ -218,6 +222,10 @@ technique roadcompiledLightingOnly
 {
 	pass p0
 	{
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
+
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;
 		DestBlend = INVSRCALPHA;

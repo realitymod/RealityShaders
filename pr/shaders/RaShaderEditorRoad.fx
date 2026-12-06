@@ -175,7 +175,9 @@ technique defaultTechnique
 		// DepthBias = (RoadDepthBias);
 		// SlopeScaleDepthBias = (RoadSlopeScaleDepthBias);
 
-		AlphaTestEnable = FALSE;
+		AlphaTestEnable = TRUE;
+		AlphaFunc = GREATER;
+		AlphaRef = 0;
 		AlphaBlendEnable = TRUE;
 		SrcBlend = SRCALPHA;
 		DestBlend = INVSRCALPHA;

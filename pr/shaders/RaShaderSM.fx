@@ -223,9 +223,9 @@ RGraphics_PS2FB PS_SkinnedMesh(VS2PS Input)
 	float3 WorldViewDir = normalize(WorldSpaceCamPos.xyz - WorldPos);
 
 	#if _POINTLIGHT_
-		float3 WorldLightPos = Ra_GetWorldLightPos(Lights[0].pos);
-		float3 WorldLightDir = normalize(WorldLightPos - WorldPos);
-		float Attenuation = RPixel_GetLightAttenuation(WorldLightPos - WorldPos, Lights[0].attenuation);
+		float3 WorldLightVec = Ra_GetWorldLightPos(Lights[0].pos) - WorldPos;
+		float3 WorldLightDir = normalize(WorldLightVec);
+		float Attenuation = RPixel_GetLightAttenuation(WorldLightVec, Lights[0].attenuation);
 	#else
 		float3 WorldLightDir = normalize(Ra_GetWorldLightDir(-Lights[0].dir));
 		float Attenuation = 1.0;

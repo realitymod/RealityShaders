@@ -215,7 +215,10 @@
 		}
 
 		// Convert from polar to Cartesian coordinates
-		return R * float2(cos(Theta), sin(Theta));
+		float SinTheta = 0.0;
+		float CosTheta = 0.0;
+		sincos(Theta, SinTheta, CosTheta);
+		return R * float2(CosTheta, SinTheta);
 	}
 
 	/*
