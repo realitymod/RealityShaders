@@ -6,11 +6,11 @@
 
 #include "shaders/RaDefines.fx"
 #include "shaders/RealityGraphics.fxh"
-#include "shaders/RealityDirectXTK.fxh"
+#include "shaders/shared/RealityDirectXTK.fxh"
 #if !defined(_HEADERS_)
 	#include "RaDefines.fx"
 	#include "RealityGraphics.fxh"
-	#include "RealityDirectXTK.fxh"
+	#include "shared/RealityDirectXTK.fxh"
 #endif
 
 #if !defined(_HEADERS_)
