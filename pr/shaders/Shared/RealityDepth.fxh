@@ -99,59 +99,34 @@
 
 		float Shadow = 1.0;
 
-		#if NVIDIA
-			// Hardware 2x2 PCF per tap via tex2Dproj (16 effective samples total)
-			float2 OffsetA = float2( 0.5, 0.5) * PR_SHADOWMAP_TEXEL;
-			float2 OffsetB = float2(-0.5, 0.5) * PR_SHADOWMAP_TEXEL;
+		// 4-tap bilinear PCF with depth reads & per-tap plane bias
+		float2 TexelPos = ProjCoords.xy * PR_SHADOWMAP_SIZE - 0.5;
+		float2 FracPos = frac(TexelPos);
+		float2 IFracPos = 1.0 - FracPos;
+		float2 BaseUV = (floor(TexelPos) + 0.5) * PR_SHADOWMAP_TEXEL;
 
-			float4 TapDepths = saturate(CompareDepth + float4(
-				dot(float2( 0.5,  0.5), TexelDepthSlope),
-				dot(float2(-0.5, -0.5), TexelDepthSlope),
-				dot(float2(-0.5,  0.5), TexelDepthSlope),
-				dot(float2( 0.5, -0.5), TexelDepthSlope)
-			));
+		float4 Samples = 0.0;
+		Samples.x = tex2D(ShadowSampler, BaseUV).r;
+		Samples.y = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, 0.0)).r;
+		Samples.z = tex2D(ShadowSampler, BaseUV + float2(0.0, PR_SHADOWMAP_TEXEL)).r;
+		Samples.w = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, PR_SHADOWMAP_TEXEL)).r;
 
-			float4 Samples = 0.0;
-			Samples.x = tex2Dproj(ShadowSampler, float4(ProjCoords.xy + OffsetA, TapDepths.x, 1.0)).r;
-			Samples.y = tex2Dproj(ShadowSampler, float4(ProjCoords.xy - OffsetA, TapDepths.y, 1.0)).r;
-			Samples.z = tex2Dproj(ShadowSampler, float4(ProjCoords.xy + OffsetB, TapDepths.z, 1.0)).r;
-			Samples.w = tex2Dproj(ShadowSampler, float4(ProjCoords.xy - OffsetB, TapDepths.w, 1.0)).r;
+		float4 TapDepths = saturate(CompareDepth + float4(
+			dot(float2(-FracPos.x, -FracPos.y), TexelDepthSlope),
+			dot(float2(IFracPos.x, -FracPos.y), TexelDepthSlope),
+			dot(float2(-FracPos.x, IFracPos.y), TexelDepthSlope),
+			dot(float2(IFracPos.x, IFracPos.y), TexelDepthSlope)
+		));
 
-			#if PR_IS_REVERSED_Z
-				Shadow = 1.0 - dot(Samples, 0.25);
-			#else
-				Shadow = dot(Samples, 0.25);
-			#endif
+		#if PR_IS_REVERSED_Z
+			float4 CMPBits = float4(TapDepths >= Samples);
 		#else
-			// 4-tap bilinear PCF with depth reads & per-tap plane bias
-			float2 TexelPos = ProjCoords.xy * PR_SHADOWMAP_SIZE - 0.5;
-			float2 FracPos = frac(TexelPos);
-			float2 IFracPos = 1.0 - FracPos;
-			float2 BaseUV = (floor(TexelPos) + 0.5) * PR_SHADOWMAP_TEXEL;
-
-			float4 Samples = 0.0;
-			Samples.x = tex2D(ShadowSampler, BaseUV).r;
-			Samples.y = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, 0.0)).r;
-			Samples.z = tex2D(ShadowSampler, BaseUV + float2(0.0, PR_SHADOWMAP_TEXEL)).r;
-			Samples.w = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, PR_SHADOWMAP_TEXEL)).r;
-
-			float4 TapDepths = saturate(CompareDepth + float4(
-				dot(float2(-FracPos.x, -FracPos.y), TexelDepthSlope),
-				dot(float2(IFracPos.x, -FracPos.y), TexelDepthSlope),
-				dot(float2(-FracPos.x, IFracPos.y), TexelDepthSlope),
-				dot(float2(IFracPos.x, IFracPos.y), TexelDepthSlope)
-			));
-
-			#if PR_IS_REVERSED_Z
-				float4 CMPBits = float4(TapDepths >= Samples);
-			#else
-				float4 CMPBits = float4(TapDepths <= Samples);
-			#endif
-
-			float Top = lerp(CMPBits.x, CMPBits.y, FracPos.x);
-			float Bottom = lerp(CMPBits.z, CMPBits.w, FracPos.x);
-			Shadow = lerp(Top, Bottom, FracPos.y);
+			float4 CMPBits = float4(TapDepths <= Samples);
 		#endif
+
+		float Top = lerp(CMPBits.x, CMPBits.y, FracPos.x);
+		float Bottom = lerp(CMPBits.z, CMPBits.w, FracPos.x);
+		Shadow = lerp(Top, Bottom, FracPos.y);
 
 		// Return lit (1.0) outside shadow frustum or behind light near plane
 		bool OutOfBounds =

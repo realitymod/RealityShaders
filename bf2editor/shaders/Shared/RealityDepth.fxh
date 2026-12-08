@@ -74,45 +74,25 @@
 			float CompareDepth = saturate(ProjCoords.z - SlopedBias);
 		#endif
 
-		#if NVIDIA
-			// Hardware 2x2 PCF per tap via tex2Dproj (16 effective samples total)
-			float2 OffsetA = float2( 0.5,  0.5) * PR_SHADOWMAP_TEXEL;
-			float2 OffsetB = float2(-0.5,  0.5) * PR_SHADOWMAP_TEXEL;
-			float4 BiasedCoords = float4(ProjCoords.xy, CompareDepth, 1.0);
+		float2 TexelPos = ProjCoords.xy * PR_SHADOWMAP_SIZE - 0.5;
+		float2 FracPos = frac(TexelPos);
+		float2 BaseUV = (floor(TexelPos) + 0.5) * PR_SHADOWMAP_TEXEL;
 
-			float4 Samples = 0.0;
-			Samples.x = tex2Dproj(ShadowSampler, BiasedCoords + float4( OffsetA.x,  OffsetA.y, 0.0, 0.0)).r;
-			Samples.y = tex2Dproj(ShadowSampler, BiasedCoords + float4(-OffsetA.x, -OffsetA.y, 0.0, 0.0)).r;
-			Samples.z = tex2Dproj(ShadowSampler, BiasedCoords + float4( OffsetB.x,  OffsetB.y, 0.0, 0.0)).r;
-			Samples.w = tex2Dproj(ShadowSampler, BiasedCoords + float4(-OffsetB.x, -OffsetB.y, 0.0, 0.0)).r;
+		float4 Samples = 0.0;
+		Samples.x = tex2D(ShadowSampler, BaseUV).r;
+		Samples.y = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, 0.0)).r;
+		Samples.z = tex2D(ShadowSampler, BaseUV + float2(0.0, PR_SHADOWMAP_TEXEL)).r;
+		Samples.w = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, PR_SHADOWMAP_TEXEL)).r;
 
-			#if PR_IS_REVERSED_Z
-				return 1.0 - dot(Samples, 0.25);
-			#else
-				return dot(Samples, 0.25);
-			#endif
+		#if PR_IS_REVERSED_Z
+			float4 CMPBits = float4(CompareDepth >= Samples);
 		#else
-			// Non-NVIDIA 4-tap bilinear PCF with POINT-filtered depth reads
-			float2 TexelPos = ProjCoords.xy * PR_SHADOWMAP_SIZE - 0.5;
-			float2 FracPos = frac(TexelPos);
-			float2 BaseUV = (floor(TexelPos) + 0.5) * PR_SHADOWMAP_TEXEL;
-
-			float4 Samples = 0.0;
-			Samples.x = tex2D(ShadowSampler, BaseUV).r;
-			Samples.y = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, 0.0)).r;
-			Samples.z = tex2D(ShadowSampler, BaseUV + float2(0.0, PR_SHADOWMAP_TEXEL)).r;
-			Samples.w = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, PR_SHADOWMAP_TEXEL)).r;
-
-			#if PR_IS_REVERSED_Z
-				float4 CMPBits = float4(CompareDepth >= Samples);
-			#else
-				float4 CMPBits = float4(CompareDepth <= Samples);
-			#endif
-
-			float Top = lerp(CMPBits.x, CMPBits.y, FracPos.x);
-			float Bottom = lerp(CMPBits.z, CMPBits.w, FracPos.x);
-			return lerp(Top, Bottom, FracPos.y);
+			float4 CMPBits = float4(CompareDepth <= Samples);
 		#endif
+
+		float Top = lerp(CMPBits.x, CMPBits.y, FracPos.x);
+		float Bottom = lerp(CMPBits.z, CMPBits.w, FracPos.x);
+		return lerp(Top, Bottom, FracPos.y);
 	}
 
 	void RDepth_ReverseDepth(inout float4 HPos)
