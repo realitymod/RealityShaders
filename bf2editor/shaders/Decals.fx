@@ -74,8 +74,9 @@ struct VS2PS
 	float4 Color : TEXCOORD2;
 
 	float2 Tex0 : TEXCOORD3;
-	float4 ShadowTex : TEXCOORD4;
+	float3 ShadowTex : TEXCOORD4; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
 	float4 ViewPortMap : TEXCOORD5;
+	float2 LightZW : TEXCOORD6;
 };
 
 struct PS2FB
@@ -108,7 +109,9 @@ VS2PS GetVertexDecals(APP2VS Input, bool UseShadow)
 	Output.Tex0 = Input.P_Tex_Index_Alpha.xy;
 	if (UseShadow)
 	{
-		Output.ShadowTex = mul(float4(WorldPos, 1.0), _ShadowTransformations[Index]);
+		float4 ShadowCoords = mul(float4(WorldPos, 1.0), _ShadowTransformations[Index]);
+		Output.ShadowTex = ShadowCoords.xyw;
+		Output.LightZW = ShadowCoords.zw;
 		Output.ViewPortMap = _ShadowViewPortMaps[Index];
 	}
 
@@ -130,9 +133,8 @@ float4 GetPixelDecals(VS2PS Input, bool UseShadow)
 
 	if (UseShadow)
 	{
-		Input.ShadowTex.xy = clamp(Input.ShadowTex.xy, Input.ViewPortMap.xy, Input.ViewPortMap.zw);
-		float4 Tex = float4(Input.ShadowTex.xyz, 1.0);
-		Shadow = RDepth_GetShadowFactor(SampleDecalShadowMap, Tex);
+		float2 ClampedUV = clamp(Input.ShadowTex.xy / Input.ShadowTex.z, Input.ViewPortMap.xy, Input.ViewPortMap.zw);
+		Shadow = RDepth_GetShadowFactor(SampleDecalShadowMap, float3(ClampedUV, 1.0), Input.LightZW);
 	}
 
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0));

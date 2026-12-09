@@ -298,7 +298,8 @@ RGraphics_PS2FB PS_Shared_LowDetail(VS2PS_Shared_LowDetail Input)
 struct VS2PS_Shared_DynamicShadowmap
 {
 	float4 HPos : POSITION;
-	float4 ShadowTex : TEXCOORD0;
+	float3 ShadowTex : TEXCOORD0; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
+	float2 LightZW : TEXCOORD1;
 };
 
 VS2PS_Shared_DynamicShadowmap VS_Shared_DynamicShadowmap(APP2VS_Shared Input)
@@ -307,16 +308,16 @@ VS2PS_Shared_DynamicShadowmap VS_Shared_DynamicShadowmap(APP2VS_Shared Input)
 
 	float4 WorldPos = GetWorldPos(Input.Pos0, Input.Pos1);
 	Output.HPos = mul(WorldPos, _ViewProj);
-	Output.ShadowTex = mul(WorldPos, _LightViewProj);
-	float LightZ = mul(WorldPos, _LightViewProjOrtho).z;
-	Output.ShadowTex.z = LightZ * Output.ShadowTex.w;
+	float2 LightZW = 0.0;
+	Output.ShadowTex = RDepth_GetMeshShadowProjection(WorldPos, _LightViewProj, _LightViewProjOrtho, LightZW).xyw;
+	Output.LightZW = LightZW;
 
 	return Output;
 }
 
 float4 PS_Shared_DynamicShadowmap(VS2PS_Shared_DynamicShadowmap Input) : COLOR0
 {
-	float AvgShadowValue = RDepth_GetShadowFactor(SampleTex2_Clamp, Input.ShadowTex);
+	float AvgShadowValue = RDepth_GetShadowFactor(SampleTex2_Clamp, Input.ShadowTex, Input.LightZW);
 	return AvgShadowValue;
 }
 
@@ -332,8 +333,8 @@ struct VS2PS_Shared_DirectionalLightShadows
 {
 	float4 HPos : POSITION;
 	float4 Pos : TEXCOORD0;
-	float2 Tex0 : TEXCOORD1;
-	float4 ShadowTex : TEXCOORD2;
+	float4 Tex0AndLightZW : TEXCOORD1; // .xy = Tex0; .zw = LightZW;
+	float3 ShadowTex : TEXCOORD2; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
 };
 
 VS2PS_Shared_DirectionalLightShadows VS_Shared_DirectionalLightShadows(APP2VS_Shared Input)
@@ -349,11 +350,10 @@ VS2PS_Shared_DirectionalLightShadows VS_Shared_DirectionalLightShadows(APP2VS_Sh
 		Output.Pos.w = Output.HPos.w + 1.0;
 	#endif
 
-	Output.ShadowTex = mul(MorphedWorldPos, _LightViewProj);
-	float LightZ = mul(MorphedWorldPos, _LightViewProjOrtho).z;
-	Output.ShadowTex.z = LightZ * Output.ShadowTex.w;
-
-	Output.Tex0 = (Input.Pos0.xy * _ScaleBaseUV * _ColorLightTex.x) + _ColorLightTex.y;
+	float2 LightZW = 0.0;
+	Output.ShadowTex = RDepth_GetMeshShadowProjection(MorphedWorldPos, _LightViewProj, _LightViewProjOrtho, LightZW).xyw;
+	Output.Tex0AndLightZW.xy = (Input.Pos0.xy * _ScaleBaseUV * _ColorLightTex.x) + _ColorLightTex.y;
+	Output.Tex0AndLightZW.zw = LightZW;
 
 	return Output;
 }
@@ -362,11 +362,11 @@ RGraphics_PS2FB PS_Shared_DirectionalLightShadows(VS2PS_Shared_DirectionalLightS
 {
 	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
 
-	float4 LightMap = RPixel_SampleLightMap(SampleTex0_Clamp, Input.Tex0.xy, PR_LIGHTMAP_SIZE_TERRAIN);
+	float4 LightMap = RPixel_SampleLightMap(SampleTex0_Clamp, Input.Tex0AndLightZW.xy, PR_LIGHTMAP_SIZE_TERRAIN);
 	#if HIGHTERRAIN || MIDTERRAIN
-		float AvgShadowValue = RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex);
+		float AvgShadowValue = RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.Tex0AndLightZW.zw);
 	#else
-		float AvgShadowValue = RDepth_GetShadowFactor(SampleTex2_Clamp, Input.ShadowTex);
+		float AvgShadowValue = RDepth_GetShadowFactor(SampleTex2_Clamp, Input.ShadowTex, Input.Tex0AndLightZW.zw);
 	#endif
 
 	// Pack accumulated light
@@ -607,8 +607,6 @@ technique TerrainOccludershadow
 		ZEnable = TRUE;
 		ZFunc = PR_ZFUNC_NOEQUAL;
 		ZWriteEnable = TRUE;
-		DepthBias = PR_DEPTHBIAS_SHADOWMAP;
-		SlopeScaleDepthBias = PR_SLOPESCALE_SHADOWMAP;
 
 		AlphaBlendEnable = FALSE;
 		AlphaTestEnable = FALSE;

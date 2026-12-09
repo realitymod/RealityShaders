@@ -450,7 +450,7 @@ technique Alpha
 struct VS2PS_ShadowMap
 {
 	float4 HPos : POSITION;
-	float2 DepthPos : TEXCOORD0;
+	float2 LightZW : TEXCOORD0;
 };
 
 VS2PS_ShadowMap VS_ShadowMap(APP2VS Input)
@@ -465,21 +465,21 @@ VS2PS_ShadowMap VS_ShadowMap(APP2VS Input)
 	float4x3 SkinWorldMat = _MatOneBoneSkinning[IndexArray[0]];
 	float4 WorldPos = float4(mul(UnpackPos, SkinWorldMat), 1.0);
 
-	// Output shadow coordinates & depth
-	Output.HPos = RDepth_GetMeshShadowProjection(WorldPos, _vpLightTrapezMat, _vpLightMat, Output.DepthPos);
+	// Output shadow coordinates & LightZW
+	Output.HPos = RDepth_GetMeshShadowProjection(WorldPos, _vpLightTrapezMat, _vpLightMat, Output.LightZW);
 
 	return Output;
 }
 
 float4 PS_ShadowMap(VS2PS_ShadowMap Input) : COLOR0
 {
-	return Input.DepthPos.x / Input.DepthPos.y;
+	return Input.LightZW.x / Input.LightZW.y;
 }
 
 struct VS2PS_ShadowMap_Alpha
 {
 	float4 HPos : POSITION;
-	float4 Tex0 : TEXCOORD0; // .xy = Tex0; .zw = ShadowMapDepth;
+	float4 Tex0AndLightZW : TEXCOORD0; // .xy = Tex0; .zw = LightZW;
 };
 
 VS2PS_ShadowMap_Alpha VS_ShadowMap_Alpha(APP2VS Input)
@@ -491,24 +491,24 @@ VS2PS_ShadowMap_Alpha VS_ShadowMap_Alpha(APP2VS Input)
 	int IndexArray[4] = (int[4])IndexVector;
 
 	// World-space data
-	float4 UnpackPos = Input.Pos * _PosUnpack;
+	float4 UnpackPos = float4(Input.Pos.xyz * _PosUnpack.xyz, 1.0);
 	float4x3 SkinWorldMat = _MatOneBoneSkinning[IndexArray[0]];
 	float4 WorldPos = float4(mul(UnpackPos, SkinWorldMat), 1.0);
 
-	// Output shadow coordinates & depth
-	Output.HPos = RDepth_GetMeshShadowProjection(WorldPos, _vpLightTrapezMat, _vpLightMat, Output.Tex0.zw);
+	// Output shadow coordinates & LightZW
+	Output.HPos = RDepth_GetMeshShadowProjection(WorldPos, _vpLightTrapezMat, _vpLightMat, Output.Tex0AndLightZW.zw);
 
 	// Texcoord data
-	Output.Tex0.xy = Input.TexCoord;
+	Output.Tex0AndLightZW.xy = Input.TexCoord;
 
 	return Output;
 }
 
 float4 PS_ShadowMap_Alpha(VS2PS_ShadowMap_Alpha Input) : COLOR0
 {
-	float Alpha = tex2D(SampleTex0, Input.Tex0.xy).a - _ShadowAlphaThreshold;
+	float Alpha = tex2D(SampleTex0, Input.Tex0AndLightZW.xy).a - _ShadowAlphaThreshold;
 	clip(Alpha);
-	return Input.Tex0.z / Input.Tex0.w;
+	return Input.Tex0AndLightZW.z / Input.Tex0AndLightZW.w;
 }
 
 #define GET_RENDERSTATES_SHADOWMAP \
@@ -518,8 +518,6 @@ float4 PS_ShadowMap_Alpha(VS2PS_ShadowMap_Alpha Input) : COLOR0
 	ZWriteEnable = TRUE; \
 	ScissorTestEnable = TRUE; \
 	AlphaBlendEnable = FALSE; \
-	DepthBias = PR_DEPTHBIAS_SHADOWMAP; \
-	SlopeScaleDepthBias = PR_SLOPESCALE_SHADOWMAP; \
 
 technique DrawShadowMap
 {

@@ -61,31 +61,32 @@
 	}
 
 	/*
-		Transforms the vertex position's depth from World/Object space to light space
+		Transforms the vertex position from World/Object space to trapezoidal shadow space and outputs LightZW for pixel-shader division
 		---
 		NOTE: Make sure Pos and matrices are in same space!
 	*/
-	float4 RDepth_GetMeshShadowProjection(float4 Pos, float4x4 LightTrapezMat, float4x4 LightMat, out float2 Depth)
+	float4 RDepth_GetMeshShadowProjection(float4 Pos, float4x4 LightTrapezMat, float4x4 LightMat, out float2 LightZW)
 	{
 		float4 LightCoords = mul(Pos, LightMat);
 		float4 ShadowCoords = mul(Pos, LightTrapezMat);
 
-		// Output depth for map rendering
-		Depth = LightCoords.zw;
+		// Output light-space Z and W for pixel-shader division (LightZ / LightW)
+		LightZW = LightCoords.zw;
 
-		// (Lz * Sw) / Lw -> Lz / Lw
+		// For hardware depth buffer writes (NVIDIA ColorWriteEnable = 0), HPos.z / HPos.w == LightZ / LightW
 		ShadowCoords.z = (LightCoords.z * ShadowCoords.w) / LightCoords.w;
 
 		return ShadowCoords;
 	}
 
 	/*
-		Compares the depth between the shadowmap's depth (ShadowSampler) and the vertex position's transformed, light-space depth (ShadowCoords.z)
+		Compares the depth between the shadowmap's depth (ShadowSampler) and the light-space depth (LightZW.x / LightZW.y) in the pixel shader
 	*/
-	float RDepth_GetShadowFactor(sampler ShadowSampler, float4 ShadowCoords)
+	float RDepth_GetShadowFactor(sampler ShadowSampler, float3 ShadowTex, float2 LightZW)
 	{
-		float InvW = 1.0 / max(abs(ShadowCoords.w), 1e-6);
-		float3 ProjCoords = ShadowCoords.xyz * InvW;
+		float3 ProjCoords;
+		ProjCoords.xy = ShadowTex.xy / ShadowTex.z;
+		ProjCoords.z = LightZW.x / LightZW.y;
 		float2 TexelDepthSlope = RDepth_GetReceiverPlaneBias(ProjCoords);
 
 		// Quantization + small planar safety margin
@@ -130,7 +131,8 @@
 
 		// Return lit (1.0) outside shadow frustum or behind light near plane
 		bool OutOfBounds =
-			(ShadowCoords.w <= 0.0)
+			(ShadowTex.z <= 0.0)
+			|| (LightZW.y <= 0.0)
 			|| any(ProjCoords.xy < 0.0)
 			|| any(ProjCoords.xy > 1.0)
 			|| (ProjCoords.z >= 1.0)

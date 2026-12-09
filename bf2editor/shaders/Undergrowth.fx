@@ -72,8 +72,8 @@ struct VS2PS
 	float4 HPos : POSITION;
 	float4 Pos : TEXCOORD0;
 	float4 Tex0 : TEXCOORD1; // .xy = Tex0; .zw = Tex1;
-	float4 ShadowTex : TEXCOORD2;
-	float Scale : TEXCOORD3;
+	float3 ShadowTex : TEXCOORD2; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
+	float3 ScaleAndLightZW : TEXCOORD3; // .x = Scale; .yz = LightZW;
 };
 
 struct PS2FB
@@ -117,9 +117,10 @@ VS2PS VS_Undergrowth(APP2VS Input, uniform bool ShadowMapEnable)
 
 	Output.Tex0.xy = DECODE_SHORT(Input.Tex0);
 	Output.Tex0.zw = (Pos.xz * _TerrainTexCoordScaleAndOffset.xy) + _TerrainTexCoordScaleAndOffset.zw;
-	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetMeshShadowProjection(Pos) : 0.0;
+	float2 LightZW = 0.0;
+	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetMeshShadowProjection(Pos, LightZW) : 0.0;
 
-	Output.Scale = Input.Packed.w * 0.5;
+	Output.ScaleAndLightZW = float3(Input.Packed.w * 0.5, LightZW);
 
 	return Output;
 }
@@ -133,9 +134,9 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 
 	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
 	float4 TerrainColor = RDirectXTK_SRGBToLinearEst(tex2D(SampleTerrainColorMap, Input.Tex0.zw));
-	TerrainColor = lerp(TerrainColor, 1.0, Input.Scale);
+	TerrainColor = lerp(TerrainColor, 1.0, Input.ScaleAndLightZW.x);
 	float4 TerrainLightMap = tex2D(SampleTerrainLightMap, Input.Tex0.zw);
-	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex) : 1.0;
+	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.ScaleAndLightZW.yz) : 1.0;
 
 	// If thermals assume gray color
 	if (Ra_IsTisActive())
@@ -246,9 +247,10 @@ struct VS2PS_Simple
 	float4 HPos : POSITION;
 	float4 Pos : TEXCOORD0;
 	float3 Tex0 : TEXCOORD1; // .xy = Tex0; .z = Scale;
-	float4 ShadowTex : TEXCOORD2;
+	float3 ShadowTex : TEXCOORD2; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
 	float4 TerrainLightMap : TEXCOORD3;
 	float4 TerrainColorMap : TEXCOORD4;
+	float2 LightZW : TEXCOORD5;
 };
 
 VS2PS_Simple VS_Undergrowth_Simple(APP2VS_Simple Input, uniform bool ShadowMapEnable)
@@ -266,7 +268,9 @@ VS2PS_Simple VS_Undergrowth_Simple(APP2VS_Simple Input, uniform bool ShadowMapEn
 
 	Output.Tex0.xy = DECODE_SHORT(Input.Tex0);
 	Output.Tex0.z = Input.Packed.w * 0.5;
-	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetMeshShadowProjection(Pos) : 0.0;
+	float2 LightZW = 0.0;
+	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetMeshShadowProjection(Pos, LightZW) : 0.0;
+	Output.LightZW = LightZW;
 
 	Output.TerrainColorMap = saturate(Input.TerrainColorMap);
 	Output.TerrainLightMap = saturate(Input.TerrainLightMap);
@@ -284,7 +288,7 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 	float3 TerrainLightMap = Input.TerrainLightMap;
 
 	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
-	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex) : 1.0;
+	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.LightZW) : 1.0;
 
 	// If thermals assume gray color
 	if (Ra_IsTisActive())

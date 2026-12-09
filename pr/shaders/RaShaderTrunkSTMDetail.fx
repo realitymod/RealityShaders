@@ -108,7 +108,8 @@ struct VS2PS
 	float4 Tex0 : TEXCOORD1; // .xy = Tex0 (Diffuse); .zw = Tex1 (Detail);
 	float3 Lighting : TEXCOORD2;
 	#if _HASSHADOW_
-		float4 TexShadow : TEXCOORD3;
+		float3 TexShadow : TEXCOORD3; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
+		float2 LightZW : TEXCOORD4;
 	#endif
 };
 
@@ -147,7 +148,9 @@ VS2PS VS_TrunkSTMDetail(APP2VS Input)
 	Output.Lighting = Lights[0].color.rgb * HalfNL;
 
 	#if _HASSHADOW_
-		Output.TexShadow = Ra_GetMeshShadowProjection(float4(ObjectPos.xyz, 1.0), false);
+		float2 LightZW = 0.0;
+		Output.TexShadow = Ra_GetMeshShadowProjection(float4(ObjectPos.xyz, 1.0), LightZW, false);
+		Output.LightZW = LightZW;
 	#endif
 
 	return Output;
@@ -169,7 +172,7 @@ RGraphics_PS2FB PS_TrunkSTMDetail(VS2PS Input)
 
 	// Get diffuse lighting
 	#if _HASSHADOW_
-		float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.TexShadow);
+		float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.TexShadow, Input.LightZW);
 	#else
 		float Shadow = 1.0;
 	#endif

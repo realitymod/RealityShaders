@@ -6,9 +6,11 @@
 
 #include "shaders/RaDefines.fx"
 #include "shaders/RealityGraphics.fxh"
+#include "shaders/shared/RealityDepth.fxh"
 #if !defined(_HEADERS_)
 	#include "RaDefines.fx"
 	#include "RealityGraphics.fxh"
+	#include "shared/RealityDepth.fxh"
 #endif
 
 #if !defined(_HEADERS_)
@@ -202,16 +204,11 @@
 	texture ShadowOccluderMap : SHADOWOCCLUDERMAP;
 	CREATE_SHADOW_SAMPLER(SampleShadowOccluderMap, ShadowOccluderMap)
 
-	// Transforms the vertex position's depth from World/Object space to light space
+	// Transforms the vertex position from World/Object space to trapezoidal shadow space (xyw) and outputs LightZW
 	// tl: Make sure Pos and matrices are in same space!
-	float4 Ra_GetMeshShadowProjection(float4 Pos, uniform bool IsOccluder = false)
+	float3 Ra_GetMeshShadowProjection(float4 Pos, out float2 LightZW, uniform bool IsOccluder = false)
 	{
-		float4 ShadowCoords = mul(Pos, ShadowTrapMat);
-		float4 LightCoords = (IsOccluder) ? mul(Pos, ShadowOccProjMat) : mul(Pos, ShadowProjMat);
-
-		// (zL*wT)/wL == zL/wL post homo
-		ShadowCoords.z = (LightCoords.z * ShadowCoords.w) / LightCoords.w;
-
-		return ShadowCoords;
+		float4 ShadowCoords = RDepth_GetMeshShadowProjection(Pos, ShadowTrapMat, (IsOccluder) ? ShadowOccProjMat : ShadowProjMat, LightZW);
+		return ShadowCoords.xyw;
 	}
 #endif

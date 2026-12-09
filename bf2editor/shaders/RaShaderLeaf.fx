@@ -133,7 +133,8 @@ struct VS2PS
 	float4 Pos : TEXCOORD0;
 	float4 Tex0 : TEXCOORD1;
 	#if _HASSHADOW_
-		float4 TexShadow : TEXCOORD2;
+		float3 TexShadow : TEXCOORD2; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
+		float2 LightZW : TEXCOORD3;
 	#endif
 };
 
@@ -221,7 +222,9 @@ VS2PS VS_Leaf(APP2VS Input)
 	#endif
 
 	#if _HASSHADOW_
-		Output.TexShadow = Ra_GetMeshShadowProjection(float4(Input.Pos.xyz, 1.0));
+		float2 LightZW = 0.0;
+		Output.TexShadow = Ra_GetMeshShadowProjection(float4(Input.Pos.xyz, 1.0), LightZW, false);
+		Output.LightZW = LightZW;
 	#endif
 
 	return Output;
@@ -236,7 +239,7 @@ PS2FB PS_Leaf(VS2PS Input)
 
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
 	#if _HASSHADOW_
-		float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.TexShadow);
+		float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.TexShadow, Input.LightZW);
 	#else
 		float Shadow = 1.0;
 	#endif

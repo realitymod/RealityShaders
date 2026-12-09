@@ -80,7 +80,8 @@ struct VS2PS
 		float4 LightMapTex : TEXCOORD6;
 	#endif
 	#if _SHADOW_
-		float4 ShadowTex : TEXCOORD7;
+		float3 ShadowTex : TEXCOORD7; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
+		float2 LightZW : TEXCOORD8;
 	#endif
 };
 
@@ -145,7 +146,9 @@ VS2PS VS_StaticMesh(APP2VS Input)
 		Output.LightMapTex.xy = Input.TexSets[LightMapTexID].xy * TexUnpack * LightMapOffset.xy + LightMapOffset.zw;
 	#endif
 	#if _SHADOW_
-		Output.ShadowTex = Ra_GetMeshShadowProjection(ObjectPos);
+		float2 LightZW = 0.0;
+		Output.ShadowTex = Ra_GetMeshShadowProjection(ObjectPos, LightZW, false);
+		Output.LightZW = LightZW;
 	#endif
 
 	return Output;
@@ -288,7 +291,7 @@ PS2FB PS_StaticMesh(VS2PS Input)
 		// Directional light + Lightmap etc
 		float3 Lightmap = GetLightmap(Input);
 		#if _SHADOW_
-			float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex);
+			float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.LightZW);
 			#if _LIGHTMAP_
 				Lightmap.g *= Shadow;
 			#else

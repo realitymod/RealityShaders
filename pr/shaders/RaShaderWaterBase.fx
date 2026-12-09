@@ -140,7 +140,8 @@ struct VS2PS
 		float2 LightMapTex : TEXCOORD1;
 	#endif
 	#if defined(USE_SHADOWS)
-		float4 ShadowTex : TEXCOORD2;
+		float3 ShadowTex : TEXCOORD2; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
+		float2 LightZW : TEXCOORD3;
 	#endif
 };
 
@@ -163,7 +164,9 @@ VS2PS VS_Water(APP2VS Input)
 		Output.LightMapTex = (Input.LightMap * LightMapOffset.xy) + LightMapOffset.zw;
 	#endif
 	#if defined(USE_SHADOWS)
-		Output.ShadowTex = Ra_GetMeshShadowProjection(WorldPos);
+		float2 LightZW = 0.0;
+		Output.ShadowTex = Ra_GetMeshShadowProjection(WorldPos, LightZW);
+		Output.LightZW = LightZW;
 	#endif
 
 	return Output;
@@ -201,7 +204,7 @@ RGraphics_PS2FB PS_Water(in VS2PS Input)
 
 	float Shadow = LightMap.g;
 	#if defined(USE_SHADOWS)
-		Shadow *= RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex);
+		Shadow *= RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.LightZW);
 	#endif
 
 	#if defined(USE_3DTEXTURE)

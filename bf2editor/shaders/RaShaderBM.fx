@@ -89,15 +89,20 @@ struct VS2PS
 {
 	float4 HPos : POSITION;
 	float4 Pos : TEXCOORD0;
-	float3 Tex0AndOccShadowTex : TEXCOORD1; // .xy = Tex0; .z = OccShadowTex
+	float4 Tex0AndLightZW : TEXCOORD1; // .xy = Tex0; .zw = LightZW;
 
 	#if _HASNORMALMAP_
 		float3 WorldTangent : TEXCOORD2;
 		float3 WorldBinormal : TEXCOORD3;
 	#endif
-	float3 WorldNormal : TEXCOORD4;
-	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
-		float4 ShadowTex : TEXCOORD5;
+	#if _HASSHADOWOCCLUSION_
+		float4 WorldNormal : TEXCOORD4; // .xyz = WorldNormal; .w = OccLightW;
+		float4 ShadowTex : TEXCOORD5; // .xyw = ShadowCoords.xyw; .z = OccLightZ;
+	#else
+		float3 WorldNormal : TEXCOORD4;
+		#if _HASSHADOW_
+			float3 ShadowTex : TEXCOORD5; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
+		#endif
 	#endif
 	#if _HASCOCKPIT_
 		float3 SkinLightDir : TEXCOORD6;
@@ -199,21 +204,27 @@ VS2PS VS_BundledMesh(APP2VS Input)
 	#if _HASNORMALMAP_
 		Output.WorldTangent = WorldTBN[0];
 		Output.WorldBinormal = WorldTBN[1];
-		Output.WorldNormal = WorldTBN[2];
+		Output.WorldNormal.xyz = WorldTBN[2];
 	#else
-		Output.WorldNormal = WorldTBN[2];
+		Output.WorldNormal.xyz = WorldTBN[2];
 	#endif
 
 	// Texture-space data
 	#if _HASUVANIMATION_
-		Output.Tex0AndOccShadowTex.xy = GetUVRotation(Input); // pass-through rotate coords
+		Output.Tex0AndLightZW.xy = GetUVRotation(Input); // pass-through rotate coords
 	#else
-		Output.Tex0AndOccShadowTex.xy = Input.TexDiffuse * TexUnpack; // pass-through texcoord
+		Output.Tex0AndLightZW.xy = Input.TexDiffuse * TexUnpack; // pass-through texcoord
 	#endif
 	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
-		Output.ShadowTex = Ra_GetMeshShadowProjection(WorldPos);
+		float2 LightZW = 0.0;
+		float3 ShadowTex = Ra_GetMeshShadowProjection(WorldPos, LightZW, false);
+		Output.Tex0AndLightZW.zw = LightZW;
 		#if _HASSHADOWOCCLUSION_
-			Output.Tex0AndOccShadowTex.z = Ra_GetMeshShadowProjection(WorldPos, true).z;
+			float2 OccLightZW = mul(WorldPos, ShadowOccProjMat).zw;
+			Output.ShadowTex = float4(ShadowTex.xy, OccLightZW.x, ShadowTex.z);
+			Output.WorldNormal.w = OccLightZW.y;
+		#else
+			Output.ShadowTex = ShadowTex;
 		#endif
 	#endif
 
@@ -261,13 +272,13 @@ PS2FB PS_BundledMesh(VS2PS Input)
 		{
 			normalize(Input.WorldTangent),
 			normalize(Input.WorldBinormal),
-			normalize(Input.WorldNormal)
+			normalize(Input.WorldNormal.xyz)
 		};
-		float4 NormalMap = tex2D(SampleNormalMap, Input.Tex0AndOccShadowTex.xy);
+		float4 NormalMap = tex2D(SampleNormalMap, Input.Tex0AndLightZW.xy);
 		float3 WorldNormal = (NormalMap.xyz * 2.0) - 1.0;
 		WorldNormal = normalize(mul(WorldNormal, WorldTBN));
 	#else
-		float3 WorldNormal = normalize(Input.WorldNormal);
+		float3 WorldNormal = normalize(Input.WorldNormal.xyz);
 	#endif
 
 	/*
@@ -276,20 +287,21 @@ PS2FB PS_BundledMesh(VS2PS Input)
 
 	// Get color texture data
 	// We copy ColorMap to ColorTex to preserve original alpha data
-	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0AndOccShadowTex.xy));
+	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0AndLightZW.xy));
 	float4 ColorTex = ColorMap;
 
 	// Get shadow texture data
 	float Shadow = 1.0;
 	float ShadowOcc = 1.0;
 	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
-		float4 ShadowTex = Input.ShadowTex;
-		#if _HASSHADOW_
-			Shadow = RDepth_GetShadowFactor(SampleShadowMap, ShadowTex);
-		#endif
 		#if _HASSHADOWOCCLUSION_
-			ShadowTex.z = Input.Tex0AndOccShadowTex.z;
-			ShadowOcc = RDepth_GetShadowFactor(SampleShadowOccluderMap, ShadowTex);
+			float3 ShadowTex = Input.ShadowTex.xyw;
+			#if _HASSHADOW_
+				Shadow = RDepth_GetShadowFactor(SampleShadowMap, ShadowTex, Input.Tex0AndLightZW.zw);
+			#endif
+			ShadowOcc = RDepth_GetShadowFactor(SampleShadowOccluderMap, ShadowTex, float2(Input.ShadowTex.z, Input.WorldNormal.w));
+		#else
+			Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.Tex0AndLightZW.zw);
 		#endif
 	#endif
 
@@ -329,7 +341,7 @@ PS2FB PS_BundledMesh(VS2PS Input)
 	#endif
 
 	#if _HASGIMAP_
-		float4 GI = RDirectXTK_SRGBToLinearEst(tex2D(SampleGIMap, Input.Tex0AndOccShadowTex.xy));
+		float4 GI = RDirectXTK_SRGBToLinearEst(tex2D(SampleGIMap, Input.Tex0AndLightZW.xy));
 		float4 GI_TIS = GI; // M
 		GI = (GI_TIS.a < 0.01) ? 1.0 : GI;
 	#else

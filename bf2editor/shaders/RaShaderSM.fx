@@ -55,7 +55,7 @@ struct VS2PS
 {
 	float4 HPos : POSITION;
 	float4 WorldPos : TEXCOORD0;
-	float3 Tex0AndOccShadowTex : TEXCOORD1; // .xy = Tex0; .z = OccShadowTex
+	float4 Tex0AndLightZW : TEXCOORD1; // .xy = Tex0; .zw = LightZW;
 	#if _HASNORMALMAP_
 		float3 WorldToTexture0 : TEXCOORD2;
 		float3 WorldToTexture1 : TEXCOORD3;
@@ -67,7 +67,10 @@ struct VS2PS
 		float3 HemiTexAndLerp : TEXCOORD5;
 	#endif
 	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
-		float4 ShadowTex: TEXCOORD6;
+		float3 ShadowTex : TEXCOORD6; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
+	#endif
+	#if _HASSHADOWOCCLUSION_
+		float2 OccLightZW : TEXCOORD7;
 	#endif
 };
 
@@ -181,14 +184,15 @@ VS2PS VS_SkinnedMesh(APP2VS Input)
 	#endif
 
 	// Texture-space data
-	Output.Tex0AndOccShadowTex.xy = Input.TexCoord0;
+	Output.Tex0AndLightZW.xy = Input.TexCoord0;
 
 	// Packing shadows into other data
 	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
-		Output.ShadowTex = Ra_GetMeshShadowProjection(SkinnedWorldPos);
+		float2 LightZW = 0.0;
+		Output.ShadowTex = Ra_GetMeshShadowProjection(SkinnedWorldPos, LightZW, false);
+		Output.Tex0AndLightZW.zw = LightZW;
 		#if _HASSHADOWOCCLUSION_
-			float OccShadowTex = Ra_GetMeshShadowProjection(SkinnedWorldPos, true).z;
-			Output.Tex0AndOccShadowTex.z = OccShadowTex;
+			Output.OccLightZW = mul(SkinnedWorldPos, ShadowOccProjMat).zw;
 		#endif
 	#endif
 
@@ -241,7 +245,7 @@ PS2FB PS_SkinnedMesh(VS2PS Input)
 	#endif
 
 	// Texture-space data
-	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0AndOccShadowTex.xy));
+	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0AndLightZW.xy));
 	#if _HASNORMALMAP_
 		float3x3 WorldToTexture =
 		{
@@ -251,7 +255,7 @@ PS2FB PS_SkinnedMesh(VS2PS Input)
 		};
 
 		// NormalMap.a stores the glossmap
-		float4 NormalMap = tex2D(SampleNormalMap, Input.Tex0AndOccShadowTex.xy);
+		float4 NormalMap = tex2D(SampleNormalMap, Input.Tex0AndLightZW.xy);
 		NormalMap.xyz = RGraphics_ConvertUNORMtoSNORM_FLT3(NormalMap.xyz);
 		float3 WorldNormal = normalize(mul(NormalMap.xyz, WorldToTexture));
 	#else
@@ -265,15 +269,12 @@ PS2FB PS_SkinnedMesh(VS2PS Input)
 	float ShadowOcc = 1.0;
 
 	#if _HASSHADOW_ || _HASSHADOWOCCLUSION_
-		float4 ShadowTex = Input.ShadowTex;
-
 		#if _HASSHADOW_
-			Shadow = RDepth_GetShadowFactor(SampleShadowMap, ShadowTex);
+			Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.Tex0AndLightZW.zw);
 		#endif
 
 		#if _HASSHADOWOCCLUSION_
-			ShadowTex.z = Input.Tex0AndOccShadowTex.z;
-			ShadowOcc = RDepth_GetShadowFactor(SampleShadowOccluderMap, ShadowTex);
+			ShadowOcc = RDepth_GetShadowFactor(SampleShadowOccluderMap, Input.ShadowTex, Input.OccLightZW);
 		#endif
 	#endif
 

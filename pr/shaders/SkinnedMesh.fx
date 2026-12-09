@@ -243,8 +243,8 @@ struct VS2PS_ShadowedPreSkin
 {
 	float4 HPos : POSITION;
 	float4 WorldPos : TEXCOORD0;
-	float2 Tex0 : TEXCOORD1;
-	float4 ShadowTex : TEXCOORD2;
+	float4 Tex0AndLightZW : TEXCOORD1; // .xy = Tex0; .zw = LightZW;
+	float3 ShadowTex : TEXCOORD2; // .xy = ShadowCoords.xy; .z = ShadowCoords.w;
 };
 
 VS2PS_ShadowedPreSkin VS_ShadowedPreSkin(APP2VS Input)
@@ -262,9 +262,10 @@ VS2PS_ShadowedPreSkin VS_ShadowedPreSkin(APP2VS Input)
 	Output.HPos.xy = Input.TexCoord0 * float2(2.0, -2.0) - float2(1.0, -1.0);
 	Output.HPos.zw = float2(0.0, 1.0);
 
-	// Get texcoord data
-	Output.Tex0 = Input.TexCoord0;
-	Output.ShadowTex = mul(float4(Skin.Pos, 1.0), _LightViewProj);
+	// Get texcoord & shadow data
+	float4 ShadowCoords = mul(float4(Skin.Pos, 1.0), _LightViewProj);
+	Output.Tex0AndLightZW = float4(Input.TexCoord0, ShadowCoords.zw);
+	Output.ShadowTex = ShadowCoords.xyw;
 
 	return Output;
 }
@@ -272,32 +273,22 @@ VS2PS_ShadowedPreSkin VS_ShadowedPreSkin(APP2VS Input)
 float4 PS_ShadowedPreSkin(VS2PS_ShadowedPreSkin Input) : COLOR0
 {
 	// Tangent-space data
-	float4 TangentNormal = tex2D(SampleTex0, Input.Tex0.xy);
+	float4 TangentNormal = tex2D(SampleTex0, Input.Tex0AndLightZW.xy);
 
 	// World-space data
 	WorldSpace WS = GetWorldSpaceData(Input.WorldPos.xyz, TangentNormal.xyz);
 
-	float2 Texel = float2(1.0 / 1024.0, 1.0 / 1024.0);
-	float4 Samples;
-	// Input.ShadowTex.xy = clamp(Input.ShadowTex.xy, _ViewportMap.xy, _ViewportMap.zw);
-	Samples.x = tex2D(SampleTex2, Input.ShadowTex.xy);
-	Samples.y = tex2D(SampleTex2, Input.ShadowTex.xy + float2(Texel.x, 0.0));
-	Samples.z = tex2D(SampleTex2, Input.ShadowTex.xy + float2(0.0, Texel.y));
-	Samples.w = tex2D(SampleTex2, Input.ShadowTex.xy + Texel);
+	float2 ShadowUV = Input.ShadowTex.xy / Input.ShadowTex.z;
+	float2 Texel = PR_SHADOWMAP_TEXEL;
 	float4 StaticSamples;
-	StaticSamples.x = tex2D(SampleTex1, Input.ShadowTex.xy + float2(-Texel.x, -Texel.y * 2.0)).b;
-	StaticSamples.y = tex2D(SampleTex1, Input.ShadowTex.xy + float2(Texel.x, -Texel.y * 2.0)).b;
-	StaticSamples.z = tex2D(SampleTex1, Input.ShadowTex.xy + float2(-Texel.x, Texel.y * 2.0)).b;
-	StaticSamples.w = tex2D(SampleTex1, Input.ShadowTex.xy + float2(Texel.x, Texel.y * 2.0)).b;
-	StaticSamples.x = dot(StaticSamples.xyzw, 0.25);
+	StaticSamples.x = tex2D(SampleTex1, ShadowUV + float2(-Texel.x, -Texel.y * 2.0)).b;
+	StaticSamples.y = tex2D(SampleTex1, ShadowUV + float2(Texel.x, -Texel.y * 2.0)).b;
+	StaticSamples.z = tex2D(SampleTex1, ShadowUV + float2(-Texel.x, Texel.y * 2.0)).b;
+	StaticSamples.w = tex2D(SampleTex1, ShadowUV + float2(Texel.x, Texel.y * 2.0)).b;
+	float StaticShadow = dot(StaticSamples, 0.25);
 
-	#if PR_IS_REVERSED_Z
-		float4 CMPBits = Samples < saturate(Input.ShadowTex.z);
-	#else
-		float4 CMPBits = Samples > saturate(Input.ShadowTex.z);
-	#endif
-	float AvgShadowValue = dot(CMPBits, 0.25);
-	float TotalShadow = AvgShadowValue.x * StaticSamples.x;
+	float AvgShadowValue = RDepth_GetShadowFactor(SampleTex2, Input.ShadowTex, Input.Tex0AndLightZW.zw);
+	float TotalShadow = AvgShadowValue * StaticShadow;
 
 	Lighting Diffuse = GetLighting(WS);
 
@@ -409,7 +400,7 @@ technique humanskin
 struct VS2PS_ShadowMap
 {
 	float4 HPos : POSITION;
-	float4 Tex0 : TEXCOORD0; // .xy = Tex0; .zw = ShadowMapDepth;
+	float4 Tex0AndLightZW : TEXCOORD0; // .xy = Tex0; .zw = LightZW;
 };
 
 VS2PS_ShadowMap VS_ShadowMap(APP2VS Input)
@@ -426,25 +417,25 @@ VS2PS_ShadowMap VS_ShadowMap(APP2VS Input)
 	BoneMat += (_BoneArray[IndexArray[1]] * (1.0 - BlendWeightsArray[0]));
 	float4 BonePos = float4(mul(Input.Pos, BoneMat), 1.0);
 
-	// Output shadow coordinates & depth
-	Output.HPos = RDepth_GetMeshShadowProjection(BonePos, _vpLightTrapezMat, _vpLightMat, Output.Tex0.zw);
+	// Output shadow coordinates & LightZW
+	Output.HPos = RDepth_GetMeshShadowProjection(BonePos, _vpLightTrapezMat, _vpLightMat, Output.Tex0AndLightZW.zw);
 
 	// Texcoord data
-	Output.Tex0.xy = Input.TexCoord0;
+	Output.Tex0AndLightZW.xy = Input.TexCoord0;
 
 	return Output;
 }
 
 float4 PS_ShadowMap(VS2PS_ShadowMap Input) : COLOR0
 {
-	return Input.Tex0.z / Input.Tex0.w;
+	return Input.Tex0AndLightZW.z / Input.Tex0AndLightZW.w;
 }
 
 float4 PS_ShadowMap_Alpha(VS2PS_ShadowMap Input) : COLOR0
 {
-	float Alpha = tex2D(SampleTex0, Input.Tex0.xy).a - _ShadowAlphaThreshold;
+	float Alpha = tex2D(SampleTex0, Input.Tex0AndLightZW.xy).a - _ShadowAlphaThreshold;
 	clip(Alpha);
-	return Input.Tex0.z / Input.Tex0.w;
+	return Input.Tex0AndLightZW.z / Input.Tex0AndLightZW.w;
 }
 
 #define GET_RENDERSTATES_SHADOWMAP \
@@ -454,8 +445,6 @@ float4 PS_ShadowMap_Alpha(VS2PS_ShadowMap Input) : COLOR0
 	ZWriteEnable = TRUE; \
 	ScissorTestEnable = TRUE; \
 	AlphaBlendEnable = FALSE; \
-	DepthBias = PR_DEPTHBIAS_SHADOWMAP; \
-	SlopeScaleDepthBias = PR_SLOPESCALE_SHADOWMAP; \
 
 technique DrawShadowMap
 {
