@@ -100,17 +100,11 @@
 
 		float Shadow = 1.0;
 
-		// 4-tap bilinear PCF with depth reads & per-tap plane bias
+		// 4-tap bilinear PCF with per-tap plane bias
 		float2 TexelPos = ProjCoords.xy * PR_SHADOWMAP_SIZE - 0.5;
 		float2 FracPos = frac(TexelPos);
 		float2 IFracPos = 1.0 - FracPos;
 		float2 BaseUV = (floor(TexelPos) + 0.5) * PR_SHADOWMAP_TEXEL;
-
-		float4 Samples = 0.0;
-		Samples.x = tex2D(ShadowSampler, BaseUV).r;
-		Samples.y = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, 0.0)).r;
-		Samples.z = tex2D(ShadowSampler, BaseUV + float2(0.0, PR_SHADOWMAP_TEXEL)).r;
-		Samples.w = tex2D(ShadowSampler, BaseUV + float2(PR_SHADOWMAP_TEXEL, PR_SHADOWMAP_TEXEL)).r;
 
 		float4 TapDepths = saturate(CompareDepth + float4(
 			dot(float2(-FracPos.x, -FracPos.y), TexelDepthSlope),
@@ -118,6 +112,19 @@
 			dot(float2(-FracPos.x, IFracPos.y), TexelDepthSlope),
 			dot(float2(IFracPos.x, IFracPos.y), TexelDepthSlope)
 		));
+
+		/*
+			NVIDIA: ShadowSampler is a hardware shadow map, so the sampler compares texcoord.z against the stored depth and returns the result (0.0 or 1.0).
+
+			Others: ShadowSampler is a color texture, so the sampler ignores texcoord.z and returns the stored depth.
+
+			The CMPBits test below is correct for both, but only if each tap sends its depth in texcoord.z.
+		*/
+		float4 Samples = 0.0;
+		Samples.x = tex2Dproj(ShadowSampler, float4(BaseUV, TapDepths.x, 1.0)).r;
+		Samples.y = tex2Dproj(ShadowSampler, float4(BaseUV + float2(PR_SHADOWMAP_TEXEL, 0.0), TapDepths.y, 1.0)).r;
+		Samples.z = tex2Dproj(ShadowSampler, float4(BaseUV + float2(0.0, PR_SHADOWMAP_TEXEL), TapDepths.z, 1.0)).r;
+		Samples.w = tex2Dproj(ShadowSampler, float4(BaseUV + float2(PR_SHADOWMAP_TEXEL, PR_SHADOWMAP_TEXEL), TapDepths.w, 1.0)).r;
 
 		#if PR_IS_REVERSED_Z
 			float4 CMPBits = float4(TapDepths >= Samples);
