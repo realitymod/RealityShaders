@@ -131,25 +131,27 @@
 			float FogDistance = length(ObjectPos.xyz - CameraPos.xyz);
 		#endif
 
-		// Pre-compute variables
+		// Pre-compute constants
 		float FogDensity = 4.5;
 		float FogExpMinResidual = exp2(-FogDensity);
 		float FogExpInvSpan = 1.0 / (1.0 - FogExpMinResidual);
-		float FogDistance = length(ObjectPos - CameraPos);
 
-		// Multiplicative fog: compute Near
-		float NearLinear = (FogDistance * FogRange.y) + FogRange.w;
-		float NearMinVisibility = saturate(FogColor.a);
-		float NearNormDistance = saturate(1.0 - NearLinear);
-		float NearExpFactor = saturate((exp2(-FogDensity * NearNormDistance) - FogExpMinResidual) * FogExpInvSpan);
-		float NearVisability = lerp(NearMinVisibility, 1.0, NearExpFactor);
+		// Pre-compute variables
+		// FarNear: .x = Far; .y = Near
+		float FogDistance = length(ObjectPos - CameraPos);
+		float FarNear = saturate((FogDistance * FogRange.xy) + FogRange.zw);
 
 		// Multiplicative fog: compute Far
-		float FarSafe = saturate((FogDistance * FogRange.x) + FogRange.z);
-		float FarCurve = FarSafe * FarSafe * FarSafe;
-		float FarVisability = 1.0 - FarCurve;
+		float FarCurve = FarNear.x * FarNear.x * FarNear.x;
+		float FarVisability = saturate(1.0 - FarCurve);
 
-		return saturate(NearVisability * FarVisability);
+		// Multiplicative fog: compute Near
+		float NearMinVisibility = saturate(FogColor.a);
+		float NearNormDistance = saturate(1.0 - FarNear.y);
+		float NearCurve = saturate((exp2(-FogDensity * NearNormDistance) - FogExpMinResidual) * FogExpInvSpan);
+		float NearVisability = lerp(NearMinVisibility, 1.0, NearCurve);
+
+		return saturate(FarVisability * NearVisability);
 	}
 
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)
