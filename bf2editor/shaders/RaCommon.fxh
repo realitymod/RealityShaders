@@ -131,11 +131,25 @@
 			float FogDistance = length(ObjectPos.xyz - CameraPos.xyz);
 		#endif
 
-		float2 FogValues = (FogDistance * FogRange.xy) + FogRange.zw;
-		float Close = max(FogValues.y, FogColor.a);
-		float SafeFar = max(FogValues.x, 0.0);
-		float Far = SafeFar * SafeFar * SafeFar;
-		return smoothstep(0.0, 1.0, Close - Far);
+		// Pre-compute variables
+		float FogDensity = 4.5
+		float FogExpMinResidual = exp2(-FogDensity);
+		float FogExpInvSpan = 1.0 / (1.0 - FogExpMinResidual);
+		float FogDistance = length(ObjectPos - CameraPos);
+
+		// Multiplicative fog: compute Near
+		float NearLinear = (FogDistance * FogRange.y) + FogRange.w;
+		float NearMinVisibility = saturate(FogColor.a);
+		float NearNormDistance = saturate(1.0 - NearLinear);
+		float NearExpFactor = saturate((exp2(-FogDensity * NearNormDistance) - FogExpMinResidual) * FogExpInvSpan);
+		float NearVisability = lerp(NearMinVisibility, 1.0, NearExpFactor);
+
+		// Multiplicative fog: compute Far
+		float FarSafe = saturate((FogDistance * FogRange.x) + FogRange.z);
+		float FarCurve = FarSafe * FarSafe * FarSafe;
+		float FarVisability = 1.0 - FarCurve;
+
+		return saturate(NearVisability * FarVisability);
 	}
 
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)
