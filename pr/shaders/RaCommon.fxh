@@ -124,7 +124,7 @@
 	float Ra_GetFogValue(float3 ObjectPos, float3 CameraPos)
 	{
 		// Pre-compute variables
-		float FogDensity = 4.5
+		float FogDensity = 4.5;
 		float FogExpMinResidual = exp2(-FogDensity);
 		float FogExpInvSpan = 1.0 / (1.0 - FogExpMinResidual);
 		float FogDistance = length(ObjectPos - CameraPos);
