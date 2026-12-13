@@ -25,8 +25,8 @@
 // Darkness of water shadows - Lower means darker
 #define SHADOW_FACTOR 0.75
 
-// Like Specular - higher values gives smaller, more distinct area of transparency
-#define POW_TRANSPARENCY 30.0
+// Schlick Fresnel exponent for reflection and grazing-angle opacity
+#define FRESNEL_POWER 5.0
 
 // How much of the texture color to use (vs envmap color)
 #define COLOR_ENVMAP_RATIO 0.4
@@ -54,34 +54,35 @@ float4 PointColor;
 	#define _WaterColor WaterColor
 #endif
 
-#define CREATE_SAMPLER(SAMPLER_TYPE, SAMPLER_NAME, TEXTURE, ADDRESS) \
+#define CREATE_SAMPLER(SAMPLER_TYPE, SAMPLER_NAME, TEXTURE, FILTER, ADDRESS) \
 	SAMPLER_TYPE SAMPLER_NAME = sampler_state \
 	{ \
 		Texture = (TEXTURE); \
-		MinFilter = LINEAR; \
-		MagFilter = LINEAR; \
+		MinFilter = FILTER; \
+		MagFilter = FILTER; \
 		MipFilter = LINEAR; \
+		MaxAnisotropy = PR_MAX_ANISOTROPY; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
 		AddressW = ADDRESS; \
 	}; \
 
 texture CubeMap;
-CREATE_SAMPLER(samplerCUBE, SampleCubeMap, CubeMap, WRAP)
+CREATE_SAMPLER(samplerCUBE, SampleCubeMap, CubeMap, LINEAR, WRAP)
 
 #if defined(USE_3DTEXTURE)
 	texture WaterMap;
-	CREATE_SAMPLER(sampler, SampleWaterMap, WaterMap, WRAP)
+	CREATE_SAMPLER(sampler, SampleWaterMap, WaterMap, ANISOTROPIC, WRAP)
 #else
 	texture WaterMapFrame0;
-	CREATE_SAMPLER(sampler, SampleWaterMap0, WaterMapFrame0, WRAP)
+	CREATE_SAMPLER(sampler, SampleWaterMap0, WaterMapFrame0, ANISOTROPIC, WRAP)
 
 	texture WaterMapFrame1;
-	CREATE_SAMPLER(sampler, SampleWaterMap1, WaterMapFrame1, WRAP)
+	CREATE_SAMPLER(sampler, SampleWaterMap1, WaterMapFrame1, ANISOTROPIC, WRAP)
 #endif
 
 texture LightMap;
-CREATE_SAMPLER(sampler, SampleLightMap, LightMap, CLAMP)
+CREATE_SAMPLER(sampler, SampleLightMap, LightMap, LINEAR, CLAMP)
 
 string GlobalParameters[] =
 {
@@ -211,8 +212,8 @@ RGraphics_PS2FB PS_Water(in VS2PS Input)
 	#if defined(USE_3DTEXTURE)
 		float3 TangentNormal = tex3D(SampleWaterMap, WaterTex);
 	#else
-		float3 Normal0 = tex2D(SampleWaterMap0, WaterTex.xy).xyz;
-		float3 Normal1 = tex2D(SampleWaterMap1, WaterTex.xy).xyz;
+		float3 Normal0 = RPixel_GetProceduralTiles(SampleWaterMap0, WaterTex.xy, 1.0).xyz;
+		float3 Normal1 = RPixel_GetProceduralTiles(SampleWaterMap1, WaterTex.xy, 1.0).xyz;
 		float3 TangentNormal = lerp(Normal0, Normal1, WaterCycleTime);
 	#endif
 
@@ -226,15 +227,19 @@ RGraphics_PS2FB PS_Water(in VS2PS Input)
 	// Initialize output factor
 	float4 OutputColor = 0.0;
 
+	// Compute Fresnel and lighting
+	float Fresnel = RDirectXTK_ComputeFresnelFactor(TangentNormal, NWorldViewDir, FRESNEL_POWER);
+	RDirectXTK_ColorPair Light = RDirectXTK_ComputeLights(TangentNormal, WorldLightDir, NWorldViewDir, SpecularPower, true);
+
 	// Generate water color
-	float3 Reflection = reflect(-WorldViewDir, TangentNormal);
+	float3 Reflection = reflect(-NWorldViewDir, TangentNormal);
 	float3 EnvColor = RDirectXTK_SRGBToLinearEst(texCUBE(SampleCubeMap, Reflection));
-	float LerpMod = -(1.0 - saturate(Shadow + SHADOW_FACTOR));
-	float3 WaterLerp = lerp(_WaterColor.rgb, EnvColor, COLOR_ENVMAP_RATIO + LerpMod);
+	float3 WaterBody = _WaterColor.rgb * lerp(1.0 - SHADOW_FACTOR, 1.0, Light.Diffuse * Shadow);
+	float ReflectionFactor = saturate(lerp(COLOR_ENVMAP_RATIO, 1.0, Fresnel) * saturate(Shadow + SHADOW_FACTOR));
+	float3 WaterLerp = lerp(WaterBody, EnvColor, ReflectionFactor);
 
 	// Composite light on water color
 	float3 LightColors = SpecularColor.rgb * (SpecularColor.a * Shadow);
-	RDirectXTK_ColorPair Light = RDirectXTK_ComputeLights(TangentNormal, WorldLightDir, NWorldViewDir, SpecularPower);
 	OutputColor.rgb = WaterLerp + (Light.Specular * LightColors.rgb);
 
 	// Thermals
@@ -243,14 +248,7 @@ RGraphics_PS2FB PS_Water(in VS2PS Input)
 		OutputColor.rgb = float3(lerp(0.3, 0.1, TangentNormal.r), 1.0, 0.0);
 	}
 
-	// Compute Fresnel
-	#if defined(USE_FRESNEL)
-		float Fresnel = RDirectXTK_ComputeFresnelFactor(TangentNormal, NWorldViewDir, POW_TRANSPARENCY);
-	#else
-		float Fresnel = 1.0;
-	#endif
-
-	OutputColor.a = saturate((LightMap.r * Fresnel) + _WaterColor.a);
+	OutputColor.a = saturate((LightMap.r * saturate(Fresnel + 0.5)) + _WaterColor.a);
 
 	Output.Color = OutputColor;
 	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
