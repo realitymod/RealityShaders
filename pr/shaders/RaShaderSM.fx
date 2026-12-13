@@ -225,6 +225,7 @@ RGraphics_PS2FB PS_SkinnedMesh(VS2PS Input)
 	LightColors LC = GetLightColors();
 	float3 WorldPos = Input.WorldPos.xyz;
 	float3 WorldViewDir = normalize(WorldSpaceCamPos.xyz - WorldPos);
+	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
 
 	#if _POINTLIGHT_
 		float3 WorldLightVec = Ra_GetWorldLightPos(Lights[0].pos) - WorldPos;
@@ -312,7 +313,7 @@ RGraphics_PS2FB PS_SkinnedMesh(VS2PS Input)
 
 	Output.Color = OutputColor;
 	#if !_POINTLIGHT_
-		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, WorldSpaceCamPos.xyz));
+		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	#endif
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 

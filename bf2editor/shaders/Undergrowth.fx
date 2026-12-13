@@ -130,6 +130,7 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 	PS2FB Output = (PS2FB)0.0;
 
 	float4 LocalPos = Input.Pos;
+	float FogDistance = Ra_GetFogDistance(LocalPos, float4(_CameraPos, 0.0));
 	float3 TerrainSunColor = _SunColor;
 
 	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
@@ -181,7 +182,7 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 
 	Output.Color = OutputColor;
 	Output.Color.a *= 2.0;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(LocalPos, float4(_CameraPos, 0.0)));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Output.Color.a);
 
@@ -283,6 +284,7 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 	PS2FB Output = (PS2FB)0.0;
 
 	float4 LocalPos = Input.Pos;
+	float FogDistance = Ra_GetFogDistance(LocalPos, float4(_CameraPos, 0.0));
 	float3 TerrainColor = RDirectXTK_SRGBToLinearEst(Input.TerrainColorMap);
 	TerrainColor = lerp(TerrainColor, 1.0, Input.Tex0.z);
 	float3 TerrainLightMap = Input.TerrainLightMap;
@@ -333,7 +335,7 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 
 	Output.Color = OutputColor;
 	Output.Color.a *= 2.0;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(LocalPos, float4(_CameraPos, 0.0)));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Output.Color.a);
 

@@ -252,6 +252,7 @@ RGraphics_PS2FB PS_BundledMesh(VS2PS Input)
 	#else
 		float3 WorldNormal = normalize(Input.WorldNormal.xyz);
 	#endif
+	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
 
 	/*
 		Texture data
@@ -348,7 +349,7 @@ RGraphics_PS2FB PS_BundledMesh(VS2PS Input)
 	*/
 
 	#if _POINTLIGHT_
-		OutputColor.rgb *= Ra_GetFogValue(WorldPos, WorldSpaceCamPos.xyz) * Attenuation;
+		OutputColor.rgb *= Ra_GetFogValue(FogDistance) * Attenuation;
 	#endif
 
 	// Thermals
@@ -394,7 +395,7 @@ RGraphics_PS2FB PS_BundledMesh(VS2PS Input)
 	Output.Color.rgb = OutputColor.rgb;
 	Output.Color.a *= Transparency.a;
 	#if !_POINTLIGHT_
-		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, WorldSpaceCamPos.xyz));
+		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	#endif
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 

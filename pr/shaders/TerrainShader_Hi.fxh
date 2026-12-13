@@ -13,11 +13,11 @@
 	Terrainmapping shader
 */
 
-float GetLerpValue(float3 WorldPos, float3 CameraPos)
+float GetLerpValue(float CameraDistance)
 {
-	float Boundary = 300.0;
-	float CameraDistance = length(WorldPos - CameraPos);
-	return smoothstep(0.0, Boundary, CameraDistance);
+	float LerpStart = FogRange.x;
+	float LerpEnd = FogRange.y;
+	return smoothstep(LerpStart, LerpEnd, CameraDistance);
 }
 
 struct VS2PS_FullDetail_Hi
@@ -100,7 +100,8 @@ RGraphics_PS2FB FullDetail_Hi(VS2PS_FullDetail_Hi Input, uniform bool UseMounten
 	float3 WorldNormal = normalize(Input.Normal.xyz);
 	float Depth = Input.Normal.w;
 
-	float LerpValue = GetLerpValue(WorldPos.xyz, _CameraPos.xyz);
+	float FogDistance = distance(WorldPos.xyz, _CameraPos.xyz);
+	float LerpValue = GetLerpValue(FogDistance);
 	float ScaledLerpValue = LerpValue;
 
 	float4 AccumLights = tex2Dproj(SampleTex1_Clamp, Input.LightTex);
@@ -169,7 +170,7 @@ RGraphics_PS2FB FullDetail_Hi(VS2PS_FullDetail_Hi Input, uniform bool UseMounten
 	#endif
 
 	Output.Color = float4(OutputColor, ChartContribution);
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos.xyz, _CameraPos.xyz));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 	Output.Color.rgb *= ChartContribution;
 

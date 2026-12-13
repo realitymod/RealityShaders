@@ -245,6 +245,7 @@ RGraphics_PS2FB PS_StaticMesh(VS2PS Input)
 		normalize(Input.WorldBinormal),
 		normalize(Input.WorldNormal)
 	};
+	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
 
 	// Tangent-space data
 	// mul(mat, vec) == mul(vec, transpose(mat))
@@ -277,7 +278,7 @@ RGraphics_PS2FB PS_StaticMesh(VS2PS Input)
 		DiffuseRGB *= Attenuation;
 		SpecularRGB *= Attenuation;
 		OutputColor.rgb = (ColorMap.rgb * DiffuseRGB) + SpecularRGB;
-		OutputColor.rgb *= Ra_GetFogValue(WorldPos, WorldSpaceCamPos);
+		OutputColor.rgb *= Ra_GetFogValue(FogDistance);
 	#else
 		// Directional light + Lightmap etc
 		float4 Lightmap = GetLightmap(Input);
@@ -308,7 +309,7 @@ RGraphics_PS2FB PS_StaticMesh(VS2PS Input)
 
 	Output.Color = float4(OutputColor.rgb, ColorMap.a);
 	#if !_POINTLIGHT_
-		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, WorldSpaceCamPos.xyz));
+		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	#endif
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 

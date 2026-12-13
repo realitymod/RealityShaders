@@ -162,6 +162,7 @@ RGraphics_PS2FB PS_Particle_Low(VS2PS Input)
 
 	// Vertex attributes
 	VFactors VF = GetVFactors(Input);
+	float FogDistance = distance(Input.ViewPos, 0.0);
 
 	// Lighting
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -169,7 +170,7 @@ RGraphics_PS2FB PS_Particle_Low(VS2PS Input)
 	float4 OutputColor = DiffuseMap * LightColor;
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.ViewPos, 0.0));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -185,6 +186,7 @@ RGraphics_PS2FB PS_Particle_Medium(VS2PS Input)
 
 	// Vertex attributes
 	VFactors VF = GetVFactors(Input);
+	float FogDistance = distance(Input.ViewPos, 0.0);
 
 	// Texture data
 	float4 TDiffuse1 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -197,7 +199,7 @@ RGraphics_PS2FB PS_Particle_Medium(VS2PS Input)
 	float4 OutputColor = DiffuseMap * LightColor;
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.ViewPos, 0.0));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -213,6 +215,7 @@ RGraphics_PS2FB PS_Particle_High(VS2PS Input)
 
 	// Get vertex attributes
 	VFactors VF = GetVFactors(Input);
+	float FogDistance = distance(Input.ViewPos, 0.0);
 
 	// Get diffuse map
 	float4 TDiffuse1 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -228,7 +231,7 @@ RGraphics_PS2FB PS_Particle_High(VS2PS Input)
 	float4 OutputColor = DiffuseMap * LightColor;
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.ViewPos, 0.0));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH

@@ -121,6 +121,7 @@ RGraphics_PS2FB PS_TrunkOG(VS2PS Input)
 
 	// World-space data
 	float4 WorldPos = Input.Pos;
+	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
 
 	// Get textures
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -130,7 +131,7 @@ RGraphics_PS2FB PS_TrunkOG(VS2PS Input)
 	OutputColor.a = Transparency.a * 2.0;
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, WorldSpaceCamPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH

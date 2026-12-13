@@ -343,6 +343,7 @@ PS2FB GetEditorDetailTextured(VS2PS_EditorDetail Input, bool UseEnvMap, bool Col
 	PS2FB Output = (PS2FB)0;
 
 	float4 WorldPos = Input.Pos;
+	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float3 WorldNormal = normalize(Input.Normal.xyz);
 	float LerpValue = GetLerpValue(WorldPos.xyz);
 	float ScaledLerpValue = LerpValue;
@@ -390,7 +391,7 @@ PS2FB GetEditorDetailTextured(VS2PS_EditorDetail Input, bool UseEnvMap, bool Col
 
 	Output.Color = OutputColor * Lights;
 	Output.Color = lerp(Output.Color, _TerrainWaterColor, WaterLerp);
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	Output.Color.a = 1.0;
@@ -408,6 +409,7 @@ PS2FB GetEditorDetailTexturedPlaneMapping(VS2PS_EditorDetailPlaneMapping Input, 
 	PS2FB Output = (PS2FB)0;
 
 	float4 WorldPos = Input.Pos;
+	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float3 WorldNormal = normalize(Input.Normal);
 	float LerpValue = GetLerpValue(WorldPos.xyz);
 	float ScaledLerpValue = LerpValue;
@@ -463,7 +465,7 @@ PS2FB GetEditorDetailTexturedPlaneMapping(VS2PS_EditorDetailPlaneMapping Input, 
 
 	Output.Color = OutputColor * Lights;
 	Output.Color = lerp(Output.Color, _TerrainWaterColor, WaterLerp);
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	Output.Color.a = 1.0;
@@ -544,6 +546,7 @@ PS2FB PS_Basic(VS2PS Input)
 	PS2FB Output = (PS2FB)0;
 
 	float4 WorldPos = Input.Pos;
+	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float4 Color = _PointColor * saturate(WorldPos.y - _WaterHeight - POINT_WATER_BIAS);
 
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0.xy));
@@ -551,7 +554,7 @@ PS2FB PS_Basic(VS2PS Input)
 	float4 OutputColor = float4(ColorMap.rgb * Light.rgb, 1.0);
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -564,12 +567,13 @@ PS2FB PS_Basic(VS2PS Input)
 PS2FB PS_Basic_LightOnly(VS2PS Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float4 Light = GetTerrainLights(SampleTex1, Input.Tex0.zw, _PointColor * 2.0);
 	Light.a = 1.0;
 
 	Output.Color = Light * 0.5;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Pos.w);
@@ -581,13 +585,14 @@ PS2FB PS_Basic_LightOnly(VS2PS Input)
 PS2FB PS_Basic_HemimapLightOnly(VS2PS Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float4 LightMap = tex2D(SampleTex1, Input.Tex0.zw);
 	LightMap.a = 1.0;
 
 	float LightG = LightMap.g * 2.0;
 	Output.Color = LightG * LightG;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -600,12 +605,13 @@ PS2FB PS_Basic_HemimapLightOnly(VS2PS Input)
 PS2FB PS_Basic_ColorOnly(VS2PS Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0.xy));
 	ColorMap.a = 1.0;
 
 	Output.Color = ColorMap;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -618,12 +624,13 @@ PS2FB PS_Basic_ColorOnly(VS2PS Input)
 PS2FB PS_Basic_ColorOnlyPointFilter(VS2PS Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0Point, Input.Tex0.xy));
 	ColorMap.a = 1.0;
 
 	Output.Color = ColorMap;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -739,12 +746,13 @@ VS2PS_EditorTopoGrid VS_EditorTopoGrid(APP2VS Input)
 PS2FB PS_EditorGrid(VS2PS_EditorGrid Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0.xy));
 	float4 Grid = RDirectXTK_SRGBToLinearEst(tex2Dbias(SampleTex1Wrap, float4(Input.Tex0.zw, 0.0, -1.5)));
 
 	Output.Color = ColorMap * Grid;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -757,6 +765,7 @@ PS2FB PS_EditorGrid(VS2PS_EditorGrid Input)
 PS2FB PS_EditorTopoGrid(VS2PS_EditorTopoGrid Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float4 Grid = RDirectXTK_SRGBToLinearEst(tex2Dbias(SampleTex1Wrap, float4(Input.Tex0.xy, 0.0, -0.5)));
 	float4 Color = Input.Tex0.z;
@@ -765,7 +774,7 @@ PS2FB PS_EditorTopoGrid(VS2PS_EditorTopoGrid Input)
 	Color *= Grid;
 
 	Output.Color = Color;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -865,9 +874,10 @@ VS2PS_EditorFoliage VS_EditorGrowth(APP2VS Input)
 PS2FB PS_EditorGrowth(VS2PS_EditorFoliage Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	Output.Color = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0Point, Input.Tex0));
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -923,11 +933,12 @@ VS2PS_EditorFoliage VS_EditorHemimap(APP2VS Input)
 PS2FB PS_EditorHemimap(VS2PS_EditorFoliage Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float4 HemiMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0));
 
 	Output.Color = float4(HemiMap.rgb, 1.0);
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -940,11 +951,12 @@ PS2FB PS_EditorHemimap(VS2PS_EditorFoliage Input)
 PS2FB PS_EditorHemimapAlpha(VS2PS_EditorFoliage Input)
 {
 	PS2FB Output = (PS2FB)0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float4 HemiMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0));
 
 	Output.Color = float4(HemiMap.aaa, 1.0);
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -1146,6 +1158,7 @@ PS2FB PS_SET(VS2PS_SET Input)
 	PS2FB Output = (PS2FB)0;
 
 	float4 WorldPos = Input.Pos;
+	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float3 WorldNormal = normalize(Input.Normal);
 	float WaterLerp = saturate((_WaterHeight - WorldPos.y) / 3.0);
 
@@ -1174,7 +1187,7 @@ PS2FB PS_SET(VS2PS_SET Input)
 	OutputColor = lerp(OutputColor, _TerrainWaterColor, WaterLerp);
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -1189,6 +1202,7 @@ PS2FB PS_SET_ColorLightingOnly(VS2PS_SET_ColorLightingOnly Input)
 	PS2FB Output = (PS2FB)0;
 
 	float4 WorldPos = Input.Pos;
+	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float WaterLerp = saturate((_WaterHeight - WorldPos.y) / 3.0);
 
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.BiTex.zw));
@@ -1198,7 +1212,7 @@ PS2FB PS_SET_ColorLightingOnly(VS2PS_SET_ColorLightingOnly Input)
 	OutputColor = lerp(OutputColor, _TerrainWaterColor, WaterLerp);
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, _CameraPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH

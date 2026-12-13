@@ -91,6 +91,7 @@ VS2PS_RoadEditable VS_RoadEditable(APP2VS_RoadEditable Input)
 PS2FB PS_RoadEditable(VS2PS_RoadEditable Input)
 {
 	PS2FB Output = (PS2FB)0.0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, 0.0);
 
 	float4 ColorMap0 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDetailTex0, Input.Tex0.xy));
 	float4 ColorMap1 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDetailTex1, Input.Tex0.zw));
@@ -100,7 +101,7 @@ PS2FB PS_RoadEditable(VS2PS_RoadEditable Input)
 	OutputColor.a = ColorMap0.a * Input.Alpha;
 
 	Output.Color = OutputColor;
-	Output.Color = lerp(_RoadFogColor, Output.Color, Ra_GetFogValue(Input.Pos, 0.0));
+	Output.Color = lerp(_RoadFogColor, Output.Color, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH
@@ -141,9 +142,10 @@ VS2PS_DrawMaterial VS_RoadEditable_DrawMaterial(APP2VS_DrawMaterial Input)
 PS2FB PS_RoadEditable_DrawMaterial(VS2PS_DrawMaterial Input)
 {
 	PS2FB Output = (PS2FB)0.0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, 0.0);
 
 	Output.Color = float4((float3)_Material, 1.0);
-	Output.Color = lerp(_RoadFogColor, Output.Color, Ra_GetFogValue(Input.Pos, 0.0));
+	Output.Color = lerp(_RoadFogColor, Output.Color, Ra_GetFogValue(FogDistance));
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Pos.w);

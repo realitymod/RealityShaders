@@ -109,6 +109,7 @@ PS2FB PS_RoadCompiled(VS2PS Input)
 
 	float4 LocalPos = Input.Pos;
 	float ZFade = Ra_GetRoadZFade(LocalPos.xyz, _LocalEyePos.xyz, _FadeoutValues);
+	float FogDistance = Ra_GetFogDistance(LocalPos, _LocalEyePos);
 
 	float4 AccumLights = tex2Dproj(SampleLightMap, Input.LightTex);
 	float3 TerrainSunColor = _SunColor.rgb * 2.0;
@@ -134,7 +135,7 @@ PS2FB PS_RoadCompiled(VS2PS Input)
 	}
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(LocalPos, _LocalEyePos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH

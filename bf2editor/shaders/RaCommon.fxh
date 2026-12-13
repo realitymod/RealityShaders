@@ -119,7 +119,7 @@
 		Shared fogging and fading functions
 	*/
 
-	float Ra_GetFogValue(float4 ObjectPos, float4 CameraPos)
+	float Ra_GetFogDistance(float4 ObjectPos, float4 CameraPos)
 	{
 		#if defined(_EDITOR_)
 			#if PR_LOG_DEPTH
@@ -128,30 +128,23 @@
 				float FogDistance = ObjectPos.w;
 			#endif
 		#else
-			float FogDistance = length(ObjectPos.xyz - CameraPos.xyz);
+			float FogDistance = distance(ObjectPos.xyz, CameraPos.xyz);
 		#endif
 
-		// Pre-compute constants
-		float FogDensity = 4.5;
-		float FogExpMinResidual = exp2(-FogDensity);
-		float FogExpInvSpan = 1.0 / (1.0 - FogExpMinResidual);
+		return FogDistance;
+	}
 
-		// Pre-compute variables
-		// FarNear: .x = Far; .y = Near
-		float FogDistance = length(ObjectPos - CameraPos);
-		float FarNear = saturate((FogDistance * FogRange.xy) + FogRange.zw);
+	float Ra_GetFogValue(float FogDistance)
+	{
+		float FogStart = FogRange.x;
+		float FogEnd = FogRange.y;
+		float FogBase = FogRange.w;
 
-		// Multiplicative fog: compute Far
-		float FarCurve = FarNear.x * FarNear.x * FarNear.x;
-		float FarVisability = saturate(1.0 - FarCurve);
+		// Exponential fog accumulation.
+		float T = saturate((FogDistance - FogStart) / (FogEnd - FogStart));
+		float Fog = exp2(-T / FogBase);
 
-		// Multiplicative fog: compute Near
-		float NearMinVisibility = saturate(FogColor.a);
-		float NearNormDistance = saturate(1.0 - FarNear.y);
-		float NearCurve = saturate((exp2(-FogDensity * NearNormDistance) - FogExpMinResidual) * FogExpInvSpan);
-		float NearVisability = lerp(NearMinVisibility, 1.0, NearCurve);
-
-		return saturate(FarVisability * NearVisability);
+		return saturate(Fog);
 	}
 
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)

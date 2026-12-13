@@ -146,6 +146,7 @@ VS2PS VS_Editor_Road(APP2VS Input)
 PS2FB PS_Editor_Road(VS2PS Input)
 {
 	PS2FB Output = (PS2FB)0.0;
+	float FogDistance = Ra_GetFogDistance(Input.Pos, WorldSpaceCamPos);
 
 	float4 Diffuse = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.P_Tex0_Tex1.xy));
 	#if defined(USE_DETAIL)
@@ -157,7 +158,7 @@ PS2FB PS_Editor_Road(VS2PS Input)
 	OutputColor.a *= Ra_GetRoadZFade(Input.Pos.xyz, WorldSpaceCamPos.xyz, RoadFadeOut);
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.Pos, WorldSpaceCamPos));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH

@@ -236,6 +236,7 @@ PS2FB PS_Leaf(VS2PS Input)
 
 	float LodScale = Input.Tex0.z;
 	float4 WorldPos = Input.Pos;
+	float FogDistance = Ra_GetFogDistance(WorldPos, WorldSpaceCamPos);
 
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
 	#if _HASSHADOW_
@@ -257,7 +258,7 @@ PS2FB PS_Leaf(VS2PS Input)
 	#endif
 
 	Output.Color = OutputColor;
-	float FogValue = Ra_GetFogValue(WorldPos, WorldSpaceCamPos);
+	float FogValue = Ra_GetFogValue(FogDistance);
 	#if _POINTLIGHT_
 		float3 WorldLightVec = Ra_GetWorldLightPos(Lights[0].pos.xyz) - WorldPos.xyz;
 		Output.Color.rgb *= RPixel_GetLightAttenuation(WorldLightVec, Lights[0].attenuation);

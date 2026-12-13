@@ -96,6 +96,7 @@ VS2PS VS_Diffuse(APP2VS Input)
 RGraphics_PS2FB_NoDepth PS_Diffuse(VS2PS Input)
 {
 	RGraphics_PS2FB_NoDepth Output = (RGraphics_PS2FB_NoDepth)0.0;
+	float FogDistance = distance(Input.ViewPos, 0.0);
 
 	// Textures
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -107,7 +108,7 @@ RGraphics_PS2FB_NoDepth PS_Diffuse(VS2PS Input)
 	float4 OutputColor = DiffuseMap * LightColor;
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(Input.ViewPos, 0.0));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	return Output;

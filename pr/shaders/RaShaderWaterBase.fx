@@ -195,6 +195,7 @@ RGraphics_PS2FB PS_Water(in VS2PS Input)
 	float3 WorldLightDir = normalize(-Lights[0].dir);
 	float3 WorldViewDir = WorldSpaceCamPos.xyz - WorldPos.xyz;
 	float3 NWorldViewDir = normalize(WorldSpaceCamPos.xyz - WorldPos.xyz);
+	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
 
 	#if defined(USE_LIGHTMAP)
 		float4 LightMap = RPixel_SampleLightMap(SampleLightMap, Input.LightMapTex.xy, PR_LIGHTMAP_SIZE_TERRAIN);
@@ -252,7 +253,7 @@ RGraphics_PS2FB PS_Water(in VS2PS Input)
 	OutputColor.a = saturate((LightMap.r * Fresnel) + _WaterColor.a);
 
 	Output.Color = OutputColor;
-	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, WorldSpaceCamPos.xyz));
+	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 
 	#if PR_LOG_DEPTH

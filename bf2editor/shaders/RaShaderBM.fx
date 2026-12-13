@@ -266,6 +266,7 @@ PS2FB PS_BundledMesh(VS2PS Input)
 	float3 WorldLightVec = GetWorldLightVec(Input, WorldPos.xyz);
 	float3 WorldLightDir = normalize(WorldLightVec);
 	float3 WorldViewDir = normalize(WorldSpaceCamPos.xyz - WorldPos.xyz);
+	float FogDistance = Ra_GetFogDistance(WorldPos, WorldSpaceCamPos);
 	#if _HASNORMALMAP_
 		// Transform from tangent-space to world-space
 		float3x3 WorldTBN =
@@ -376,7 +377,7 @@ PS2FB PS_BundledMesh(VS2PS Input)
 	*/
 
 	#if _POINTLIGHT_
-		OutputColor.rgb *= Ra_GetFogValue(WorldPos, WorldSpaceCamPos) * Attenuation;
+		OutputColor.rgb *= Ra_GetFogValue(FogDistance) * Attenuation;
 	#endif
 
 	// Thermals
@@ -422,7 +423,7 @@ PS2FB PS_BundledMesh(VS2PS Input)
 	Output.Color.rgb = OutputColor.rgb;
 	Output.Color.a *= Transparency.a;
 	#if !_POINTLIGHT_
-		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(WorldPos, WorldSpaceCamPos));
+		Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	#endif
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
 

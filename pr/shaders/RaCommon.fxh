@@ -121,29 +121,17 @@
 		Shared fogging and fading functions
 	*/
 
-	float Ra_GetFogValue(float3 ObjectPos, float3 CameraPos)
+	float Ra_GetFogValue(float FogDistance)
 	{
-		// Pre-compute constants
-		float FogDensity = 4.5;
-		float FogExpMinResidual = exp2(-FogDensity);
-		float FogExpInvSpan = 1.0 / (1.0 - FogExpMinResidual);
+		float FogStart = FogRange.x;
+		float FogEnd = FogRange.y;
+		float FogBase = FogRange.w;
 
-		// Pre-compute variables
-		// FarNear: .x = Far; .y = Near
-		float FogDistance = length(ObjectPos - CameraPos);
-		float FarNear = saturate((FogDistance * FogRange.xy) + FogRange.zw);
+		// Exponential fog accumulation.
+		float T = saturate((FogDistance - FogStart) / (FogEnd - FogStart));
+		float Fog = exp2(-T / FogBase);
 
-		// Multiplicative fog: compute Far
-		float FarCurve = FarNear.x * FarNear.x * FarNear.x;
-		float FarVisability = saturate(1.0 - FarCurve);
-
-		// Multiplicative fog: compute Near
-		float NearMinVisibility = saturate(FogColor.a);
-		float NearNormDistance = saturate(1.0 - FarNear.y);
-		float NearCurve = saturate((exp2(-FogDensity * NearNormDistance) - FogExpMinResidual) * FogExpInvSpan);
-		float NearVisability = lerp(NearMinVisibility, 1.0, NearCurve);
-
-		return saturate(FarVisability * NearVisability);
+		return saturate(Fog);
 	}
 
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)
@@ -165,7 +153,8 @@
 
 	float Ra_GetRoadZFade(float3 ObjectPos, float3 CameraPos, float2 FadeValues)
 	{
-		return saturate(1.0 - saturate((distance(ObjectPos.xyz, CameraPos.xyz) * FadeValues.x) - FadeValues.y));
+		float FadeDistance = distance(ObjectPos.xyz, CameraPos.xyz);
+		return saturate(1.0 - saturate((FadeDistance * FadeValues.x) - FadeValues.y));
 	}
 
 	/*

@@ -118,13 +118,14 @@ VS2PS VS_Basic(APP2VS Input)
 PS2FB PS_Basic(VS2PS Input)
 {
 	PS2FB Output = (PS2FB)0.0;
+	float FogDistance = Ra_GetFogDistance(Input.Tex0.z, 0.0);
 
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
 	float3 Color = DiffuseMap.rgb * Input.Color.rgb;
 
 	Output.Color = float4(Color, DiffuseMap.a);
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
-	Output.Color.rgb *= Ra_GetFogValue(Input.Tex0.z, 0.0);
+	Output.Color.rgb *= Ra_GetFogValue(FogDistance);
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Tex0.z);
