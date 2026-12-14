@@ -4,7 +4,7 @@
 	This shader renders lighting for compiled roads with texture blending and fade-out effects. It handles road surface rendering with specialized shaders for pre-compiled road geometry and applies distance-based fading.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityPixel.fxh"
@@ -110,7 +110,7 @@ RGraphics_PS2FB PS_RoadCompiled(VS2PS Input)
 
 	float3 LocalPos = Input.Pos.xyz;
 	float ZFade = Ra_GetRoadZFade(LocalPos.xyz, _LocalEyePos.xyz, _FadeoutValues);
-	float FogDistance = Ra_GetFogDistance(LocalPos, _LocalEyePos.xyz);
+	float FogDistance = distance(LocalPos, _LocalEyePos.xyz);
 
 	float4 AccumLights = RPixel_SampleLightMapProj(SampleAccumLightMap, Input.LightTex, PR_LIGHTMAP_SIZE_TERRAIN);
 	float4 Detail0 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDetailMap0, Input.Tex0.xy));

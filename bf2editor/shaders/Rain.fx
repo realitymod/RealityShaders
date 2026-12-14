@@ -4,7 +4,7 @@
 	This shader renders rain effects with dynamic particle systems and environmental interactions. It handles rain droplet rendering, splash effects, and integration with the scene's lighting and fog systems.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"

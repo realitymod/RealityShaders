@@ -4,7 +4,7 @@
 	This shader renders additive lighting for bundled mesh (dynamic, non-human objects).
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"

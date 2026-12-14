@@ -4,7 +4,7 @@
 	This shader renders lighting for skinned mesh (dynamic, human-like objects with bones). It supports bone-based animation with 2-bone skinning, normal mapping, environment mapping, and shadow mapping. The shader calculates world-space lighting and handles complex material properties for character rendering.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"

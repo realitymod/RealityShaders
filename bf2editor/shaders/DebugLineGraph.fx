@@ -3,7 +3,7 @@
 /*
 	Renders line graphs for debugging visualization.
 */
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 #else

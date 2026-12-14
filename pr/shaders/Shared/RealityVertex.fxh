@@ -4,7 +4,7 @@
 	This file contains vertex shader utility functions used for various vertex processing operations.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#define _HEADERS_
 #endif
 

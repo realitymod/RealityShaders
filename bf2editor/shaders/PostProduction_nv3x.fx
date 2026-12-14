@@ -4,7 +4,7 @@
 	This shader controls post-production effects including tinnitus and other screen-space effects. It handles various post-processing techniques to enhance visual quality and create special effects.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "shared/RealityEffects.fxh"

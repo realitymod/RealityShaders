@@ -4,7 +4,7 @@
 	This file contains ported functions from the DirectX Tool Kit, including color space conversions, tonemapping, and lighting calculations.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "../RealityGraphics.fxh"
 #else
 	#include "shaders/RealityGraphics.fxh"
@@ -35,7 +35,7 @@
 	OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#define _HEADERS_
 #endif
 

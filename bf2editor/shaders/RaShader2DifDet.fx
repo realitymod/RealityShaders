@@ -4,7 +4,7 @@
 	This shader renders an object with two diffuse maps and a detail map. It implements multi-texture blending techniques for complex material representation, combining base textures with detail textures for enhanced surface realism.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "RaCommon.fxh"
 	#include "shared/RealityDepth.fxh"

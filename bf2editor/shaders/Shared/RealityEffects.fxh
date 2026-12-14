@@ -4,7 +4,7 @@
 	This file contains various visual effects functions used across multiple shaders for special rendering effects.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "../RealityGraphics.fxh"
 	#include "RealityPixel.fxh"
 #else
@@ -38,7 +38,7 @@
 	THE SOFTWARE.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#define _HEADERS_
 #endif
 

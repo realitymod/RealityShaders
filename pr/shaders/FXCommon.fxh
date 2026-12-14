@@ -4,7 +4,7 @@
 	This header file contains shared code and functions for particle shaders. It provides common utilities, parameters, and helper functions used across various particle and effect shaders in the system.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#define _HEADERS_
 #endif
 

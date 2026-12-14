@@ -4,7 +4,7 @@
 	This shader renders editable roads in the editor. It handles road geometry rendering with texture blending and alpha transparency for editor-specific road visualization and manipulation.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "RaCommon.fxh"

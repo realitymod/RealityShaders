@@ -4,7 +4,7 @@
 	This shader renders lighting for bundled mesh (dynamic, non-human objects) and calculates world-space lighting with support for various features like normal mapping, GI maps, environment maps, UV animation, and shadow mapping. It handles bone-based animation and complex material properties.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"

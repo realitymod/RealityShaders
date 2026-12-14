@@ -4,7 +4,7 @@
 	This terrain shader renders lighting for ground terrain with comprehensive feature support. It handles terrain texture blending, lighting accumulation, shadow mapping, and environmental interactions for realistic ground rendering.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "shared/RealityDepth.fxh"
@@ -20,7 +20,7 @@
 	#include "shaders/RaCommon.fxh"
 #endif
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#define _HEADERS_
 #endif
 

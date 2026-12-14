@@ -4,13 +4,13 @@
 	This file contains depth-based functions used in various shaders for depth calculations and comparisons.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "../RealityGraphics.fxh"
 #else
 	#include "shaders/RealityGraphics.fxh"
 #endif
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#define _HEADERS_
 #endif
 

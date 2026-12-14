@@ -4,7 +4,7 @@
 	This shader builds shadow maps for static mesh objects (buildings, static props). It generates shadow data that is used by RaShaderSTM.fx for final rendering of static objects in the scene.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 #else

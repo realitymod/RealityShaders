@@ -4,7 +4,7 @@
 	This file contains DirectX 9 Z-pass shaders for static mesh rendering. It implements depth pre-pass and color rendering techniques for static meshes with support for various material configurations including diffuse, detail, dirt, and crack mapping with parallax effects.
 */
 
-#if defined(_HEADERS_)
+#if _HEADERS_
 	#include "StaticMesh_Data.fxh"
 	#include "RealityGraphics.fxh"
 #else
