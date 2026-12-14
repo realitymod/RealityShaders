@@ -227,7 +227,7 @@
 	TEMPLATE_RPIXEL_GET_GRADIENT_NOISE(float2, 2) // float2 RPixel_GetGradientNoise_FLT2(float2 Tex, float Bias, bool OutputSigned)
 	TEMPLATE_RPIXEL_GET_GRADIENT_NOISE(float3, 3) // float3 RPixel_GetGradientNoise_FLT3(float2 Tex, float Bias, bool OutputSigned)
 
-	float4 RPixel_GetProceduralTiles(sampler2D Source, float2 Tex)
+	float4 RPixel_GetProceduralTiles(sampler2D Source, float2 Tex, float Weight)
 	{
 		// Sample variation pattern
 		float Variation = RPixel_GetValueNoise_FLT1(Tex, 0.0);
@@ -238,8 +238,8 @@
 		float F = frac(Index);
 
 		// Offsets for the different virtual patterns
-		float2 Offset1 = sin(float2(3.0, 7.0) * (I + 0.0));
-		float2 Offset2 = sin(float2(3.0, 7.0) * (I + 1.0));
+		float2 Offset1 = sin(float2(3.0, 7.0) * (I + 0.0)) * Weight;
+		float2 Offset2 = sin(float2(3.0, 7.0) * (I + 1.0)) * Weight;
 
 		// Compute derivatives for mip-mapping
 		float2 Ix = ddx(Tex);

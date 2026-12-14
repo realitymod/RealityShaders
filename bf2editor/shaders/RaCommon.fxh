@@ -117,7 +117,42 @@
 
 	/*
 		Shared fogging and fading functions
+
+		CPU-side fog packing (from .con Renderer commands):
+		---
+
+		1. FogColor (Renderer.fogColor R/G/B):
+
+			- Input 0-255 RGB values are normalized to [0, 1] by dividing by 255.0.
+			- FogColor.a stores the near-fog baseline visibility in [0, 1].
+
+		2. FogRange (Renderer.fogStartEndAndBase FarStart/FarEnd/NearStart/Base):
+
+			- Distance intervals are converted into linear scale-and-bias constants so the GPU can evaluate both ramps in one MAD
+
+				saturate((FogDistance * FogRange.xy) + FogRange.zw)
+			
+			- .x = 1.0 / (FarEnd - FarStart)
+			- .y = 1.0 / (NearEnd - NearStart)
+			- .z = -FarStart / (FarEnd - FarStart)
+			- .w = -NearStart / (NearEnd - NearStart)
+			- When a ramp is disabled (e.g. Near = -1.0), its scale/bias evaluates out of range or zero and is clamped to [0, 1] by saturate().
 	*/
+
+	/*
+		Unpacks FogRange into world-space distances:
+		.x = FarStart, .y = FarEnd, .z = NearStart, .w = NearEnd
+	*/
+	float4 Ra_GetUnpackedFogRange()
+	{
+		bool2 HasScale = (FogRange.xy != 0.0);
+		float2 SafeScale = HasScale ? FogRange.xy : 1.0;
+
+		float2 Start = HasScale ? -FogRange.zw / SafeScale : 0.0;
+		float2 End = HasScale ? (1.0 - FogRange.zw) / SafeScale : 0.0;
+
+		return float4(Start.x, End.x, Start.y, End.y);
+	}
 
 	float Ra_GetFogDistance(float4 ObjectPos, float4 CameraPos)
 	{
@@ -136,15 +171,15 @@
 
 	float Ra_GetFogValue(float FogDistance)
 	{
-		float FogStart = FogRange.x;
-		float FogEnd = FogRange.y;
-		float FogBase = FogRange.w;
+		// FarNear: .x = Far; .y = Near
+		float2 FarNear = saturate((FogDistance * FogRange.xy) + FogRange.zw);
 
-		// Exponential fog accumulation.
-		float T = saturate((FogDistance - FogStart) / (FogEnd - FogStart));
-		float Fog = exp2(-T / FogBase);
+		// FogColor.a is the fog's baseline near plane
+		float Far = max(FarNear.x, 0.0);
+		float Near = max(FarNear.y, FogColor.a);
+		float Delta = Near - Far;
 
-		return saturate(Fog);
+		return smoothstep(0.0, 1.0, Delta);
 	}
 
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)

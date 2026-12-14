@@ -13,13 +13,6 @@
 	Terrainmapping shader
 */
 
-float GetLerpValue(float CameraDistance)
-{
-	float LerpStart = FogRange.x;
-	float LerpEnd = FogRange.y;
-	return smoothstep(LerpStart, LerpEnd, CameraDistance);
-}
-
 struct VS2PS_FullDetail_Hi
 {
 	float4 HPos : POSITION;

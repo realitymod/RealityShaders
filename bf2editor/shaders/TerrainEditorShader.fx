@@ -323,10 +323,11 @@ float4 GetTerrainLights(sampler SampleLightMap, float2 Tex, float4 Color)
 	return (Color * LightMap.r) + (_SunColor * (LightMap.g * 4.0)) + (_GIColor * (LightMap.b * 2.0));
 }
 
-float GetLerpValue(float3 WorldPos)
+float GetLerpValue(float CameraDistance)
 {
-	float Boundary = 200.0;
-	float CameraDistance = length(WorldPos - _CameraPos);
+	float4 FogRangeUnpacked = Ra_GetUnpackedFogRange();
+	float Range = abs(FogRangeUnpacked.x - FogRangeUnpacked.y);
+	float Boundary = abs(Range - FogRangeUnpacked.y);
 	return smoothstep(0.0, Boundary, CameraDistance);
 }
 
@@ -345,7 +346,7 @@ PS2FB GetEditorDetailTextured(VS2PS_EditorDetail Input, bool UseEnvMap, bool Col
 	float4 WorldPos = Input.Pos;
 	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float3 WorldNormal = normalize(Input.Normal.xyz);
-	float LerpValue = GetLerpValue(WorldPos.xyz);
+	float LerpValue = GetLerpValue(FogDistance);
 	float ScaledLerpValue = LerpValue;
 	float WaterLerp = saturate((_WaterHeight - WorldPos.y) / 3.0);
 
@@ -411,7 +412,7 @@ PS2FB GetEditorDetailTexturedPlaneMapping(VS2PS_EditorDetailPlaneMapping Input, 
 	float4 WorldPos = Input.Pos;
 	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float3 WorldNormal = normalize(Input.Normal);
-	float LerpValue = GetLerpValue(WorldPos.xyz);
+	float LerpValue = GetLerpValue(FogDistance);
 	float ScaledLerpValue = LerpValue;
 	float WaterLerp = saturate((_WaterHeight - WorldPos.y) / 3.0);
 
@@ -1169,9 +1170,9 @@ PS2FB PS_SET(VS2PS_SET Input)
 	SurroundingTerrain ST = GetSurroundingTerrain(WorldPos.xyz, Input.Tex0);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.BiTex.zw));
 	float4 LowComponent = tex2D(SampleTex4, Input.BiTex.zw);
-	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.YPlane));
-	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.XPlane));
-	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.ZPlane));
+	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, ST.YPlane));
+	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, ST.XPlane));
+	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, ST.ZPlane));
 
 	float Blue = 0.0;
 	Blue += (XPlaneLowDetailmap.y * BlendValue.x);

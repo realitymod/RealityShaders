@@ -209,4 +209,12 @@
 		return BlendValue;
 	}
 
+	float GetLerpValue(float CameraDistance)
+	{
+		float4 FogRangeUnpacked = Ra_GetUnpackedFogRange();
+		float Range = abs(FogRangeUnpacked.x - FogRangeUnpacked.y);
+		float Boundary = abs(Range - FogRangeUnpacked.y);
+		return smoothstep(0.0, Boundary, CameraDistance);
+	}
+
 #endif

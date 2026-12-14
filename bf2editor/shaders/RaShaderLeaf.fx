@@ -156,6 +156,28 @@ float3 GetWorldLightVec(float3 WorldPos)
 	#endif
 }
 
+/*
+	Coordinate Spaces (Standard vs. OVERGROWTH):
+
+	---
+
+	- Standard Meshes (!OVERGROWTH):
+
+		Vertices live in per-mesh Object Space (quantized via PositionPacked/NormalPacked8) and transform to World Space via the 4x4 World matrix.
+
+	- OverGrowth (OVERGROWTH):
+
+		Foliage is batched into unrotated, sector-local chunks. Because the chunk frame only differs from World Space by a translation:
+
+			WorldPos - WorldSpaceCamPos == ObjectPos - ObjectSpaceCamPos
+
+		Rearranging gives:
+
+			WorldPos = ObjectPos + (WorldSpaceCamPos - ObjectSpaceCamPos)
+
+		This reconstructs World Space without a World matrix multiply while keeping camera-relative distances (e.g. FogDistance, ViewDir) exact.
+*/
+
 WorldSpace GetWorldSpaceData(float3 ObjectPos, float3 ObjectNormal)
 {
 	WorldSpace Output = (WorldSpace)0.0;
