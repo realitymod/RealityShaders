@@ -168,7 +168,7 @@
 		float Near = max(FarNear.y, FogColor.a);
 		float Delta = Near - Far;
 
-		return smoothstep(0.25, 0.75, Delta);
+		return smoothstep(0.1, 0.9, Delta);
 	}
 
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)
