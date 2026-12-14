@@ -174,14 +174,14 @@
 	float Ra_GetFogValue(float FogDistance)
 	{
 		// FarNear: .x = Far; .y = Near
-		float2 FarNear = saturate((FogDistance * FogRange.xy) + FogRange.zw);
+		float2 FarNear = (FogDistance * FogRange.xy) + FogRange.zw;
 
 		// FogColor.a is the fog's baseline near plane
 		float Far = max(FarNear.x, 0.0);
 		float Near = max(FarNear.y, FogColor.a);
 		float Delta = Near - Far;
 
-		return smoothstep(0.0, 1.0, Delta);
+		return smoothstep(0.25, 0.75, Delta);
 	}
 
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)
