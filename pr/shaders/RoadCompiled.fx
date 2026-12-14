@@ -109,7 +109,7 @@ RGraphics_PS2FB PS_RoadCompiled(VS2PS Input)
 
 	float3 LocalPos = Input.Pos.xyz;
 	float ZFade = Ra_GetRoadZFade(LocalPos.xyz, _LocalEyePos.xyz, _FadeoutValues);
-	float FogDistance = distance(Input.Pos.xyz, _CameraPos.xyz);
+	float FogDistance = Ra_GetFogDistance(LocalPos, _LocalEyePos.xyz);
 
 	float4 AccumLights = RPixel_SampleLightMapProj(SampleAccumLightMap, Input.LightTex, PR_LIGHTMAP_SIZE_TERRAIN);
 	float4 Detail0 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDetailMap0, Input.Tex0.xy));
