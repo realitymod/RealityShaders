@@ -71,6 +71,13 @@ struct APP2VS
 	float2 Tex0 : TEXCOORD0;
 };
 
+struct WorldSpace
+{
+	float3 Pos;
+	float3 LightDir;
+	float3 Normal;
+};
+
 struct VS2PS
 {
 	float4 HPos : POSITION;
@@ -79,17 +86,47 @@ struct VS2PS
 	float3 Lighting : TEXCOORD2;
 };
 
+/*
+	Reconstruct OverGrowth world-space position (World lacks batch world translation):
+
+	1. ObjectPos *= PosUnpack.xyz
+
+		Scales vertex to world meters relative to the batch origin (e.g., center of the tree batch at (0,0,0)).
+
+	2. WorldSpaceCamPos.xyz - ObjectSpaceCamPos.xyz
+
+		Finds the world-space position of that batch origin.
+
+	3. ObjectPos + (...)
+
+		Offsets from the batch origin to each mesh's (and vertex's) true world position within the batch for FogDistance and lighting.
+*/
+
+WorldSpace GetWorldSpaceData(float3 ObjectPos, float3 ObjectNormal)
+{
+	WorldSpace Output = (WorldSpace)0.0;
+
+	// Compute unpacked world position
+	ObjectPos *= PosUnpack.xyz;
+	Output.Pos = ObjectPos + (WorldSpaceCamPos.xyz - ObjectSpaceCamPos.xyz);
+
+	Output.LightDir = normalize(Ra_GetWorldLightDir(-Lights[0].dir));
+	Output.Normal = Ra_GetWorldNormal(RGraphics_ConvertUNORMtoSNORM_FLT3(ObjectNormal));
+
+	return Output;
+}
+
 VS2PS VS_TrunkOG(APP2VS Input)
 {
 	VS2PS Output = (VS2PS)0.0;
 
 	Output.HPos = mul(float4(Input.Pos.xyz, 1.0), WorldViewProjection);
-	// Get OverGrowth world-space position
-	float3 ObjectPos = Input.Pos.xyz * PosUnpack.xyz;
-	float3 WorldPos = ObjectPos + (WorldSpaceCamPos.xyz - ObjectSpaceCamPos.xyz);
+
+	// Transform our object-space vertex position and normal into world-space
+	WorldSpace WS = GetWorldSpaceData(Input.Pos.xyz, Input.Normal);
 
 	// World-space data
-	Output.Pos = float4(WorldPos, Output.HPos.w);
+	Output.Pos = float4(WS.Pos, Output.HPos.w);
 
 	// Output Depth
 	#if PR_LOG_DEPTH
@@ -99,12 +136,9 @@ VS2PS VS_TrunkOG(APP2VS Input)
 	// Pass-through tex
 	Output.Tex0 = DECODE_SHORT(Input.Tex0);
 
-	// Get lighting
+	// Compute vertex lighting
 	float LODScale = DECODE_SHORT(Input.Pos.w);
-	float3 WorldNormal = Ra_GetWorldNormal(RGraphics_ConvertUNORMtoSNORM_FLT3(Input.Normal));
-	float3 WorldLightDir = normalize(Ra_GetWorldLightDir(-Lights[0].dir));
-
-	float HalfNL = RDirectXTK_GetHalfNL(WorldNormal, WorldLightDir);
+	float HalfNL = RDirectXTK_GetHalfNL(WS.Normal, WS.LightDir);
 	float3 AmbientRGB = OverGrowthAmbient.rgb * LODScale;
 	float3 DiffuseRGB = HalfNL * (Lights[0].color.rgb * LODScale);
 	Output.Lighting = AmbientRGB + DiffuseRGB;

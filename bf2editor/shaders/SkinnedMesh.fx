@@ -4,10 +4,12 @@
 	This shader builds shadow maps for skinned mesh objects (dynamic, human-like objects with bones). It performs bone skinning for up to 2 bones and generates shadow data used by RaShaderSM.fx for final rendering.
 */
 
+#include "shaders/RealityGraphics.fxh"
 #include "shaders/shared/RealityDepth.fxh"
 #include "shaders/shared/RealityDirectXTK.fxh"
 #include "shaders/shared/RealityPixel.fxh"
 #if !defined(_HEADERS_)
+	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "shared/RealityPixel.fxh"
@@ -151,7 +153,7 @@ WorldSpace GetWorldSpaceData(float3 WorldPos, float3 TangentNormal)
 	Output.LightDir = normalize(Ra_GetWorldLightDir(-_SunLightDirection.xyz));
 	Output.ViewDir = normalize(GetWorldViewVec(WorldPos));
 
-	Output.Normal = normalize((TangentNormal * 2.0) - 1.0);
+	Output.Normal = normalize(RGraphics_ConvertUNORMtoSNORM_FLT3(TangentNormal));
 	Output.Normal = normalize(mul(Output.Normal, (float3x3)_World));
 
 	return Output;

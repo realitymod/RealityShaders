@@ -4,6 +4,11 @@
 	This file contains common data structures, samplers, and utility functions for static mesh shaders. It provides shared resources and helper functions used across various static mesh rendering techniques including texture sampling, tangent basis calculations, and parallax mapping.
 */
 
+#include "shaders/RealityGraphics.fxh"
+#if !defined(_HEADERS_)
+	#include "RealityGraphics.fxh"
+#endif
+
 #if !defined(_HEADERS_)
 	#define _HEADERS_
 #endif
@@ -129,7 +134,7 @@
 			normalize(ViewMatrix[2])
 		);
 
-		NormalMap.xyz = normalize((NormalMap.xyz * 2.0) - 1.0);
+		NormalMap.xyz = normalize(RGraphics_ConvertUNORMtoSNORM_FLT3(NormalMap.xyz));
 		return float4(mul(ViewMatrix, NormalMap.xyz), NormalMap.a);
 	}
 

@@ -157,32 +157,26 @@ float3 GetWorldLightVec(float3 WorldPos)
 }
 
 /*
-	Coordinate Spaces (Standard vs. OVERGROWTH):
+	Reconstruct OverGrowth world-space position (World lacks batch world translation):
 
-	---
+	1. ObjectPos *= PosUnpack.xyz
 
-	- Standard Meshes (!OVERGROWTH):
+		Scales vertex to world meters relative to the batch origin (e.g., center of the tree batch at (0,0,0)).
 
-		Vertices live in per-mesh Object Space (quantized via PositionPacked/NormalPacked8) and transform to World Space via the 4x4 World matrix.
+	2. WorldSpaceCamPos.xyz - ObjectSpaceCamPos.xyz
 
-	- OverGrowth (OVERGROWTH):
+		Finds the world-space position of that batch origin.
 
-		Foliage is batched into unrotated, sector-local chunks. Because the chunk frame only differs from World Space by a translation:
+	3. ObjectPos + (...)
 
-			WorldPos - WorldSpaceCamPos == ObjectPos - ObjectSpaceCamPos
-
-		Rearranging gives:
-
-			WorldPos = ObjectPos + (WorldSpaceCamPos - ObjectSpaceCamPos)
-
-		This reconstructs World Space without a World matrix multiply while keeping camera-relative distances (e.g. FogDistance, ViewDir) exact.
+		Offsets from the batch origin to each mesh's (and vertex's) true world position within the batch for FogDistance and lighting.
 */
 
 WorldSpace GetWorldSpaceData(float3 ObjectPos, float3 ObjectNormal)
 {
 	WorldSpace Output = (WorldSpace)0.0;
 
-	// Get OverGrowth world-space position
+	// Compute (unpacked) world-space position
 	#if defined(OVERGROWTH)
 		ObjectPos *= PosUnpack.xyz;
 		Output.Pos = ObjectPos + (WorldSpaceCamPos.xyz - ObjectSpaceCamPos.xyz);
@@ -215,7 +209,7 @@ VS2PS VS_Leaf(APP2VS Input)
 	// Calculate texture surface data
 	Output.Tex0.xy = Input.Tex0;
 	#if defined(OVERGROWTH)
-		Input.Normal = normalize((Input.Normal * 2.0) - 1.0);
+		Input.Normal = normalize(RGraphics_ConvertUNORMtoSNORM_FLT3(Input.Normal));
 		Output.Tex0.xy = DECODE_SHORT(Output.Tex0.xy);
 	#else
 		Input.Normal = normalize((Input.Normal * NormalUnpack.x) + NormalUnpack.y);
