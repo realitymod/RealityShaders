@@ -4,9 +4,10 @@
 	This shader renders splines and control points in the editor. It handles curve visualization, control point rendering, and editor-specific spline manipulation with depth bias for proper layering.
 */
 
-#include "shaders/RealityGraphics.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
 #endif
 
 float4x4 _WorldViewProj : WorldViewProjection;

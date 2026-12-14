@@ -4,12 +4,6 @@
 	Handles mesh-based particle system rendering.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
-#include "shaders/shared/RealityPixel.fxh"
-#include "shaders/RaCommon.fxh"
-#include "shaders/FXCommon.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
@@ -17,6 +11,13 @@
 	#include "shared/RealityPixel.fxh"
 	#include "RaCommon.fxh"
 	#include "FXCommon.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
+	#include "shaders/shared/RealityPixel.fxh"
+	#include "shaders/RaCommon.fxh"
+	#include "shaders/FXCommon.fxh"
 #endif
 
 /*

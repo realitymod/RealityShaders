@@ -4,13 +4,6 @@
 	This shader renders lighting for static mesh (buildings, static props) and calculates tangent-space lighting. It supports multiple texture layers including base, detail, dirt, and crack maps, with optional parallax mapping and lightmap support. The shader handles complex material properties and surface details for static objects.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
-#include "shaders/shared/RealityVertex.fxh"
-#include "shaders/shared/RealityPixel.fxh"
-#include "shaders/RaCommon.fxh"
-#include "shaders/RaShaderSTM.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
@@ -19,6 +12,14 @@
 	#include "shared/RealityPixel.fxh"
 	#include "RaCommon.fxh"
 	#include "RaShaderSTM.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
+	#include "shaders/shared/RealityVertex.fxh"
+	#include "shaders/shared/RealityPixel.fxh"
+	#include "shaders/RaCommon.fxh"
+	#include "shaders/RaShaderSTM.fxh"
 #endif
 
 // tl: Alias packed data indices to regular indices:

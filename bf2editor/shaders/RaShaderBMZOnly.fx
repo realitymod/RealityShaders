@@ -4,17 +4,18 @@
 	This is a Z-only shader for bundled mesh (dynamic, non-human objects), which only writes to the depth buffer.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/RaCommon.fxh"
-#include "shaders/RaDefines.fx"
-#include "shaders/RaShaderBM.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "RaCommon.fxh"
 	#include "RaDefines.fx"
 	#include "RaShaderBM.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/RaCommon.fxh"
+	#include "shaders/RaDefines.fx"
+	#include "shaders/RaShaderBM.fxh"
 #endif
 
 string reqVertexElement[] =

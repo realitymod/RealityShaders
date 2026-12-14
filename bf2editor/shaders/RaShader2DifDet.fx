@@ -4,17 +4,18 @@
 	This shader renders an object with two diffuse maps and a detail map. It implements multi-texture blending techniques for complex material representation, combining base textures with detail textures for enhanced surface realism.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/RaCommon.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
-#include "shaders/shared/RealityPixel.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "RaCommon.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "shared/RealityPixel.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/RaCommon.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
+	#include "shaders/shared/RealityPixel.fxh"
 #endif
 
 #define LIGHT_ADD float3(0.5, 0.5, 0.5)

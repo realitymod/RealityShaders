@@ -4,15 +4,16 @@
 	This shader controls post-production effects including tinnitus and other screen-space effects. It handles various post-processing techniques to enhance visual quality and create special effects.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
-#include "shaders/shared/RealityEffects.fxh"
-#include "shaders/shared/RealityPixel.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "shared/RealityEffects.fxh"
 	#include "shared/RealityPixel.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
+	#include "shaders/shared/RealityEffects.fxh"
+	#include "shaders/shared/RealityPixel.fxh"
 #endif
 
 #define VIGNETTE_RADIUS 1.5

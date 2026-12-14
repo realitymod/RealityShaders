@@ -4,13 +4,14 @@
 	Debug shader for rendering sphere shapes.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
 #endif
 
 float4x4 _WorldViewProj : WorldViewProjection;

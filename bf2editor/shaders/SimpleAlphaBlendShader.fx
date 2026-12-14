@@ -4,11 +4,12 @@
 	This shader provides simple alpha blending functionality for transparent objects. It handles basic texture-based transparency with alpha blending and supports fundamental transparent rendering techniques.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDepth.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
 #endif
 
 float4x4 _WorldViewProj : WorldViewProjection;

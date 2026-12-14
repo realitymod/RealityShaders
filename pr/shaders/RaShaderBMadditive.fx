@@ -4,17 +4,18 @@
 	This shader renders additive lighting for bundled mesh (dynamic, non-human objects).
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
-#include "shaders/RaCommon.fxh"
-#include "shaders/RaShaderBM.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "RaCommon.fxh"
 	#include "RaShaderBM.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
+	#include "shaders/RaCommon.fxh"
+	#include "shaders/RaShaderBM.fxh"
 #endif
 
 string GenerateStructs[] =

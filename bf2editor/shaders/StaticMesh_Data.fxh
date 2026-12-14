@@ -4,9 +4,10 @@
 	This file contains common data structures, samplers, and utility functions for static mesh shaders. It provides shared resources and helper functions used across various static mesh rendering techniques including texture sampling, tangent basis calculations, and parallax mapping.
 */
 
-#include "shaders/RealityGraphics.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
 #endif
 
 #if !defined(_HEADERS_)

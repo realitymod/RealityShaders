@@ -4,12 +4,6 @@
 	This shader provides comprehensive terrain rendering for the editor environment. It handles various terrain visualization modes including detail texturing, grid display, lightmap generation, and specialized editor-specific features like height visualization and material mapping.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/shared/RealityPixel.fxh"
-#include "shaders/CommonPixelLight.fxh"
-#include "shaders/RaCommon.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
@@ -17,6 +11,13 @@
 	#include "shared/RealityPixel.fxh"
 	#include "CommonPixelLight.fxh"
 	#include "RaCommon.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/shared/RealityPixel.fxh"
+	#include "shaders/CommonPixelLight.fxh"
+	#include "shaders/RaCommon.fxh"
 #endif
 
 #define POINT_WATER_BIAS 2

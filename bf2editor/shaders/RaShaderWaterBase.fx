@@ -4,17 +4,18 @@
 	This shader renders water surfaces with dynamic lighting, reflection, and transparency effects. It supports environment mapping, lightmap accumulation, shadow mapping, and specialized water rendering techniques including Fresnel effects and depth-based transparency. The shader forms the base for various water rendering variants.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/shared/RealityPixel.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
-#include "shaders/RaCommon.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityPixel.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "RaCommon.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/shared/RealityPixel.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
+	#include "shaders/RaCommon.fxh"
 #endif
 
 // Affects how transparency is claculated depending on camera height.

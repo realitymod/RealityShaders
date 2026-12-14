@@ -4,14 +4,6 @@
 	This shader renders lighting for bundled mesh (dynamic, non-human objects) and calculates world-space lighting with support for various features like normal mapping, GI maps, environment maps, UV animation, and shadow mapping. It handles bone-based animation and complex material properties.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityDepth.fxh"
-#include "shaders/shared/RealityDirectXTK.fxh"
-#include "shaders/shared/RealityVertex.fxh"
-#include "shaders/shared/RealityPixel.fxh"
-#include "shaders/RaCommon.fxh"
-#include "shaders/RaDefines.fx"
-#include "shaders/RaShaderBM.fxh"
 #if !defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
@@ -21,6 +13,15 @@
 	#include "RaCommon.fxh"
 	#include "RaDefines.fx"
 	#include "RaShaderBM.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityDepth.fxh"
+	#include "shaders/shared/RealityDirectXTK.fxh"
+	#include "shaders/shared/RealityVertex.fxh"
+	#include "shaders/shared/RealityPixel.fxh"
+	#include "shaders/RaCommon.fxh"
+	#include "shaders/RaDefines.fx"
+	#include "shaders/RaShaderBM.fxh"
 #endif
 
 // Dependencies and sanity checks

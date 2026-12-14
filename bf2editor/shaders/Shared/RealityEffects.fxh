@@ -4,11 +4,12 @@
 	This file contains various visual effects functions used across multiple shaders for special rendering effects.
 */
 
-#include "shaders/RealityGraphics.fxh"
-#include "shaders/shared/RealityPixel.fxh"
 #if !defined(_HEADERS_)
 	#include "../RealityGraphics.fxh"
 	#include "RealityPixel.fxh"
+#else
+	#include "shaders/RealityGraphics.fxh"
+	#include "shaders/shared/RealityPixel.fxh"
 #endif
 
 /*

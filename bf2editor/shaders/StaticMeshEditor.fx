@@ -4,17 +4,18 @@
 	This shader provides editor-specific functionality for static mesh rendering. It includes the same core functionality as StaticMesh.fx but is tailored for the BF2 editor environment with additional debug and visualization features.
 */
 
-#include "Shaders/StaticMesh_Data.fxh"
-#include "Shaders/Staticmesh_dx9z.fxh"
-#include "Shaders/StaticMesh_dx9gbuff.fxh"
-#include "Shaders/StaticMesh_debug.fxh"
-#include "Shaders/StaticMesh_LightMapGen.fxh"
 #if !defined(_HEADERS_)
 	#include "StaticMesh_Data.fxh"
 	#include "Staticmesh_dx9z.fxh"
 	#include "StaticMesh_dx9gbuff.fxh"
 	#include "StaticMesh_debug.fxh"
 	#include "StaticMesh_LightMapGen.fxh"
+#else
+	#include "Shaders/StaticMesh_Data.fxh"
+	#include "Shaders/Staticmesh_dx9z.fxh"
+	#include "Shaders/StaticMesh_dx9gbuff.fxh"
+	#include "Shaders/StaticMesh_debug.fxh"
+	#include "Shaders/StaticMesh_LightMapGen.fxh"
 #endif
 
 struct APP2VS
