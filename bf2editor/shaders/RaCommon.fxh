@@ -118,8 +118,9 @@
 	/*
 		Shared fogging and fading functions
 
-		CPU-side fog packing (from .con Renderer commands):
 		---
+
+		CPU-side fog packing (from .con Renderer commands):
 
 		1. FogColor (Renderer.fogColor R/G/B):
 
