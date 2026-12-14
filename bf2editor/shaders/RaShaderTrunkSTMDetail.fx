@@ -4,7 +4,7 @@
 	This shader renders lighting for objects with characteristics of tree-trunks (e.g., poles). It handles specialized rendering for trunk-like objects with diffuse and detail texture support, dynamic lighting, shadow mapping, and fog effects. The shader is optimized for environmental props and structural elements.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"

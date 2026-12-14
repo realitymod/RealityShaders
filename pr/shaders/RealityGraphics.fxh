@@ -6,10 +6,6 @@
 
 #include "shaders/SettingsDefines.fxh"
 
-#if !defined(_HEADERS_)
-	#define _HEADERS_
-#endif
-
 #if !defined(REALITY_DEFINES)
 	#define REALITY_DEFINES
 

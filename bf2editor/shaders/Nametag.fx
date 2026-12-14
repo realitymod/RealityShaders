@@ -4,7 +4,7 @@
 	Renders nametags and UI elements above objects.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 #else

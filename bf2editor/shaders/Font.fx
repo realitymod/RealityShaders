@@ -4,7 +4,7 @@
 	Shader for rendering text and font elements.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 #else

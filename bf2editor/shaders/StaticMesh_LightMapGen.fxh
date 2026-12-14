@@ -4,7 +4,7 @@
 	This file contains lightmap generation shaders for static meshes. It provides specialized shaders used during the lightmap baking process to generate proper UV coordinates and handle alpha testing for static geometry.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "StaticMesh_Data.fxh"
 #else
 	#include "Shaders/StaticMesh_Data.fxh"

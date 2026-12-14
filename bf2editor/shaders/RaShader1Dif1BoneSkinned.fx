@@ -4,7 +4,7 @@
 	This shader renders an object's diffuse map with bone-skinned animation support. It uses global variables to hold the view matrix, projection matrix, ambient material, diffuse material, and the light vector that describes the direction to the light source. The application initializes these variables.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"

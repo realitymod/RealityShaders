@@ -4,7 +4,7 @@
 	This shader builds shadow and environment maps for bundled mesh, which are dynamic, non-human objects. The outputs are then used in RaShaderBM.fx.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"

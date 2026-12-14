@@ -4,7 +4,7 @@
 	This shader renders lighting for particles that emit smoke trails and other trail effects. It handles specialized particle rendering with Fresnel effects, transparency, and dynamic lighting for trail systems.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "shared/RealityDirectXTK.fxh"

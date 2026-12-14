@@ -4,7 +4,7 @@
 	This shader contains rendering functions for the main menu interface. It handles UI element rendering, texture mapping, and visual effects specifically designed for menu systems and user interface components.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 #else

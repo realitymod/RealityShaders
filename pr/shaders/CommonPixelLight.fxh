@@ -4,7 +4,7 @@
 	Contains common pixel lighting functions used across multiple shaders.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#define _HEADERS_
 #endif
 

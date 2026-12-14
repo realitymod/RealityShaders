@@ -4,7 +4,7 @@
 	This high-settings terrain shader renders terrain with advanced shading, shadowing, and detail features. It provides high-quality terrain rendering with multiple texture layers, normal mapping, and sophisticated lighting calculations.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "TerrainShader.fxh"
 #else
 	#include "shaders/TerrainShader.fxh"

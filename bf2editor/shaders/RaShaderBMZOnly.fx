@@ -4,7 +4,7 @@
 	This is a Z-only shader for bundled mesh (dynamic, non-human objects), which only writes to the depth buffer.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 	#include "RaCommon.fxh"

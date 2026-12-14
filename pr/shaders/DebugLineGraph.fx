@@ -4,7 +4,7 @@
 	Renders line graphs for debugging visualization.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 #else

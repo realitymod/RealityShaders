@@ -4,7 +4,7 @@
 	This header file provides data structures and parameters for the RaShaderBM shader. It includes bone matrices, lighting parameters, material properties, and sampler definitions for bundled mesh rendering.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RaCommon.fxh"
 #else
 	#include "shaders/RaCommon.fxh"

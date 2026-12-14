@@ -4,7 +4,7 @@
 	This basic shader outputs a solid color and serves as a fallback or default rendering shader. It handles simple vertex transformation and applies a fixed color output with depth writing support.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
 #else

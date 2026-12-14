@@ -4,7 +4,7 @@
 	This file contains debug shaders for visualizing tangent basis and other diagnostic information for static meshes. It provides visualization tools for debugging mesh orientation, normals, and other geometric properties during development.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "StaticMesh_Data.fxh"
 #else
 	#include "Shaders/StaticMesh_Data.fxh"

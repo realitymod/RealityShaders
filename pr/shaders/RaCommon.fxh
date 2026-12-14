@@ -4,7 +4,7 @@
 	This header file provides common functions and definitions used across Reality shaders. It includes shared utilities, mathematical operations, and fundamental shader components that form the foundation of the rendering system.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RaDefines.fx"
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDepth.fxh"
@@ -16,7 +16,7 @@
 	#include "shaders/shared/RealityDirectXTK.fxh"
 #endif
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#define _HEADERS_
 #endif
 

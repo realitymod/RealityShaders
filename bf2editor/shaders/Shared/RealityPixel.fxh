@@ -4,7 +4,7 @@
 	This file contains pixel shader utility functions used for various pixel processing operations.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "RealityDirectXTK.fxh"
 #else
@@ -12,7 +12,7 @@
 	#include "shaders/shared/RealityDirectXTK.fxh"
 #endif
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#define _HEADERS_
 #endif
 

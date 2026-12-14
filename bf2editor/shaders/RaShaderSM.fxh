@@ -4,7 +4,7 @@
 	This header file provides data structures and parameters for the RaShaderSM shader. It includes bone matrices, lighting parameters, material properties, and sampler definitions for skinned mesh rendering.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RaCommon.fxh"
 #else
 	#include "shaders/RaCommon.fxh"

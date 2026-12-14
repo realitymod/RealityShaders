@@ -4,7 +4,7 @@
 	This header file contains shared functions and utilities for terrain shaders. It provides common terrain rendering components, lightmap generation, and helper functions used by both high and low detail terrain shaders.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "TerrainShader.fxh"
 #else
 	#include "shaders/TerrainShader.fxh"

@@ -4,7 +4,7 @@
 	Full-screen quad drawer shader for post-processing effects including blurs and texture conversions.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "shared/RealityEffects.fxh"

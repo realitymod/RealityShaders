@@ -4,7 +4,7 @@
 	This shader provides comprehensive terrain rendering for the editor environment. It handles various terrain visualization modes including detail texturing, grid display, lightmap generation, and specialized editor-specific features like height visualization and material mapping.
 */
 
-#if !defined(_HEADERS_)
+#if defined(_HEADERS_)
 	#include "RealityGraphics.fxh"
 	#include "shared/RealityDirectXTK.fxh"
 	#include "shared/RealityDepth.fxh"
