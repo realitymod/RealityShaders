@@ -66,6 +66,7 @@
 		#define PR_DEPTHBIAS_SPLINE 0.0003
 
 		// Used in shadow fetching
+		#define PR_DEPTHBIAS_CLAMP 0.000001
 		#define PR_DEPTHBIAS_OBJECT 0.003
 		#define PR_SLOPESCALE_OBJECT 1.0
 
@@ -83,6 +84,7 @@
 		#define PR_DEPTHBIAS_SPLINE -0.0003
 
 		// Used in shadow fetching
+		#define PR_DEPTHBIAS_CLAMP 0.000001
 		#define PR_DEPTHBIAS_OBJECT 0.003
 		#define PR_SLOPESCALE_OBJECT 1.0
 

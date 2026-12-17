@@ -117,7 +117,7 @@
 		in float GrainSeedValue // Seed value for the grain noise, for example, to change how the noise functions effect the grain frame to frame.
 	)
 	{
-		float2 RandomNumberFine = RPixel_GetHash_FLT2(Pos, 0.0);
+		float2 RandomNumberFine = RPixel_GetHash_FLT2(Pos, GrainSeedValue);
 		float2 GradientN = REffects_FFX_Lens_Simplex((Pos / GrainScaleValue) + RandomNumberFine);
 
 		float GrainShape = 3.0;
@@ -176,7 +176,7 @@
 		// Run Lens
 		Color = REffects_FFX_Lens_SampleWithChromaticAberration(Image, HPos, Tex, Center, RGMag.r, RGMag.g);
 		REffects_FFX_Lens_ApplyVignette(UNormTex, 0.0, Color, Vignette);
-		REffects_FFX_Lens_ApplyFilmGrain(Tex, Color, GrainScale, GrainAmount, GrainSeed);
+		REffects_FFX_Lens_ApplyFilmGrain(HPos, Color, GrainScale, GrainAmount, GrainSeed);
 	}
 
 #endif
@@ -228,11 +228,8 @@
 
 	float4 REffects_GetSpiralBlur(sampler Source, float2 Tex, float Bias, bool UseHash, bool Alternate)
 	{
-		// Initialize values
-		float4 OutputColor = 0.0;
-		float4 Weight = 0.0;
-
 		// Get constants
+		int SampleCount = 24;
 		float Pi2 = acos(-1.0) * 2.0;
 
 		// Get texcoord data
@@ -241,31 +238,55 @@
 		float2 GradientNoise = Pi2 * RPixel_GetGradientNoise_FLT2(Cells, 0.0, false);
 		float Random = Alternate ? GradientNoise.y : GradientNoise.x;
 		float AspectRatio = RPixel_GetAspectRatio(ScreenSize);
+		float2 OffsetScale = float2(AspectRatio, 1.0) * (Bias * 0.01);
 
 		float2 Rotation = 0.0;
 		sincos(Random, Rotation.y, Rotation.x);
-		float2x2 RotationMatrix = float2x2(Rotation.x, Rotation.y, -Rotation.y, Rotation.x);
+		float2x2 RotationMatrix = (UseHash)
+			? float2x2(Rotation.x, Rotation.y, -Rotation.y, Rotation.x)
+			: float2x2(1.0, 0.0, 0.0, 1.0);
+		float2 ArrayOffsets[SampleCount];
 
-		float Shift = 0.0;
+		int SampleID = 0;
 		for (int i = 1; i < 4; ++i)
 		{
 			for (int j = 0; j < 4 * i; ++j)
 			{
-				Shift = (Pi2 / (4.0 * float(i))) * float(j);
-				float2 AngleShift = 0.0;
-				sincos(Shift, AngleShift.x, AngleShift.y);
-				AngleShift *= float(i);
-
-				float2 Offset = (UseHash) ? mul(AngleShift, RotationMatrix) : AngleShift;
-				Offset.x *= AspectRatio;
-				Offset *= Bias;
-
-				OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, Tex + (Offset * 0.01)));
-				Weight++;
+				float Shift = (Pi2 / (4.0 * float(i))) * float(j);
+				sincos(Shift, ArrayOffsets[SampleID].x, ArrayOffsets[SampleID].y);
+				ArrayOffsets[SampleID] *= float(i);
+				SampleID++;
 			}
 		}
 
-		OutputColor /= Weight;
+		// Manually unrolled 24-tap spiral blur
+		float4 OutputColor = 0.0;
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[0], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[1], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[2], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[3], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[4], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[5], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[6], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[7], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[8], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[9], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[10], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[11], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[12], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[13], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[14], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[15], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[16], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[17], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[18], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[19], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[20], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[21], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[22], RotationMatrix) * OffsetScale) + Tex));
+		OutputColor += RDirectXTK_SRGBToLinearEst(tex2D(Source, (mul(ArrayOffsets[23], RotationMatrix) * OffsetScale) + Tex));
+
+		OutputColor *= (1.0 / 24.0);
 
 		RDirectXTK_LinearToSRGBEst(OutputColor);
 		return OutputColor;

@@ -26,7 +26,7 @@
 
 	float RPixel_GetMin_FLT3(float3 Input)
 	{
-		return max(Input.x, max(Input.y, Input.z));
+		return min(Input.x, min(Input.y, Input.z));
 	}
 
 	float RPixel_GetMean_FLT3(float3 Input)
@@ -318,7 +318,8 @@
 			// Ray depth (CurrentLayerDepth) starts at 0.0 (surface plane) and increases.
 			// The heightmap is H in [0, 1], where 0 is lowest and 1 is highest displacement.
 			// We step while the surface height is GREATER than the current ray depth.
-			while (CurrentDepthValue > CurrentLayerDepth)
+			int StepCount = 0;
+			while ((CurrentDepthValue > CurrentLayerDepth) && (StepCount < 32))
 			{
 				// Advance the ray's depth
 				CurrentLayerDepth += LayerDepth;
@@ -328,6 +329,7 @@
 
 				// Get heightmap value at new texture coordinates
 				CurrentDepthValue = tex2Dgrad(HeightMap, CurrentTex, TexIx, TexIy).a;
+				StepCount++;
 			}
 
 			// --- Linear Interpolation (Refined for clarity and robustness) ---

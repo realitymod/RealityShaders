@@ -107,12 +107,17 @@
 		float2 IFracPos = 1.0 - FracPos;
 		float2 BaseUV = (floor(TexelPos) + 0.5) * PR_SHADOWMAP_TEXEL;
 
-		float4 TapDepths = saturate(CompareDepth + float4(
+		float4 TapDepths = CompareDepth + float4(
 			dot(float2(-FracPos.x, -FracPos.y), TexelDepthSlope),
 			dot(float2(IFracPos.x, -FracPos.y), TexelDepthSlope),
 			dot(float2(-FracPos.x, IFracPos.y), TexelDepthSlope),
 			dot(float2(IFracPos.x, IFracPos.y), TexelDepthSlope)
-		));
+		);
+		#if PR_IS_REVERSED_Z
+			TapDepths = clamp(TapDepths, 0.0, 1.0 - PR_DEPTHBIAS_CLAMP);
+		#else
+			TapDepths = clamp(TapDepths, PR_DEPTHBIAS_CLAMP, 1.0);
+		#endif
 
 		/*
 			NVIDIA: ShadowSampler is a hardware shadow map, so the sampler compares texcoord.z against the stored depth and returns the result (0.0 or 1.0).

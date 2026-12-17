@@ -155,9 +155,9 @@ float4 GetDiffuseMap(VS2PS Input, float2 ParallaxTex, out float DiffuseGloss)
 		Diffuse = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.BaseAndDetail.xy));
 	#endif
 
-	// TODO: Fix parallax mapping
-	#if (_DETAIL_ || _PARALLAXDETAIL_)
-		// float4 Detail = RDirectXTK_SRGBToLinearEst(tex2D(SampleDetailMap, ParallaxTex));
+	#if _PARALLAXDETAIL_
+		float4 Detail = RDirectXTK_SRGBToLinearEst(tex2D(SampleDetailMap, ParallaxTex));
+	#elif _DETAIL_
 		float4 Detail = RDirectXTK_SRGBToLinearEst(tex2D(SampleDetailMap, Input.BaseAndDetail.zw));
 	#endif
 
