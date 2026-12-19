@@ -197,10 +197,11 @@ VS2PS VS_Leaf(APP2VS Input)
 
 		// Phase offsets each vertex's wave cycle by its object-space position sum so clusters move out of sync.
 		float Phase = dot(Input.Pos.xyz, 1.0);
+		float WindPhase = ((GlobalTime / ObjectRadii) * Wind) + Phase;
 
 		// sincos() drives X and Z orthogonally in one instruction using the original wind frequency.
 		float2 WaveSinCos = 0.0;
-		sincos(((GlobalTime / ObjectRadii) * Wind) + Phase, WaveSinCos.x, WaveSinCos.y);
+		sincos(WindPhase, WaveSinCos.x, WaveSinCos.y);
 
 		// SwayWeight scales quadratically with height/radius above the base via LEAF_MOVEMENT.
 		float SwayWeight = (ObjectRadii * ObjectRadii) / LEAF_MOVEMENT;
