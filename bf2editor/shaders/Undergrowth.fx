@@ -104,18 +104,24 @@ float4 GetUndergrowthPos(float4 InputPos, float4 InputPacked)
 }
 
 /*
-	Computes the per-pixel blend factor from TerrainColor (0.0) toward neutral white 1.0 (1.0).
+	Computes a per-pixel blend factor in [0, 1] used to lerp between the sampled TerrainColor (0.0) and neutral white 1.0 (1.0), so undergrowth roots match the ground while tips retain their natural foliage color.
+
+	WorldPosY: Interpolated vertical position (LocalPos.y) from the vertex shader.
+	BakedScale: Per-vertex baked blend weight (Input.Packed.w) in [0, 1].
+	_PosOffsetAndScale.y: Base ground Y offset for the undergrowth patch.
+	_PosOffsetAndScale.w: World-space patch scale (height normalization range).
 */
 float GetTerrainColorBlend(float WorldPosY, float BakedScale)
 {
-	// Measures vertical distance above the patch base (_PosOffsetAndScale.y).
+	// Measure vertical height above the patch base, clamped so vertices below the ground offset still receive full ground blending (0.0).
 	float HeightFromGround = max(WorldPosY - _PosOffsetAndScale.y, 0.0);
-	
-	// NormalizedHeight divides by the patch scale (_PosOffsetAndScale.w), guarded by 1e-5 against div-by-zero.
-	float NormalizedHeight = saturate(HeightFromGround / max(_PosOffsetAndScale.w, 1e-5));
-	float HeightFade = smoothstep(0.0, 1.0, NormalizedHeight);
 
-	// Start from the original baked vertex blend (BakedScale * 0.5) at ground level and fades to 1.0 at full height.
+	// Smoothly curve from 0.0 at ground level to 1.0 at full patch scale. Falls back to 0.0 if the patch scale is zero or negative.
+	float HeightFade = (_PosOffsetAndScale.w > 0.0)
+		? smoothstep(0.0, _PosOffsetAndScale.w, HeightFromGround)
+		: 0.0;
+
+	// Start from the original shader's baked blend (BakedScale * 0.5) at the roots and fade smoothly to 1.0 (no terrain tint) toward the tips.
 	return saturate(lerp(BakedScale * 0.5, 1.0, HeightFade));
 }
 
