@@ -20,7 +20,7 @@
 - **Procedural Sampling**: No more visible texture repetition off-map terrain.
 - **Shader Model 3.0**: Shader Model 3.0 allows modders to add more graphical updates into the game.
 - **Sharpened Filtering**: Support for 16x anisotropic filtering.
-- **Updated BF2Editor Shaders**: The Shader Model 3.0 update allows BF2Editor to support updated dependencies, Large Address Aware, and the updated undergrowth and leaf shaders.
+- **Updated BF2Editor Shaders**: The Shader Model 3.0 update allows BF2Editor to support updated dependencies, and Large Address Aware.
 
 ## Installation
 
