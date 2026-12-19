@@ -244,7 +244,7 @@
 		float2x2 RotationMatrix = (UseHash)
 			? float2x2(Rotation.x, Rotation.y, -Rotation.y, Rotation.x)
 			: float2x2(1.0, 0.0, 0.0, 1.0);
-		float ArrayOffsets[24];
+		float2 ArrayOffsets[24];
 
 		int SampleID = 0;
 		for (int i = 1; i < 4; ++i)
