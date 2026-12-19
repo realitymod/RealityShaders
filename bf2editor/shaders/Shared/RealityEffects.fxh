@@ -229,7 +229,6 @@
 	float4 REffects_GetSpiralBlur(sampler Source, float2 Tex, float Bias, bool UseHash, bool Alternate)
 	{
 		// Get constants
-		int SampleCount = 24;
 		float Pi2 = acos(-1.0) * 2.0;
 
 		// Get texcoord data
@@ -245,7 +244,7 @@
 		float2x2 RotationMatrix = (UseHash)
 			? float2x2(Rotation.x, Rotation.y, -Rotation.y, Rotation.x)
 			: float2x2(1.0, 0.0, 0.0, 1.0);
-		float2 ArrayOffsets[SampleCount];
+		float2 ArrayOffsets[24];
 
 		int SampleID = 0;
 		for (int i = 1; i < 4; ++i)
