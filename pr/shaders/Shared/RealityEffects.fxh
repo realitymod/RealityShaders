@@ -251,7 +251,7 @@
 		{
 			for (int j = 0; j < 4 * i; ++j)
 			{
-				float2 Shift = (Pi2 / (4.0 * float(i))) * float(j);
+				float Shift = (Pi2 / (4.0 * float(i))) * float(j);
 				sincos(Shift, ArrayOffsets[SampleID].x, ArrayOffsets[SampleID].y);
 				ArrayOffsets[SampleID] *= float(i);
 				SampleID++;
