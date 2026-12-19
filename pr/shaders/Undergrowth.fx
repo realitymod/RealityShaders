@@ -96,6 +96,22 @@ float4 GetUndergrowthPos(float4 InputPos, float4 InputPacked)
 	return Pos;
 }
 
+/*
+	Computes the per-pixel blend factor from TerrainColor (0.0) toward neutral white 1.0 (1.0).
+*/
+float GetTerrainColorBlend(float WorldPosY, float BakedScale)
+{
+	// Measures vertical distance above the patch base (_PosOffsetAndScale.y).
+	float HeightFromGround = max(WorldPosY - _PosOffsetAndScale.y, 0.0);
+	
+	// NormalizedHeight divides by the patch scale (_PosOffsetAndScale.w), guarded by 1e-5 against div-by-zero.
+	float NormalizedHeight = saturate(HeightFromGround / max(_PosOffsetAndScale.w, 1e-5));
+	float HeightFade = smoothstep(0.0, 1.0, NormalizedHeight);
+
+	// Start from the original baked vertex blend (BakedScale * 0.5) at ground level and fades to 1.0 at full height.
+	return saturate(lerp(BakedScale * 0.5, 1.0, HeightFade));
+}
+
 VS2PS VS_Undergrowth(APP2VS Input, uniform bool ShadowMapEnable)
 {
 	VS2PS Output = (VS2PS)0.0;
@@ -131,7 +147,8 @@ RGraphics_PS2FB PS_Undergrowth(VS2PS Input, uniform int LightCount, uniform bool
 	float4 TerrainLightMap = RPixel_SampleLightMap(SampleTerrainLightMap, Input.Tex0.zw, PR_LIGHTMAP_SIZE_TERRAIN);
 	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.ScaleAndLightZW.yz) : 1.0;
 
-	TerrainColor = lerp(TerrainColor, 1.0, Input.ScaleAndLightZW.x * 0.5);
+	float TerrainColorBlend = GetTerrainColorBlend(LocalPos.y, Input.ScaleAndLightZW.x);
+	TerrainColor = lerp(TerrainColor, 1.0, TerrainColorBlend);
 	float3 TerrainLight = Ra_GetTerrainLight(TerrainLightMap, _SunColor * TerrainShadow, _GIColor, _StaticPointColor).rgb;
 
 	// If thermals assume gray color
@@ -265,7 +282,8 @@ RGraphics_PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform int LightCount
 	float3 TerrainColor = RDirectXTK_SRGBToLinearEst(Input.TerrainColorMap).rgb;
 	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.LightZW) : 1.0;
 
-	TerrainColor = lerp(TerrainColor, 1.0, Input.Tex0.z * 0.5);
+	float TerrainColorBlend = GetTerrainColorBlend(LocalPos.y, Input.Tex0.z);
+	TerrainColor = lerp(TerrainColor, 1.0, TerrainColorBlend);
 	float3 TerrainLight = Ra_GetTerrainLight(TerrainLightMap, _SunColor * TerrainShadow, _GIColor, _StaticPointColor).rgb;
 
 	// If thermals assume gray color

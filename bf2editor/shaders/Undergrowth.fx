@@ -103,6 +103,22 @@ float4 GetUndergrowthPos(float4 InputPos, float4 InputPacked)
 	return Pos;
 }
 
+/*
+	Computes the per-pixel blend factor from TerrainColor (0.0) toward neutral white 1.0 (1.0).
+*/
+float GetTerrainColorBlend(float WorldPosY, float BakedScale)
+{
+	// Measures vertical distance above the patch base (_PosOffsetAndScale.y).
+	float HeightFromGround = max(WorldPosY - _PosOffsetAndScale.y, 0.0);
+	
+	// NormalizedHeight divides by the patch scale (_PosOffsetAndScale.w), guarded by 1e-5 against div-by-zero.
+	float NormalizedHeight = saturate(HeightFromGround / max(_PosOffsetAndScale.w, 1e-5));
+	float HeightFade = smoothstep(0.0, 1.0, NormalizedHeight);
+
+	// Start from the original baked vertex blend (BakedScale * 0.5) at ground level and fades to 1.0 at full height.
+	return saturate(lerp(BakedScale * 0.5, 1.0, HeightFade));
+}
+
 VS2PS VS_Undergrowth(APP2VS Input, uniform bool ShadowMapEnable)
 {
 	VS2PS Output = (VS2PS)0.0;
@@ -121,7 +137,7 @@ VS2PS VS_Undergrowth(APP2VS Input, uniform bool ShadowMapEnable)
 	float2 LightZW = 0.0;
 	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetMeshShadowProjection(Pos, LightZW) : 0.0;
 
-	Output.ScaleAndLightZW = float3(Input.Packed.w * 0.5, LightZW);
+	Output.ScaleAndLightZW = float3(Input.Packed.w, LightZW);
 
 	return Output;
 }
@@ -136,7 +152,8 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 
 	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
 	float4 TerrainColor = RDirectXTK_SRGBToLinearEst(tex2D(SampleTerrainColorMap, Input.Tex0.zw));
-	TerrainColor = lerp(TerrainColor, 1.0, Input.ScaleAndLightZW.x);
+	float TerrainColorBlend = GetTerrainColorBlend(LocalPos.y, Input.ScaleAndLightZW.x);
+	TerrainColor = lerp(TerrainColor, 1.0, TerrainColorBlend);
 	float4 TerrainLightMap = tex2D(SampleTerrainLightMap, Input.Tex0.zw);
 	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.ScaleAndLightZW.yz) : 1.0;
 
@@ -269,7 +286,7 @@ VS2PS_Simple VS_Undergrowth_Simple(APP2VS_Simple Input, uniform bool ShadowMapEn
 	#endif
 
 	Output.Tex0.xy = DECODE_SHORT(Input.Tex0);
-	Output.Tex0.z = Input.Packed.w * 0.5;
+	Output.Tex0.z = Input.Packed.w;
 	float2 LightZW = 0.0;
 	Output.ShadowTex = (ShadowMapEnable) ? Ra_GetMeshShadowProjection(Pos, LightZW) : 0.0;
 	Output.LightZW = LightZW;
@@ -287,7 +304,8 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 	float4 LocalPos = Input.Pos;
 	float FogDistance = Ra_GetFogDistance(LocalPos, float4(_CameraPos, 0.0));
 	float3 TerrainColor = RDirectXTK_SRGBToLinearEst(Input.TerrainColorMap);
-	TerrainColor = lerp(TerrainColor, 1.0, Input.Tex0.z);
+	float TerrainColorBlend = GetTerrainColorBlend(LocalPos.y, Input.Tex0.z);
+	TerrainColor = lerp(TerrainColor, 1.0, TerrainColorBlend);
 	float3 TerrainLightMap = Input.TerrainLightMap;
 
 	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
