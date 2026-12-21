@@ -208,58 +208,63 @@ technique roadeditable
 	}
 }
 
-// [R-DEV]papadanku: [R-DEV]ason please test this
+/*
+	Draws the road from above into an off-screen texture. The editor reads the texture back and raises the terrain to it. RoadEditable.cpp in EditorRendDX9.dll drives this pass.
 
-// Declare variables to registers because DICE didn't do so in their ASM.
-float4 Constant0 : register(c0); // c[0]
-float4 Constant1 : register(c1); // c[1]
-float4 Constant2 : register(c2); // c[2]
+	INPUTS:
 
-struct APP2PS_ProjectRoad
-{
-	float4 Pos : POSITION0;
-};
+		The editor writes these with SetVertexShaderConstantF(), after BeginPass(). Min, Max, and Size (Max - Min) describe the road's bounding box.
 
-struct VS2PS_ProjectRoad
-{
-	float4 HPos : POSITION;
-	float4 Color : TEXCOORD0;
-};
+			c0 = (Min.x, Min.z, 0.1, 2.0) // .w is unused
+			c1 = (2.0 / Size.x, 2.0 / Size.z, 0.0, 1.0)
+			c2 = (Min.y, 1.0 / Size.y, 0.0, 1.0) // .zw is unused
+			v0 = road vertex; it is a FLOAT3, so D3D9 fills in v0.w = 1.0
 
-VS2PS_ProjectRoad VS_ProjectRoad(APP2PS_ProjectRoad Input)
-{
-	VS2PS_ProjectRoad Output = (VS2PS_ProjectRoad)0.0;
+	MATH:
 
-	// add r0.xyz, v0.xzw, -c[0].xyz
-	// mul r0.xyz, r0.xyz, c[1].xyw // z = 0, w = 1
-	float3 ProjPos = Input.Pos.xzw - Constant0.xyz;
-	ProjPos *= Constant1.xyw; // z = 0, w = 1
+		1. Position: fit the bounding box, seen from above, to the texture. Clip space runs from -1 to 1.
 
-	// add oPos.x, r0.x, -c[1].w
-	// add oPos.y, r0.y, -c[1].w
-	// mov oPos.z, r0.z
-	// mov oPos.w, c[1].w // z = 0, w = 1
-	Output.HPos.x = ProjPos.x - Constant1.w;
-	Output.HPos.y = ProjPos.y - Constant1.w;
-	Output.HPos.z = ProjPos.z;
-	Output.HPos.w = Constant1.w; // z = 0, w = 1
+			HPos.x = (Pos.x - Min.x) * (2.0 / Size.x) - 1.0    | Min.x -> -1, Max.x -> 1
+			HPos.y = (Pos.z - Min.z) * (2.0 / Size.z) - 1.0    | Min.z -> -1, Max.z -> 1
+			HPos.z = (1.0 - 0.1) * 1.0 = 0.9                   | Constant, just needs to be within 0 to 1
+			HPos.w = 1.0                                       | No perspective
 
-	// add r1, v0.y, -c[2].x
-	// mul oD0, r1, c[2].y
-	// mov oD0.a, c[1].z // z = 0
-	float4 Color = Input.Pos.y - Constant2.x;
-	Output.Color = Color * Constant2.y;
-	Output.Color.a = Constant1.z; // z = 0
-	Output.Color = saturate(Output.Color);
+		2. Color: store the height as a fraction of the bounding box.
 
-	return Output;
-}
+			Color.rgb = (Pos.y - Min.y) * (1.0 / Size.y)       | Min.y -> 0, Max.y -> 1
+			Color.a = 0.0                                      | Marks the texel as "road"
 
-float4 PS_ProjectRoad(VS2PS_ProjectRoad Input) : COLOR0
-{
-	// mov r0, v0
-	return Input.Color;
-}
+		3. Readback (CPU): the editor clears the texture to 0xFFFF0000 (Alpha = 255), draws the road, then shrinks the texture to the terrain's grid. It skips every texel with Alpha != 0. For the others, it reads Green:
+
+			Height = (Green / 255.0) * Size.y + Min.y - 0.1    | Clamped to 0 to 65535
+
+		The - 0.1 puts the terrain just below the road. Green has 8 bits, so heights come in steps of Size.y / 255.0. A road that climbs 50 units has steps of ~0.2 units.
+
+	EXAMPLE:
+
+		Min = (100, 20, 300), Size = (200, 50, 400), Pos = (150, 30, 500)
+
+			HPos.x = (150 - 100) * (2 / 200) - 1 = -0.5
+			HPos.y = (500 - 300) * (2 / 400) - 1 = 0.0
+			Color.g = (30 - 20) * (1 / 50) = 0.2 // Stored as 51
+			Height = (51 / 255) * 50 + 20 - 0.1 = 29.9
+
+	WHY ASSEMBLY:
+
+		The editor passes its values by register number (c0, c1, c2), not by parameter name.
+
+		- Assembly reads exactly those registers. D3DX does not add, move, or precompute anything.
+		- HLSL needs globals bound with register(c0) to register(c2). D3DX then treats them as effect parameters with their own stored values. The editor never sets those values, so they stay 0.
+		- D3DX can move constant-only math out of the shader and run it on the CPU (a "preshader"). A preshader reads the stored zeros, not the registers.
+
+			Example: if -c1.w is precomputed, HPos.x loses its - 1.0 and the road shifts by half the texture.
+
+		- This fails silently. The HLSL compiles and draws, but the terrain does not follow the road.
+
+		HLSL would be safe if the editor set the values by name (ID3DXEffect::SetVector) or compiled this effect with D3DXSHADER_NO_PRESHADER. Both need changes to the editor's DLLs, not to this file.
+
+		NOTE: The HLSL version of this pass did not raise the terrain; this version does. The preshader is the likely cause, but it was not confirmed on compiled output. The render states below were added in the same fix, so keep them too.
+*/
 
 technique projectroad
 <
@@ -274,13 +279,43 @@ technique projectroad
 	pass p0
 	{
 		CullMode = NONE;
-		// ShadeMode = FLAT;
-		// DitherEnable = FALSE;
-		// FillMode = WIREFRAME;
+		FillMode = SOLID;
 		ZEnable = FALSE;
+		StencilEnable = FALSE;
 		AlphaBlendEnable = FALSE;
+		AlphaTestEnable = FALSE; // This pass outputs Alpha = 0, so a leaked alpha test discards the whole road
+		FogEnable = FALSE;
+		ColorWriteEnable = RED|GREEN|BLUE|ALPHA;
 
-		VertexShader = compile vs_3_0 VS_ProjectRoad();
-		PixelShader = compile ps_3_0 PS_ProjectRoad();
+		VertexShader = asm
+		{
+			vs_3_0
+
+			dcl_position0 v0
+			dcl_position0 o0
+			dcl_texcoord0 o1
+
+			// Position: bounding box to clip space
+			add r0.xyz, v0.xzww, -c0.xyzz // (Pos.x - Min.x, Pos.z - Min.z, 1.0 - 0.1)
+			mul r0.xyz, r0.xyzz, c1.xyww // .xy = 0 to 2; .z = 0.9
+			add o0.x, r0.x, -c1.w // 0 to 2 -> -1 to 1
+			add o0.y, r0.y, -c1.w // 0 to 2 -> -1 to 1
+			mov o0.z, r0.z // 0.9
+			mov o0.w, c1.w // 1.0
+
+			// Color: height as 0 to 1
+			add r1, v0.y, -c2.x // Pos.y - Min.y
+			mul o1.xyz, r1, c2.y // / Size.y
+			mov o1.w, c1.z // 0.0, marks the texel as road
+		};
+
+		PixelShader = asm
+		{
+			ps_3_0
+
+			dcl_texcoord0 v0
+
+			mov_sat oC0, v0 // Write the height, clamped to 0 to 1
+		};
 	}
 }
