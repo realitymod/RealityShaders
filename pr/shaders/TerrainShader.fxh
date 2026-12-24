@@ -213,8 +213,8 @@
 	float GetLerpValue(float CameraDistance)
 	{
 		float4 FogRangeUnpacked = Ra_GetUnpackedFogRange();
-		float Range = max(FogRangeUnpacked.x - FogRangeUnpacked.y, 0.0);
-		return smoothstep(0.0, Range * 0.5, CameraDistance);
+		float Range = FogRangeUnpacked.x - FogRangeUnpacked.y;
+		return smoothstep(0.0, abs(Range) * 0.25, CameraDistance);
 	}
 
 #endif
