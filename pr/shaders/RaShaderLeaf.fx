@@ -255,7 +255,7 @@ RGraphics_PS2FB PS_Leaf(VS2PS Input)
 
 	float LodScale = Input.Tex0.z;
 	float4 WorldPos = Input.Pos;
-	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
+	float FogDistance = Ra_GetFogDistance(WorldPos, WorldSpaceCamPos);
 
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
 	#if _HASSHADOW_

@@ -246,7 +246,7 @@ RGraphics_PS2FB PS_StaticMesh(VS2PS Input)
 		normalize(Input.WorldBinormal),
 		normalize(Input.WorldNormal)
 	};
-	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, WorldSpaceCamPos);
 
 	// Tangent-space data
 	// mul(mat, vec) == mul(vec, transpose(mat))

@@ -163,7 +163,7 @@ RGraphics_PS2FB PS_Particle_Low(VS2PS Input)
 
 	// Vertex attributes
 	VFactors VF = GetVFactors(Input);
-	float FogDistance = distance(Input.ViewPos, 0.0);
+	float FogDistance = Ra_GetFogDistance(Input.ViewPos, 0.0);
 
 	// Lighting
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -187,7 +187,7 @@ RGraphics_PS2FB PS_Particle_Medium(VS2PS Input)
 
 	// Vertex attributes
 	VFactors VF = GetVFactors(Input);
-	float FogDistance = distance(Input.ViewPos, 0.0);
+	float FogDistance = Ra_GetFogDistance(Input.ViewPos, 0.0);
 
 	// Texture data
 	float4 TDiffuse1 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -216,7 +216,7 @@ RGraphics_PS2FB PS_Particle_High(VS2PS Input)
 
 	// Get vertex attributes
 	VFactors VF = GetVFactors(Input);
-	float FogDistance = distance(Input.ViewPos, 0.0);
+	float FogDistance = Ra_GetFogDistance(Input.ViewPos, 0.0);
 
 	// Get diffuse map
 	float4 TDiffuse1 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));

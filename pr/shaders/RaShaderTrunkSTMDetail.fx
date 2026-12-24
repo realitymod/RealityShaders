@@ -163,7 +163,7 @@ RGraphics_PS2FB PS_TrunkSTMDetail(VS2PS Input)
 
 	// World-space data
 	float4 WorldPos = Input.Pos;
-	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
+	float FogDistance = Ra_GetFogDistance(WorldPos, WorldSpaceCamPos);
 
 	// Texture data
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));

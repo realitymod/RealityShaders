@@ -94,7 +94,7 @@ RGraphics_PS2FB FullDetail_Hi(VS2PS_FullDetail_Hi Input, uniform bool UseMounten
 	float3 WorldNormal = normalize(Input.Normal.xyz);
 	float Depth = Input.Normal.w;
 
-	float FogDistance = distance(WorldPos.xyz, _CameraPos.xyz);
+	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float LerpValue = GetLerpValue(FogDistance);
 	float ScaledLerpValue = LerpValue;
 

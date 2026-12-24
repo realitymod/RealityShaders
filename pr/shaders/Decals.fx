@@ -143,7 +143,7 @@ float4 GetPixelDecals(VS2PS Input, bool UseShadow)
 RGraphics_PS2FB PS_Decals(VS2PS Input)
 {
 	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
-	float FogDistance = distance(Input.Pos, 0.0);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, 0.0);
 
 	Output.Color = GetPixelDecals(Input, false);
 	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));

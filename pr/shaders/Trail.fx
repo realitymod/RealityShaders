@@ -169,7 +169,7 @@ RGraphics_PS2FB PS_Trail_Low(VS2PS Input)
 
 	// Vertex blend factors
 	VFactors VF = GetVFactors(Input);
-	float FogDistance = distance(Input.WorldPos.xyz, _EyePos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.WorldPos, float4(_EyePos, 1.0));
 
 	// Lighting
 	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -193,7 +193,7 @@ RGraphics_PS2FB PS_Trail_Medium(VS2PS Input)
 
 	// Vertex blend factors
 	VFactors VF = GetVFactors(Input);
-	float FogDistance = distance(Input.WorldPos.xyz, _EyePos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.WorldPos, float4(_EyePos, 1.0));
 
 	// Texture data
 	float4 TDiffuse1 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
@@ -222,7 +222,7 @@ RGraphics_PS2FB PS_Trail_High(VS2PS Input)
 
 	// Vertex blend factors
 	VFactors VF = GetVFactors(Input);
-	float FogDistance = distance(Input.WorldPos.xyz, _EyePos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.WorldPos, float4(_EyePos, 1.0));
 
 	// Get diffuse map
 	float4 TDiffuse1 = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));

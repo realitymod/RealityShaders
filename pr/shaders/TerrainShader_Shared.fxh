@@ -243,7 +243,7 @@ RGraphics_PS2FB PS_Shared_LowDetail(VS2PS_Shared_LowDetail Input)
 
 	float3 WorldPos = Input.Pos.xyz;
 	float3 Normals = normalize(Input.Normal);
-	float FogDistance = distance(WorldPos.xyz, _CameraPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 	float LerpValue = GetLerpValue(FogDistance);
 
 	float3 BlendValue = GetBlendValue(Normals);
@@ -416,7 +416,7 @@ RGraphics_PS2FB PS_Shared_UnderWater(VS2PS_Shared_UnderWater Input)
 	float3 WorldPos = Input.Pos.xyz;
 	float3 OutputColor = _TerrainWaterColor.rgb;
 	float WaterLerp = saturate((WorldPos.y / -3.0) + _WaterHeight);
-	float FogDistance = distance(WorldPos.xyz, _CameraPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	Output.Color = float4(OutputColor, WaterLerp);
 	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
@@ -508,7 +508,7 @@ RGraphics_PS2FB PS_Shared_ST_Normal(VS2PS_Shared_ST_Normal Input)
 
 	float3 WorldPos = Input.Pos.xyz;
 	float3 WorldNormal = normalize(Input.Normal);
-	float FogDistance = distance(WorldPos.xyz, _CameraPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 
 	float3 BlendValue = GetBlendValue(WorldNormal);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy));

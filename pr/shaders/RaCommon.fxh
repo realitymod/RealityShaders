@@ -135,7 +135,7 @@
 			- Distance intervals are converted into linear scale-and-bias constants so the GPU can evaluate both ramps in one MAD
 
 				saturate((FogDistance * FogRange.xy) + FogRange.zw)
-			
+
 			- .x = 1.0 / (FarEnd - FarStart)
 			- .y = 1.0 / (NearEnd - NearStart)
 			- .z = -FarStart / (FarEnd - FarStart)
@@ -156,6 +156,11 @@
 		float2 End = HasScale ? (1.0 - FogRange.zw) / SafeScale : 0.0;
 
 		return float4(Start.x, End.x, Start.y, End.y);
+	}
+
+	float Ra_GetFogDistance(float4 ObjectPos, float4 CameraPos)
+	{
+		return distance(ObjectPos.xyz, CameraPos.xyz);
 	}
 
 	float Ra_GetFogValue(float FogDistance)

@@ -146,7 +146,7 @@ RGraphics_PS2FB PS_Road(VS2PS Input)
 
 	float3 WorldPos = Input.Pos.xyz;
 	float ZFade = Ra_GetRoadZFade(WorldPos, WorldSpaceCamPos.xyz, RoadFadeOut);
-	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, WorldSpaceCamPos);
 
 	float4 AccumLights = RPixel_SampleLightMapProj(SampleAccumLightMap, Input.LightTex, PR_LIGHTMAP_SIZE_TERRAIN);
 	float4 Diffuse = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));

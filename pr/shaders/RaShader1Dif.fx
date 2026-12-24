@@ -94,7 +94,7 @@ RGraphics_PS2FB PS_Diffuse(VS2PS Input)
 	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
 
 	float3 WorldPos = Input.Pos.xyz;
-	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, WorldSpaceCamPos);
 
 	Output.Color = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0));
 	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));

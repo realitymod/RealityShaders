@@ -133,7 +133,7 @@
 			- Distance intervals are converted into linear scale-and-bias constants so the GPU can evaluate both ramps in one MAD
 
 				saturate((FogDistance * FogRange.xy) + FogRange.zw)
-			
+
 			- .x = 1.0 / (FarEnd - FarStart)
 			- .y = 1.0 / (NearEnd - NearStart)
 			- .z = -FarStart / (FarEnd - FarStart)

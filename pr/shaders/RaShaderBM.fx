@@ -253,7 +253,7 @@ RGraphics_PS2FB PS_BundledMesh(VS2PS Input)
 	#else
 		float3 WorldNormal = normalize(Input.WorldNormal.xyz);
 	#endif
-	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, WorldSpaceCamPos);
 
 	/*
 		Texture data

@@ -197,7 +197,7 @@ RGraphics_PS2FB PS_Water(in VS2PS Input)
 	float3 WorldLightDir = normalize(-Lights[0].dir);
 	float3 WorldViewDir = WorldSpaceCamPos.xyz - WorldPos.xyz;
 	float3 NWorldViewDir = normalize(WorldSpaceCamPos.xyz - WorldPos.xyz);
-	float FogDistance = distance(WorldPos.xyz, WorldSpaceCamPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, WorldSpaceCamPos);
 
 	#if defined(USE_LIGHTMAP)
 		float4 LightMap = RPixel_SampleLightMap(SampleLightMap, Input.LightMapTex.xy, PR_LIGHTMAP_SIZE_TERRAIN);

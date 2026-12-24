@@ -139,7 +139,7 @@ VS2PS VS_Editor_Road(APP2VS Input)
 RGraphics_PS2FB PS_Editor_Road(VS2PS Input)
 {
 	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
-	float FogDistance = distance(Input.Pos.xyz, WorldSpaceCamPos.xyz);
+	float FogDistance = Ra_GetFogDistance(Input.Pos, WorldSpaceCamPos);
 
 	float4 Diffuse = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.P_Tex0_Tex1.xy));
 	#if defined(USE_DETAIL)
