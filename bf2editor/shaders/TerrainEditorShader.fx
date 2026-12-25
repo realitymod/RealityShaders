@@ -1170,9 +1170,9 @@ PS2FB PS_SET(VS2PS_SET Input)
 	SurroundingTerrain ST = GetSurroundingTerrain(WorldPos.xyz, Input.Tex0);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.BiTex.zw));
 	float4 LowComponent = tex2D(SampleTex4, Input.BiTex.zw);
-	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, ST.YPlane));
-	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, ST.XPlane));
-	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3Wrap, ST.ZPlane));
+	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.YPlane, 1.0));
+	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.XPlane, 1.0));
+	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex3Wrap, ST.ZPlane, 1.0));
 
 	float Blue = 0.0;
 	Blue += (XPlaneLowDetailmap.y * BlendValue.x);

@@ -513,9 +513,9 @@ RGraphics_PS2FB PS_Shared_ST_Normal(VS2PS_Shared_ST_Normal Input)
 	float3 BlendValue = GetBlendValue(WorldNormal);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy));
 	float4 LowComponent = tex2D(SampleTex5_Clamp, Input.Tex0.zw);
-	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.YPlaneTex));
-	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.XZPlaneTex.xy));
-	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.XZPlaneTex.zw));
+	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.YPlaneTex, 1.0));
+	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XZPlaneTex.xy, 1.0));
+	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XZPlaneTex.zw, 1.0));
 
 	// If thermals assume gray color
 	if (Ra_IsTisActive())
