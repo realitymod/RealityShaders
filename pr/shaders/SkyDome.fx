@@ -132,7 +132,7 @@ RGraphics_PS2FB_NoDepth PS_SkyDome(VS2PS_SkyDome Input)
 
 	float FadeOut = GetFadeOut(Input.Pos.xyz);
 	float4 SkyDome = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0.xy));
-	float4 Cloud1 = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex1, Input.Tex0.zw, 1.0)) * FadeOut;
+	float4 Cloud1 = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex1, Input.Tex0.zw, 1.0, true)) * FadeOut;
 
 	Output.Color = float4(lerp(SkyDome.rgb, Cloud1.rgb, Cloud1.a), 1.0);
 
@@ -152,7 +152,7 @@ RGraphics_PS2FB_NoDepth PS_SkyDome_Lit(VS2PS_SkyDome Input)
 
 	float FadeOut = GetFadeOut(Input.Pos.xyz);
 	float4 SkyDome = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.Tex0.xy));
-	float4 Cloud1 = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex1, Input.Tex0.zw, 1.0)) * FadeOut;
+	float4 Cloud1 = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex1, Input.Tex0.zw, 1.0, true)) * FadeOut;
 	SkyDome.rgb += _LightingColor.rgb * (SkyDome.a * _LightingBlend);
 
 	Output.Color = float4(lerp(SkyDome.rgb, Cloud1.rgb, Cloud1.a), 1.0);
@@ -199,8 +199,8 @@ RGraphics_PS2FB_NoDepth PS_SkyDome_DualClouds(VS2PS_DualClouds Input)
 
 	float FadeOut = GetFadeOut(Input.Pos.xyz);
 	float4 SkyDome = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0, Input.SkyTex));
-	float4 Cloud1 = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex1, Input.CloudTex.xy, 1.0)) * _CloudLerpFactors.x;
-	float4 Cloud2 = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex2, Input.CloudTex.zw, 1.0)) * _CloudLerpFactors.y;
+	float4 Cloud1 = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex1, Input.CloudTex.xy, 1.0, true)) * _CloudLerpFactors.x;
+	float4 Cloud2 = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex2, Input.CloudTex.zw, 1.0, true)) * _CloudLerpFactors.y;
 	float4 Temp = (Cloud1 + Cloud2) * FadeOut;
 
 	Output.Color = lerp(SkyDome, Temp, Temp.a);

@@ -173,7 +173,13 @@
 		float Near = max(FarNear.y, FogColor.a);
 		float Delta = Near - Far;
 
-		return smoothstep(0.1, 0.9, Delta);
+		return saturate(smoothstep(0.1, 0.9, Delta));
+	}
+
+	float Ra_GetTileMorphValue(float FogDistance)
+	{
+		float FarWeight = FogRange.x + FogRange.z;
+		return saturate(FogDistance * abs(FarWeight));
 	}
 
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)

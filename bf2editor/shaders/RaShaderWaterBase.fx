@@ -221,8 +221,8 @@ PS2FB PS_Water(in VS2PS Input)
 	#if defined(USE_3DTEXTURE)
 		float3 TangentNormal = tex3D(SampleWaterMap, WaterTex);
 	#else
-		float3 Normal0 = RPixel_GetProceduralTiles(SampleWaterMap0, WaterTex.xy, 1.0).xyz;
-		float3 Normal1 = RPixel_GetProceduralTiles(SampleWaterMap1, WaterTex.xy, 1.0).xyz;
+		float3 Normal0 = RPixel_GetProceduralTiles(SampleWaterMap0, WaterTex.xy, 1.0, true).xyz;
+		float3 Normal1 = RPixel_GetProceduralTiles(SampleWaterMap1, WaterTex.xy, 1.0, true).xyz;
 		float3 TangentNormal = lerp(Normal0, Normal1, WaterCycleTime);
 	#endif
 

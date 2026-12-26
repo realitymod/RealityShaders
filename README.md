@@ -17,7 +17,7 @@
 - **Logarithmic Depth Buffer**: Logarithmic depth buffering eliminates flickering within distant objects.
 - **Modernized Post-Processing**: This shader package includes updated thermal and suppression effects.
 - **Per-Pixel Shading**: Per-pixel shading allows sharper lighting, smoother fogging, and height-based undergrowth terrain blending.
-- **Procedural Sampling**: No more visible texture repetition off-map terrain.
+- **Procedural Sampling**: No more visible texture repetition for water and off-map terrain.
 - **Shader Model 3.0**: Shader Model 3.0 allows modders to add more graphical updates into the game.
 - **Sharpened Filtering**: Support for 16x anisotropic filtering.
 - **Updated BF2Editor Shaders**: The Shader Model 3.0 update allows BF2Editor to support updated dependencies, and Large Address Aware.

@@ -228,19 +228,21 @@
 	TEMPLATE_RPIXEL_GET_GRADIENT_NOISE(float2, 2) // float2 RPixel_GetGradientNoise_FLT2(float2 Tex, float Bias, bool OutputSigned)
 	TEMPLATE_RPIXEL_GET_GRADIENT_NOISE(float3, 3) // float3 RPixel_GetGradientNoise_FLT3(float2 Tex, float Bias, bool OutputSigned)
 
-	float4 RPixel_GetProceduralTiles(sampler2D Source, float2 Tex, float Weight)
+	float4 RPixel_GetProceduralTiles(sampler2D Source, float2 Tex, float Weight, bool ProceduralOnly)
 	{
 		// Sample variation pattern
 		float Variation = RPixel_GetValueNoise_FLT1(Tex, 0.0);
+		float Ease = saturate(Weight);
 
 		// Compute index
 		float Index = Variation * 8.0;
 		float I = floor(Index);
 		float F = frac(Index);
 
-		// Offsets for the different virtual patterns
-		float2 Offset1 = sin(float2(3.0, 7.0) * (I + 0.0)) * Weight;
-		float2 Offset2 = sin(float2(3.0, 7.0) * (I + 1.0)) * Weight;
+		// Offsets for the different virtual patterns, scaled by inverse tiling intensity
+		float2 OffsetScale = Ease;
+		float2 Offset1 = sin(float2(3.0, 7.0) * (I + 0.0)) * OffsetScale;
+		float2 Offset2 = sin(float2(3.0, 7.0) * (I + 1.0)) * OffsetScale;
 
 		// Compute derivatives for mip-mapping
 		float2 Ix = ddx(Tex);
@@ -249,7 +251,21 @@
 		float4 Color1 = tex2Dgrad(Source, Tex + Offset1, Ix, Iy);
 		float4 Color2 = tex2Dgrad(Source, Tex + Offset2, Ix, Iy);
 		float Blend = dot(Color1.rgb - Color2.rgb, 1.0);
-		return lerp(Color1, Color2, smoothstep(0.2, 0.8, F - (0.1 * Blend)));
+		float4 ProceduralColor = lerp(Color1, Color2, smoothstep(0.2, 0.8, F - (0.1 * Blend)));
+
+		if (ProceduralOnly)
+		{
+			return ProceduralColor;
+		}
+		else
+		{
+			float4 BaseColor = tex2D(Source, Tex);
+
+			// Contrast-biased fade (BaseColor -> ProceduralColor)
+			float Contrast = RPixel_GetMean_FLT3(BaseColor.rgb - ProceduralColor.rgb);
+			float FinalBlendWeight = saturate(Ease * lerp(1.0 - Contrast, 1.0, Ease));
+			return lerp(BaseColor, ProceduralColor, FinalBlendWeight);
+		}
 	}
 
 	int2 RPixel_GetScreenSize(float2 Tex)

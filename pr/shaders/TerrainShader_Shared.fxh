@@ -245,14 +245,15 @@ RGraphics_PS2FB PS_Shared_LowDetail(VS2PS_Shared_LowDetail Input)
 	float3 Normals = normalize(Input.Normal);
 	float FogDistance = Ra_GetFogDistance(Input.Pos, _CameraPos);
 	float LerpValue = GetLerpValue(FogDistance);
+	float TileMorphValue = Ra_GetTileMorphValue(FogDistance);
 
 	float3 BlendValue = GetBlendValue(Normals);
 	float4 AccumLights = tex2Dproj(SampleTex1_Clamp, Input.LightTex);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy));
 	float4 LowComponent = tex2D(SampleTex5_Clamp, Input.Tex0.zw);
-	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.YPlaneTex));
-	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.XZPlaneTex.xy));
-	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.XZPlaneTex.zw));
+	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.YPlaneTex, TileMorphValue, false));
+	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XZPlaneTex.xy, TileMorphValue, false));
+	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XZPlaneTex.zw, TileMorphValue, false));
 	float4 TerrainLights = Ra_GetUnpackedAccumulatedLight(AccumLights, _SunColor.rgb);
 
 	// If thermals assume no shadows and gray color
@@ -513,9 +514,9 @@ RGraphics_PS2FB PS_Shared_ST_Normal(VS2PS_Shared_ST_Normal Input)
 	float3 BlendValue = GetBlendValue(WorldNormal);
 	float4 ColorMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex0_Clamp, Input.Tex0.xy));
 	float4 LowComponent = tex2D(SampleTex5_Clamp, Input.Tex0.zw);
-	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.YPlaneTex, 1.0));
-	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XZPlaneTex.xy, 1.0));
-	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XZPlaneTex.zw, 1.0));
+	float4 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.YPlaneTex, 1.0, true));
+	float4 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XZPlaneTex.xy, 1.0, true));
+	float4 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XZPlaneTex.zw, 1.0, true));
 
 	// If thermals assume gray color
 	if (Ra_IsTisActive())

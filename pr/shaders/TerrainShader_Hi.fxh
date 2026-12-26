@@ -97,6 +97,7 @@ RGraphics_PS2FB FullDetail_Hi(VS2PS_FullDetail_Hi Input, uniform bool UseMounten
 	float FogDistance = Ra_GetFogDistance(WorldPos, _CameraPos);
 	float LerpValue = GetLerpValue(FogDistance);
 	float ScaledLerpValue = LerpValue;
+	float TileMorphValue = Ra_GetTileMorphValue(FogDistance);
 
 	float4 AccumLights = tex2Dproj(SampleTex1_Clamp, Input.LightTex);
 	float4 Component = tex2D(SampleTex2_Clamp, Input.Tex0.zw);
@@ -114,9 +115,9 @@ RGraphics_PS2FB FullDetail_Hi(VS2PS_FullDetail_Hi Input, uniform bool UseMounten
 		float4 YPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex3_Wrap, Input.YPlaneTex.xy));
 		float4 XPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex6_Wrap, Input.XPlaneTex.xy));
 		float4 ZPlaneDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex6_Wrap, Input.ZPlaneTex.xy));
-		float3 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.YPlaneTex.zw)).rgb;
-		float3 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.XPlaneTex.zw)).rgb;
-		float3 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(tex2D(SampleTex4_Wrap, Input.ZPlaneTex.zw)).rgb;
+		float3 YPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.YPlaneTex.zw, TileMorphValue, false)).rgb;
+		float3 XPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.XPlaneTex.zw, TileMorphValue, false)).rgb;
+		float3 ZPlaneLowDetailmap = RDirectXTK_SRGBToLinearEst(RPixel_GetProceduralTiles(SampleTex4_Wrap, Input.ZPlaneTex.zw, TileMorphValue, false)).rgb;
 		float EnvMapScale = YPlaneDetailmap.a;
 
 		// If thermals assume no shadows and gray color

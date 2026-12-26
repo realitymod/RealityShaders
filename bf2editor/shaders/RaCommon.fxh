@@ -184,6 +184,12 @@
 		return smoothstep(0.1, 0.9, Delta);
 	}
 
+	float Ra_GetTileMorphValue(float FogDistance)
+	{
+		float FarWeight = FogRange.x + FogRange.z;
+		return saturate(FogDistance * abs(FarWeight));
+	}
+
 	void Ra_ApplyFog(inout float3 Color, in float FogValue)
 	{
 		float3 Fog = FogColor.rgb;
