@@ -134,12 +134,22 @@
 
 			- Distance intervals are converted into linear scale-and-bias constants so the GPU can evaluate both ramps in one MAD
 
-				saturate((FogDistance * FogRange.xy) + FogRange.zw)
+				F = saturate((FogDistance * FogRange.xy) + FogRange.zw)
 
-			- .x = 1.0 / (FarEnd - FarStart)
-			- .y = 1.0 / (NearEnd - NearStart)
-			- .z = -FarStart / (FarEnd - FarStart)
-			- .w = -NearStart / (NearEnd - NearStart)
+				// Far Plane Data
+				FogRange.x = 1.0 / (FarEnd - FarStart)
+				FogRange.z = -FarStart / (FarEnd - FarStart)
+
+				F.x = (FogDistance / (FarEnd - FarStart)) + (-FarStart / (FarEnd - FarStart))
+				F.x = (FogDistance - FarStart) / (FarEnd - FarStart)
+
+				// Near Plane data
+				FogRange.y = 1.0 / (NearEnd - NearStart)
+				FogRange.w = -NearStart / (NearEnd - NearStart)
+
+				F.y = (FogDistance / (NearEnd - NearStart)) + (-NearStart / (NearEnd - NearStart))
+				F.y = (FogDistance - NearStart) / (NearEnd - NearStart)
+
 			- When a ramp is disabled (e.g. Near = -1.0), its scale/bias evaluates out of range or zero and is clamped to [0, 1] by saturate().
 	*/
 
