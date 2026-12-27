@@ -105,7 +105,7 @@ RGraphics_PS2FB FullDetail_Hi(VS2PS_FullDetail_Hi Input, uniform bool UseMounten
 	float3 BlendValue = GetBlendValue(WorldNormal);
 	float3 TerrainLights = Ra_GetUnpackedAccumulatedLight(AccumLights, _SunColor);
 	float ComponentSum = dot(Component.xyz, 1.0);
-	float ChartContribution = dot(Component.xyz, _ComponentSelector.xyz) / max(ComponentSum, 1.0);
+	float ChartContribution = dot(Component.xyz, _ComponentSelector.xyz);
 
 	#if defined(LIGHTONLY)
 		float3 OutputColor = TerrainLights;
