@@ -152,11 +152,18 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 {
 	PS2FB Output = (PS2FB)0.0;
 
+	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
+	#if defined(_EDITOR_)
+		float Alpha = Base.a;
+	#else
+		float Alpha = saturate(Base.a * (_Transparency_x8.a * 8.0));
+	#endif
+	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Alpha);
+
 	float4 LocalPos = Input.Pos;
 	float FogDistance = Ra_GetFogDistance(LocalPos, float4(_CameraPos, 0.0));
 	float3 TerrainSunColor = _SunColor;
 
-	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
 	float4 TerrainColor = RDirectXTK_SRGBToLinearEst(tex2D(SampleTerrainColorMap, Input.Tex0.zw));
 	float TerrainColorBlend = GetTerrainColorBlend(LocalPos.y, Input.ScaleAndLightZW.x);
 	TerrainColor = lerp(TerrainColor, 1.0, TerrainColorBlend);
@@ -197,18 +204,11 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 
 	float4 OutputColor = 0.0;
 	OutputColor.rgb = Base.rgb * TerrainColor.rgb * TerrainLight * 2.0;
-
-	#if defined(_EDITOR_)
-		OutputColor.a = Base.a;
-	#else
-		OutputColor.a = Base.a * (_Transparency_x8.a * 8.0);
-	#endif
+	OutputColor.a = Alpha;
 
 	Output.Color = OutputColor;
-	Output.Color.a *= 2.0;
 	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
-	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Output.Color.a);
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Pos.w);
@@ -235,7 +235,7 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 		{ \
 			CullMode = CW; \
 			AlphaTestEnable = TRUE; \
-			AlphaRef = PR_ALPHA_REF; \
+			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
 			VertexShader = compile vs_3_0 VERTEX_SHADER; \
@@ -307,14 +307,21 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 {
 	PS2FB Output = (PS2FB)0.0;
 
+	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
+	#if defined(_EDITOR_)
+		float Alpha = Base.a;
+	#else
+		float Alpha = saturate(Base.a * (_Transparency_x8.a * 8.0));
+	#endif
+	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Alpha);
+
 	float4 LocalPos = Input.Pos;
 	float FogDistance = Ra_GetFogDistance(LocalPos, float4(_CameraPos, 0.0));
 	float3 TerrainColor = RDirectXTK_SRGBToLinearEst(Input.TerrainColorMap);
 	float TerrainColorBlend = GetTerrainColorBlend(LocalPos.y, Input.Tex0.z);
 	TerrainColor = lerp(TerrainColor, 1.0, TerrainColorBlend);
-	float3 TerrainLightMap = Input.TerrainLightMap;
 
-	float4 Base = RDirectXTK_SRGBToLinearEst(tex2D(SampleColorMap, Input.Tex0.xy));
+	float3 TerrainLightMap = Input.TerrainLightMap;
 	float TerrainShadow = (ShadowMapEnable) ? RDepth_GetShadowFactor(SampleShadowMap, Input.ShadowTex, Input.LightZW) : 1.0;
 
 	// If thermals assume gray color
@@ -341,28 +348,23 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 		Attenuation = RPixel_GetLightAttenuation(LightVec, _PointLightPosAtten[0].w);
 		Lights += (Attenuation * _PointLightColor[0]);
 	}
+
 	else
 	{
 		Lights = 0.0;
 	}
+
 
 	float3 TerrainLight = TerrainLightMap.y * _SunColor * TerrainShadow + Lights;
 	TerrainLight = (TerrainLight * 2.0) + (TerrainLightMap.z * _GIColor.rgb);
 
 	float4 OutputColor = 0.0;
 	OutputColor.rgb = Base.rgb * TerrainColor.rgb * TerrainLight * 2.0;
-
-	#if defined(_EDITOR_)
-		OutputColor.a = Base.a;
-	#else
-		OutputColor.a = Base.a * (_Transparency_x8.a * 8.0);
-	#endif
+	OutputColor.a = Alpha;
 
 	Output.Color = OutputColor;
-	Output.Color.a *= 2.0;
 	Ra_ApplyFog(Output.Color.rgb, Ra_GetFogValue(FogDistance));
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
-	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Output.Color.a);
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Pos.w);
@@ -391,7 +393,7 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 		{ \
 			CullMode = CW; \
 			AlphaTestEnable = TRUE; \
-			AlphaRef = PR_ALPHA_REF; \
+			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
 			VertexShader = compile vs_3_0 VERTEX_SHADER; \
@@ -441,11 +443,10 @@ PS2FB PS_Undergrowth_ZOnly(VS2PS_ZOnly Input)
 	PS2FB Output = (PS2FB)0.0;
 
 	float4 OutputColor = tex2D(SampleColorMap, Input.Tex0.xy);
-	OutputColor.a *= (_Transparency_x8.a * 8.0);
+	OutputColor.a = saturate(OutputColor.a * (_Transparency_x8.a * 8.0));
+	RPixel_SetHashedAlphaTest(Input.Tex0.xy, OutputColor.a);
 
 	Output.Color = OutputColor;
-	Output.Color.a *= 2.0;
-	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Output.Color.a);
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Tex0.z);
@@ -472,7 +473,7 @@ PS2FB PS_Undergrowth_ZOnly(VS2PS_ZOnly Input)
 		{ \
 			CullMode = CW; \
 			AlphaTestEnable = TRUE; \
-			AlphaRef = PR_ALPHA_REF; \
+			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
 			ColorWriteEnable = 0; \

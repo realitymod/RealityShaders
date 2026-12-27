@@ -419,7 +419,7 @@
 			float3 Cases = 0.0;
 			Cases.x = (X * X) * Divisor;
 			Cases.y = (X - 0.5 * A) / InvA;
-			Cases.z = 1.0 - ((InvA * InvA) / Divisor);
+			Cases.z = 1.0 - ((InvX * InvX) * Divisor);
 
 			// Find our final, uniformly distributed alpha threshold
 			float AlphaT = (X < InvA) ? ((X < A) ? Cases.x : Cases.y) : Cases.z;
@@ -442,6 +442,7 @@
 
 			// Output new alpha if it is greater than 0.0
 			AlphaChannel = (AlphaChannel > 0.0) ? AlphaChannel > AlphaT : 0.0;
+			clip(AlphaChannel - 0.5);
 		#endif
 	}
 

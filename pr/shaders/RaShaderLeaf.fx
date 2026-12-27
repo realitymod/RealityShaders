@@ -253,11 +253,14 @@ RGraphics_PS2FB PS_Leaf(VS2PS Input)
 {
 	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
 
+	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
+	float Alpha = DiffuseMap.a * Transparency;
+	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Alpha);
+
 	float LodScale = Input.Tex0.z;
 	float4 WorldPos = Input.Pos;
 	float FogDistance = Ra_GetFogDistance(WorldPos, WorldSpaceCamPos);
 
-	float4 DiffuseMap = RDirectXTK_SRGBToLinearEst(tex2D(SampleDiffuseMap, Input.Tex0.xy));
 	#if _HASSHADOW_
 		float Shadow = RDepth_GetShadowFactor(SampleShadowMap, Input.TexShadow, Input.LightZW);
 	#else
@@ -271,10 +274,7 @@ RGraphics_PS2FB PS_Leaf(VS2PS Input)
 
 	float4 OutputColor = 0.0;
 	OutputColor.rgb = RDirectXTK_CompositeLights(DiffuseMap.rgb, AmbientRGB, DiffuseRGB, 0.0);
-	OutputColor.a = (DiffuseMap.a * 2.0) * Transparency;
-	#if defined(OVERGROWTH) && HASALPHA2MASK
-		OutputColor.a *= (DiffuseMap.a * 2.0);
-	#endif
+	OutputColor.a = Alpha;
 
 	Output.Color = OutputColor;
 	float FogValue = Ra_GetFogValue(FogDistance);
@@ -286,7 +286,6 @@ RGraphics_PS2FB PS_Leaf(VS2PS Input)
 		Ra_ApplyFog(Output.Color.rgb, FogValue);
 	#endif
 	RDirectXTK_TonemapAndLinearToSRGBEst(Output.Color);
-	RPixel_SetHashedAlphaTest(Input.Tex0.xy, Output.Color.a);
 
 	#if PR_LOG_DEPTH
 		Output.Depth = RDepth_ApplyLogarithmicDepth(Input.Pos.w);

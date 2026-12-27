@@ -25,14 +25,19 @@
 
 	#define PR_HARDCODED_PARALLAX_BIAS 0.075
 
-	// This hardcoded value fixes a bug with undergrowth's alphatesting
-	// NOTE: We compensate for this change by multiplying the texture's alpha by ~2
+	/*
+		Divide alpha-test threshold directly by 2 (127 / 2 = 64) for foliage/undergrowth instead of multiplying alpha by 2.0 in the pixel shaders.
+
+		Keep PR_ALPHA_REF at 127 for non-foliage shaders (RaShader1Dif, RaShaderSTM, etc.).
+	*/
 	#if PR_ALPHA2MASK || PR_HASHED_ALPHA
 		#define PR_ALPHA_REF 1
 		#define PR_ALPHA_REF_LEAF 1
+		#define PR_ALPHA_REF_UNDERGROWTH 1
 	#else
 		#define PR_ALPHA_REF 127
-		#define PR_ALPHA_REF_LEAF 127
+		#define PR_ALPHA_REF_LEAF 64
+		#define PR_ALPHA_REF_UNDERGROWTH 64
 	#endif
 
 	/*
