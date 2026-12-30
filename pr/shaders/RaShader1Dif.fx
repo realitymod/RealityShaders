@@ -179,10 +179,6 @@ technique defaultTechnique
 {
 	pass p0
 	{
-		#if defined(ENABLE_WIREFRAME)
-			FillMode = WireFrame;
-		#endif
-
 		AlphaTestEnable = TRUE; // <AlphaTest>;
 		AlphaRef = (alphaRef);
 		AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work

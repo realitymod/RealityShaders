@@ -385,10 +385,6 @@ technique defaultTechnique
 {
 	pass p0
 	{
-		#if defined(ENABLE_WIREFRAME)
-			FillMode = WireFrame;
-		#endif
-
 		CullMode = NONE;
 		AlphaTestEnable = TRUE;
 		AlphaRef = PR_ALPHA_REF_LEAF;

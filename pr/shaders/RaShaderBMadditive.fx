@@ -174,10 +174,6 @@ technique defaultTechnique
 {
 	pass p0
 	{
-		#if defined(ENABLE_WIREFRAME)
-			FillMode = WireFrame;
-		#endif
-
 		AlphaTestEnable = TRUE;
 		AlphaRef = 0;
 		AlphaFunc = GREATER;

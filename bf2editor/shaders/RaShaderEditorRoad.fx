@@ -242,10 +242,6 @@ technique defaultTechnique
 {
 	pass p0
 	{
-		#if defined(ENABLE_WIREFRAME)
-			FillMode = WireFrame;
-		#endif
-
 		CullMode = CCW;
 	
 		// DepthBias = (RoadDepthBias);

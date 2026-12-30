@@ -334,10 +334,6 @@ technique defaultShader
 {
 	pass p0
 	{
-		#if defined(ENABLE_WIREFRAME)
-			FillMode = WireFrame;
-		#endif
-
 		CullMode = NONE;
 		AlphaTestEnable = TRUE;
 		AlphaRef = 1;

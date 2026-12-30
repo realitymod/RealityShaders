@@ -139,10 +139,6 @@ technique defaultTechnique
 {
 	pass p0
 	{
-		#if defined(ENABLE_WIREFRAME)
-			FillMode = WIREFRAME;
-		#endif
-
 		ZEnable = TRUE;
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 
