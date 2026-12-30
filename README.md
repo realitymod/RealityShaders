@@ -18,6 +18,7 @@
 - **Modernized Post-Processing**: This shader package includes updated thermal and suppression effects.
 - **Per-Pixel Shading**: Per-pixel shading allows sharper lighting, smoother fogging, and height-based undergrowth terrain blending.
 - **Procedural Sampling**: No more visible texture repetition for water and off-map terrain.
+- **Shader Debug Modes**: Built-in visualization modes (Position, Normals, Depth, Wireframe, and Overdraw) across 3D scene shaders in both `pr` and `bf2editor`.
 - **Shader Model 3.0**: Shader Model 3.0 allows modders to add more graphical updates into the game.
 - **Sharpened Filtering**: Support for 16x anisotropic filtering.
 - **Updated BF2Editor Shaders**: The Shader Model 3.0 update allows BF2Editor to support updated dependencies, and Large Address Aware.
@@ -30,6 +31,16 @@
 4. In the `\mods\pr` directory, create a backup of the `shaders_client.zip` file. Name the backup something like `shaders_client_backup.zip`
 5. Open the original `shaders_client.zip` file.
 6. Copy the files from the `\pr\shaders` folder of the unpacked zip file into `shaders_client.zip`.
+
+## Debug Modes
+
+All 3D scene shaders in both `pr/shaders` and `bf2editor/shaders` include toggleable debug modes configured in `RealityGraphics.fxh`. Each toggle defaults to `0` and only one mode should be enabled (`1`) at a time.
+
+- **`PR_DEBUG_POSITION`**: Displays object positions in their respective coordinate spaces.
+- **`PR_DEBUG_NORMALS`**: Displays surface normals in color form, using normal-map data on normal-mapped shaders and defaulting to `SNormToUNorm(float3(0.0, 0.0, 1.0))` on shaders without normals.
+- **`PR_DEBUG_DEPTH`**: Visualizes object depth in grayscale color form (compatible with `PR_LOG_DEPTH`).
+- **`PR_DEBUG_WIREFRAME`**: Renders geometry in wireframe mode (`FillMode = WIREFRAME`) using the same color-by-category output as `PR_DEBUG_OVERDRAW`.
+- **`PR_DEBUG_OVERDRAW`**: Renders additively blended geometry (`PR_DEBUG_OVERDRAW_RENDERSTATES`) with depth test and depth write disabled, tinted by category via `PR_DEBUG_OVERDRAW_COLOR_*` and scaled by `PR_DEBUG_OVERDRAW_INTENSITY`.
 
 ## Coding Convention
 
