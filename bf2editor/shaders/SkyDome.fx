@@ -362,7 +362,7 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		Output.Color = float4(DepthColor.xxx, 1.0);
 	#elif PR_DEBUG_NORMALS
 		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_SKY, 1.0);
 	#endif
 
@@ -377,6 +377,8 @@ technique SkyDomeUnderWater
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -396,6 +398,8 @@ technique SkyDomeNV3x
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -415,6 +419,8 @@ technique SkyDomeNV3xLit
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -434,6 +440,8 @@ technique SkyDomeNV3xDualClouds
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -453,6 +461,8 @@ technique SkyDomeNV3xNoClouds
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -472,6 +482,8 @@ technique SkyDomeNV3xNoCloudsLit
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -494,6 +506,9 @@ technique SkyDomeSunFlare
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = FALSE;
 				ZFunc = ALWAYS;
 				ZWriteEnable = FALSE;
@@ -531,6 +546,9 @@ technique SkyDomeFlareOccludeCheck
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = ALWAYS;
 				ZWriteEnable = FALSE;
@@ -569,6 +587,9 @@ technique SkyDomeFlareOcclude
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_NOEQUAL;
 				ZWriteEnable = FALSE;

@@ -584,7 +584,7 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_TERRAIN, 1.0);
 	#endif
 
@@ -679,7 +679,7 @@ PS2FB PS_Debug_NoNormal(VS2PS_Debug_NoNormal Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_TERRAIN, 1.0);
 	#endif
 
@@ -862,6 +862,9 @@ technique t0 <
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
@@ -887,6 +890,9 @@ technique t0 <
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = FALSE;
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
@@ -911,6 +917,9 @@ technique t0 <
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
 			#endif
@@ -933,6 +942,9 @@ technique t0 <
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
 			#endif
@@ -956,6 +968,9 @@ technique t0 <
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = FALSE;
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
@@ -1117,6 +1132,9 @@ technique EditorDetailBasePass
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
@@ -1262,6 +1280,9 @@ technique EditorHemimap
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
@@ -1287,6 +1308,9 @@ technique EditorHemimap
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
@@ -1546,6 +1570,9 @@ technique SurroundingEditorTerrain <
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
@@ -1572,6 +1599,9 @@ technique SurroundingEditorTerrain <
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZWriteEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;

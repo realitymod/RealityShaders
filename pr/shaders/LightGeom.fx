@@ -122,7 +122,7 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_LIGHT, 1.0);
 	#endif
 
@@ -152,6 +152,9 @@ technique Pointlight
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = TRUE;
@@ -236,6 +239,9 @@ technique Spotlight
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = TRUE;

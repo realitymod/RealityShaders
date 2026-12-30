@@ -128,7 +128,7 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_SPLINE, 1.0);
 	#endif
 
@@ -195,7 +195,7 @@ PS2FB PS_Debug_ControlPoint(VS2PS_Debug_ControlPoint Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_SPLINE, 1.0);
 	#endif
 
@@ -224,6 +224,9 @@ technique spline
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = FALSE;
 			#endif
 
@@ -261,6 +264,9 @@ technique controlpoint
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = FALSE;
 			#endif
 

@@ -349,7 +349,7 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		Output.Color = float4(DepthColor.xxx, 1.0);
 	#elif PR_DEBUG_NORMALS
 		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, 1.0);
 	#endif
 
@@ -364,6 +364,8 @@ technique ParticleShowFill
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -383,6 +385,8 @@ technique ParticleLow
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -402,6 +406,8 @@ technique ParticleMedium
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -421,6 +427,8 @@ technique ParticleHigh
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -440,6 +448,8 @@ technique AdditiveLow
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -459,6 +469,8 @@ technique AdditiveHigh
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();

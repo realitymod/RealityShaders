@@ -193,7 +193,7 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_DEBUG, 1.0);
 	#endif
 
@@ -218,6 +218,8 @@ technique t0
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -250,6 +252,9 @@ technique marked
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = FALSE;
 			#endif
 
@@ -325,6 +330,9 @@ technique lightsource
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = FALSE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = TRUE;
@@ -351,6 +359,9 @@ technique lightsource
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = TRUE;
 				SrcBlend = SRCALPHA;
 				DestBlend = INVSRCALPHA;
@@ -393,6 +404,9 @@ technique editor
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = FALSE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = TRUE;
@@ -419,6 +433,9 @@ technique editor
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				AlphaBlendEnable = TRUE;
 				SrcBlend = SRCALPHA;
 				DestBlend = INVSRCALPHA;
@@ -447,12 +464,16 @@ technique EditorDebug
 		CullMode = NONE;
 
 		ShadeMode = FLAT;
-		FillMode = SOLID;
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#else
+					FillMode = SOLID;
+				#endif
 				AlphaBlendEnable = TRUE;
 				SrcBlend = SRCALPHA;
 				DestBlend = INVSRCALPHA;
@@ -464,6 +485,7 @@ technique EditorDebug
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			FillMode = SOLID;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;

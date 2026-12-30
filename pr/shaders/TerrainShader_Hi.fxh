@@ -210,6 +210,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_NOEQUAL;
 				ZWriteEnable = TRUE;
@@ -237,6 +240,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = FALSE;
@@ -284,6 +290,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = FALSE;
@@ -311,6 +320,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = FALSE;
@@ -352,6 +364,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = FALSE;
@@ -395,6 +410,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = TRUE;
@@ -431,6 +449,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = FALSE;
@@ -474,6 +495,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = FALSE;
@@ -516,6 +540,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_WITHEQUAL;
 				ZWriteEnable = FALSE;
@@ -548,6 +575,9 @@ technique Hi_Terrain
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
+				#if PR_DEBUG_WIREFRAME
+					FillMode = WIREFRAME;
+				#endif
 				ZEnable = TRUE;
 				ZFunc = PR_ZFUNC_NOEQUAL;
 				ZWriteEnable = TRUE;

@@ -349,7 +349,7 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, 1.0);
 	#endif
 
@@ -366,6 +366,8 @@ technique NSAParticleShowFill
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -387,6 +389,8 @@ technique NSAParticleLow
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -408,6 +412,8 @@ technique NSAParticleMedium
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -429,6 +435,8 @@ technique NSAParticleHigh
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#elif PR_DEBUG_WIREFRAME
+				FillMode = WIREFRAME;
 			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();

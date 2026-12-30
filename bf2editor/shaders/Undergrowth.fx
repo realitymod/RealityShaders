@@ -280,7 +280,7 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
-	#elif PR_DEBUG_OVERDRAW
+	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_UNDERGROWTH, 1.0);
 	#endif
 
@@ -292,10 +292,16 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 	#define PR_UG_PS PS_Debug()
 	#if PR_DEBUG_OVERDRAW
 		#define PR_UG_ALPHA_BLEND TRUE
+		#define PR_UG_FILLMODE SOLID
 		#define PR_UG_ZENABLE FALSE
 		#define PR_UG_ZWRITE FALSE
 	#else
 		#define PR_UG_ALPHA_BLEND FALSE
+		#if PR_DEBUG_WIREFRAME
+			#define PR_UG_FILLMODE WIREFRAME
+		#else
+			#define PR_UG_FILLMODE SOLID
+		#endif
 		#define PR_UG_ZENABLE TRUE
 		#define PR_UG_ZWRITE TRUE
 	#endif
@@ -303,6 +309,12 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 	#define PR_UG_VS VERTEX_SHADER
 	#define PR_UG_PS PIXEL_SHADER
 	#define PR_UG_ALPHA_BLEND FALSE
+	#define PR_UG_FILLMODE SOLID
+		#if PR_DEBUG_WIREFRAME
+			#define PR_UG_FILLMODE WIREFRAME
+		#else
+			#define PR_UG_FILLMODE SOLID
+		#endif
 	#define PR_UG_ZENABLE TRUE
 	#define PR_UG_ZWRITE TRUE
 #endif
@@ -322,6 +334,7 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		pass Normal \
 		{ \
 			CullMode = CW; \
+			FillMode = PR_UG_FILLMODE; \
 			AlphaTestEnable = TRUE; \
 			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
@@ -485,6 +498,7 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 		pass Normal \
 		{ \
 			CullMode = CW; \
+			FillMode = PR_UG_FILLMODE; \
 			AlphaTestEnable = TRUE; \
 			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
@@ -570,6 +584,7 @@ PS2FB PS_Undergrowth_ZOnly(VS2PS_ZOnly Input)
 		pass Normal \
 		{ \
 			CullMode = CW; \
+			FillMode = PR_UG_FILLMODE; \
 			AlphaTestEnable = TRUE; \
 			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
