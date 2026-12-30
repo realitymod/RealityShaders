@@ -330,6 +330,14 @@ struct VS2PS_Debug
 		float DebugDepth : TEXCOORD0;
 	#elif PR_DEBUG_NORMALS
 		float4 DebugNormal : TEXCOORD0;
+		#if _NBASE_ || _NDETAIL_ || _NCRACK_
+			float3 DebugTangent : TEXCOORD1;
+			float3 DebugBinormal : TEXCOORD2;
+			float4 DebugBaseAndDetail : TEXCOORD3;
+			#if _NCRACK_
+				float2 DebugCrackTex : TEXCOORD4;
+			#endif
+		#endif
 	#endif
 };
 
@@ -353,7 +361,25 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 		Output.DebugDepth = LogDepth;
 	#elif PR_DEBUG_NORMALS
 		float3 ObjectNormal = Input.Normal * NormalUnpack.x + NormalUnpack.y;
-		Output.DebugNormal.xyz = mul(ObjectNormal, (float3x3)World);
+		#if _NBASE_ || _NDETAIL_ || _NCRACK_
+			float3 ObjectTangent = Input.Tan * NormalUnpack.x + NormalUnpack.y;
+			float3x3 ObjectTBN = RVertex_GetTangentBasis(ObjectTangent, ObjectNormal, GetBinormalFlipping(Input));
+			float3x3 WorldTBN = mul(ObjectTBN, (float3x3)World);
+			Output.DebugTangent = WorldTBN[0];
+			Output.DebugBinormal = WorldTBN[1];
+			Output.DebugNormal.xyz = WorldTBN[2];
+			#if _NBASE_
+				Output.DebugBaseAndDetail.xy = Input.TexSets[BaseTexID].xy * TexUnpack;
+			#endif
+			#if _NDETAIL_
+				Output.DebugBaseAndDetail.zw = Input.TexSets[DetailTexID].xy * TexUnpack;
+			#endif
+			#if _NCRACK_
+				Output.DebugCrackTex = Input.TexSets[CrackTexID].xy * TexUnpack;
+			#endif
+		#else
+			Output.DebugNormal.xyz = mul(ObjectNormal, (float3x3)World);
+		#endif
 		#if PR_LOG_DEPTH
 			Output.DebugNormal.w = LogDepth;
 		#endif
@@ -378,7 +404,31 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 			Output.Depth = DepthColor;
 		#endif
 	#elif PR_DEBUG_NORMALS
-		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal.xyz)), 1.0);
+		#if _NBASE_ || _NDETAIL_ || _NCRACK_
+			float3x3 WorldTBN =
+			{
+				normalize(Input.DebugTangent),
+				normalize(Input.DebugBinormal),
+				normalize(Input.DebugNormal.xyz)
+			};
+			float3 TangentNormal = float3(0.0, 0.0, 1.0);
+			#if _NBASE_
+				TangentNormal = tex2D(SampleNormalMap, Input.DebugBaseAndDetail.xy).xyz;
+			#endif
+			#if _NDETAIL_
+				TangentNormal = tex2D(SampleNormalMap, Input.DebugBaseAndDetail.zw).xyz;
+			#endif
+			#if _NCRACK_
+				float3 CrackTangentNormals = tex2D(SampleCrackNormalMap, Input.DebugCrackTex).xyz;
+				float CrackMask = tex2D(SampleCrackMap, Input.DebugCrackTex).a;
+				TangentNormal = lerp(TangentNormal, CrackTangentNormals, CrackMask);
+			#endif
+			TangentNormal = normalize(RGraphics_ConvertUNORMtoSNORM_FLT3(TangentNormal));
+			float3 WorldNormal = normalize(mul(TangentNormal, WorldTBN));
+		#else
+			float3 WorldNormal = normalize(Input.DebugNormal.xyz);
+		#endif
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(WorldNormal), 1.0);
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif

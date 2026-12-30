@@ -444,6 +444,11 @@ struct VS2PS_Debug
 		float DebugDepth : TEXCOORD0;
 	#elif PR_DEBUG_NORMALS
 		float4 DebugNormal : TEXCOORD0;
+		#if _HASNORMALMAP_
+			float3 DebugTangent : TEXCOORD1;
+			float3 DebugBinormal : TEXCOORD2;
+			float2 DebugTex0 : TEXCOORD3;
+		#endif
 	#endif
 };
 
@@ -469,7 +474,21 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 		Output.DebugDepth = LogDepth;
 	#elif PR_DEBUG_NORMALS
 		float3 ObjectNormal = Input.Normal * NormalUnpack.x + NormalUnpack.y;
-		Output.DebugNormal.xyz = mul(ObjectNormal, (float3x3)Vtx.SkinnedWorldMatrix);
+		#if _HASNORMALMAP_
+			float3 ObjectTangent = Input.Tan * NormalUnpack.x + NormalUnpack.y;
+			float3x3 ObjectTBN = RVertex_GetTangentBasis(ObjectTangent, ObjectNormal, Vtx.BinormalFlipping);
+			float3x3 WorldTBN = mul(ObjectTBN, (float3x3)Vtx.SkinnedWorldMatrix);
+			Output.DebugTangent = WorldTBN[0];
+			Output.DebugBinormal = WorldTBN[1];
+			Output.DebugNormal.xyz = WorldTBN[2];
+			#if _HASUVANIMATION_
+				Output.DebugTex0 = GetUVRotation(Input, Vtx.SkinnedUVMatrix);
+			#else
+				Output.DebugTex0 = Input.TexDiffuse * TexUnpack;
+			#endif
+		#else
+			Output.DebugNormal.xyz = mul(ObjectNormal, (float3x3)Vtx.SkinnedWorldMatrix);
+		#endif
 		#if PR_LOG_DEPTH
 			Output.DebugNormal.w = LogDepth;
 		#endif
@@ -494,7 +513,19 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 			Output.Depth = DepthColor;
 		#endif
 	#elif PR_DEBUG_NORMALS
-		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal.xyz)), 1.0);
+		#if _HASNORMALMAP_
+			float3x3 WorldTBN =
+			{
+				normalize(Input.DebugTangent),
+				normalize(Input.DebugBinormal),
+				normalize(Input.DebugNormal.xyz)
+			};
+			float3 NormalMap = tex2D(SampleNormalMap, Input.DebugTex0).xyz;
+			float3 WorldNormal = normalize(mul(RGraphics_ConvertUNORMtoSNORM_FLT3(NormalMap), WorldTBN));
+		#else
+			float3 WorldNormal = normalize(Input.DebugNormal.xyz);
+		#endif
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(WorldNormal), 1.0);
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif

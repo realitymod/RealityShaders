@@ -35,9 +35,13 @@ technique Low_Terrain
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = FALSE;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = ONE;
-		DestBlend = ONE;
+		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = ONE;
+			DestBlend = ONE;
+		#endif
 
 		#if PR_DEBUG_MODE
 			VertexShader = compile vs_3_0 VS_Debug();
@@ -143,9 +147,13 @@ technique Low_Terrain
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = FALSE;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = ONE;
-		DestBlend = ONE;
+		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = ONE;
+			DestBlend = ONE;
+		#endif
 
 		#if IS_NV4X
 			GET_RENDERSTATES_NV4X

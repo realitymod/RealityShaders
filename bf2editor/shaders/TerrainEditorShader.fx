@@ -683,11 +683,13 @@ PS2FB PS_Debug_NoNormal(VS2PS_Debug_NoNormal Input)
 }
 
 #if PR_DEBUG_MODE
+	#define PR_EDT_ALPHA_BLEND FALSE
 	#define PR_EDT_VS VS_Debug()
 	#define PR_EDT_PS PS_Debug()
 	#define PR_EDB_VS VS_Debug_Basic()
 	#define PR_EDB_PS PS_Debug_NoNormal()
 #else
+	#define PR_EDT_ALPHA_BLEND TRUE
 	#define PR_EDT_VS VERTEX_SHADER
 	#define PR_EDT_PS PIXEL_SHADER
 	#define PR_EDB_VS VERTEX_SHADER
@@ -698,7 +700,7 @@ PS2FB PS_Debug_NoNormal(VS2PS_Debug_NoNormal Input)
 	pass PASS_NAME \
 	{ \
 		CullMode = CW; \
-		AlphaBlendEnable = TRUE; \
+		AlphaBlendEnable = PR_EDT_ALPHA_BLEND; \
 		SrcBlend = ONE; \
 		DestBlend = ONE; \
 		ZEnable = TRUE; \

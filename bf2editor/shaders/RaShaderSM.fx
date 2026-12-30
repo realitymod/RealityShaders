@@ -343,6 +343,11 @@ struct VS2PS_Debug
 		float DebugDepth : TEXCOORD0;
 	#elif PR_DEBUG_NORMALS
 		float4 DebugNormal : TEXCOORD0;
+		#if _HASNORMALMAP_
+			float3 WorldToTexture0 : TEXCOORD1;
+			float3 WorldToTexture1 : TEXCOORD2;
+			float2 DebugTex0 : TEXCOORD3;
+		#endif
 	#endif
 };
 
@@ -366,7 +371,21 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 	#elif PR_DEBUG_DEPTH
 		Output.DebugDepth = LogDepth;
 	#elif PR_DEBUG_NORMALS
-		Output.DebugNormal.xyz = GetSkinnedWorldNormal(Vtx, Input.Normal);
+		#if _HASNORMALMAP_
+			#if _OBJSPACENORMALMAP_
+				float3x3 ObjectToTexture = (float3x3)Vtx.BlendedBoneMatrix;
+			#else
+				float3x3 ObjectTBN = RVertex_GetTangentBasis(Input.Tan, Input.Normal, Vtx.BinormalFlipping, true);
+				float3x3 ObjectToTexture = mul(ObjectTBN, (float3x3)Vtx.BlendedBoneMatrix);
+			#endif
+			float3x3 WorldToTexture = mul(ObjectToTexture, (float3x3)World);
+			Output.WorldToTexture0 = WorldToTexture[0];
+			Output.WorldToTexture1 = WorldToTexture[1];
+			Output.DebugNormal.xyz = WorldToTexture[2];
+			Output.DebugTex0 = Input.TexCoord0;
+		#else
+			Output.DebugNormal.xyz = GetSkinnedWorldNormal(Vtx, Input.Normal);
+		#endif
 		#if PR_LOG_DEPTH
 			Output.DebugNormal.w = LogDepth;
 		#endif
@@ -391,7 +410,19 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 			Output.Depth = DepthColor;
 		#endif
 	#elif PR_DEBUG_NORMALS
-		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal.xyz)), 1.0);
+		#if _HASNORMALMAP_
+			float3x3 WorldToTexture =
+			{
+				normalize(Input.WorldToTexture0),
+				normalize(Input.WorldToTexture1),
+				normalize(Input.DebugNormal.xyz)
+			};
+			float3 NormalMap = RGraphics_ConvertUNORMtoSNORM_FLT3(tex2D(SampleNormalMap, Input.DebugTex0).xyz);
+			float3 WorldNormal = normalize(mul(NormalMap, WorldToTexture));
+		#else
+			float3 WorldNormal = normalize(Input.DebugNormal.xyz);
+		#endif
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(WorldNormal), 1.0);
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
