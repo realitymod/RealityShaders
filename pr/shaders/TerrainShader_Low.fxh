@@ -31,6 +31,7 @@ technique Low_Terrain
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = TRUE;
 			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
 			PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_1();
 		#endif
@@ -97,6 +98,7 @@ technique Low_Terrain
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Shared_LowDetail();
 			PixelShader = compile ps_3_0 PS_Shared_LowDetail();
 		#endif
@@ -136,6 +138,7 @@ technique Low_Terrain
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Shared_DirectionalLightShadows();
 			PixelShader = compile ps_3_0 PS_Shared_DirectionalLightShadows();
 		#endif
@@ -173,6 +176,7 @@ technique Low_Terrain
 			AlphaBlendEnable = TRUE;
 			SrcBlend = DESTCOLOR;
 			DestBlend = ZERO;
+
 			VertexShader = compile vs_3_0 VS_Shared_DynamicShadowmap();
 			PixelShader = compile ps_3_0 PS_Shared_DynamicShadowmap();
 		#endif
@@ -208,16 +212,16 @@ technique Low_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
-		#endif
-
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
 
 			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerPixel();
 			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerPixel();
@@ -257,6 +261,7 @@ technique Low_Terrain
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Shared_UnderWater();
 			PixelShader = compile ps_3_0 PS_Shared_UnderWater();
 		#endif

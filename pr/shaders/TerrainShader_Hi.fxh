@@ -202,10 +202,6 @@ technique Hi_Terrain
 	{
 		CullMode = CW;
 
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
-		#endif
-
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
@@ -222,10 +218,15 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_NOEQUAL;
 			ZWriteEnable = TRUE;
 			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
 			PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_1();
 		#endif
@@ -252,20 +253,20 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
-		#endif
 
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
-
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 
 			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerVertex();
 			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerVertex();
@@ -282,9 +283,6 @@ technique Hi_Terrain
 
 		AlphaTestEnable = FALSE;
 
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
-		#endif
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -302,10 +300,15 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Shared_LowDetail();
 			PixelShader = compile ps_3_0 PS_Shared_LowDetail();
 		#endif
@@ -332,23 +335,23 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
-		#endif
 
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 
-		// ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
-		// FillMode = WireFrame;
-
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
+			// ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
+			// FillMode = WireFrame;
 
 			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
 			PixelShader = compile ps_3_0 PS_FullDetail_Hi();
@@ -376,16 +379,16 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
-		#endif
-
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
 
 			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
 			PixelShader = compile ps_3_0 PS_FullDetail_Hi_Mounten();
@@ -401,10 +404,6 @@ technique Hi_Terrain
 		CullMode = CW;
 
 		// ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
-
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
-		#endif
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -422,10 +421,15 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = TRUE;
 			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Shared_DirectionalLightShadows();
 			PixelShader = compile ps_3_0 PS_Shared_DirectionalLightShadows();
 		#endif
@@ -461,22 +465,22 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
-		#endif
 
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 
-		// ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
-
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
+			// ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
 
 			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
 			PixelShader = compile ps_3_0 PS_FullDetail_Hi_EnvMap();
@@ -507,16 +511,16 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
-		#endif
-
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
 
 			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerPixel();
 			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerPixel();
@@ -531,10 +535,6 @@ technique Hi_Terrain
 		AlphaTestEnable = TRUE;
 		AlphaRef = 15; // tl: leave cap above 0 for better results
 		AlphaFunc = GREATER;
-
-		#if IS_NV4X
-			GET_RENDERSTATES_NV4X
-		#endif
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -554,12 +554,17 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if IS_NV4X
+				GET_RENDERSTATES_NV4X
+			#endif
+
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Shared_UnderWater();
 			PixelShader = compile ps_3_0 PS_Shared_UnderWater();
 		#endif
