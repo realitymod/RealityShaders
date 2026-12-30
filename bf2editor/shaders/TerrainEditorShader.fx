@@ -584,6 +584,8 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_TERRAIN, 1.0);
 	#endif
 
 	return Output;
@@ -677,6 +679,8 @@ PS2FB PS_Debug_NoNormal(VS2PS_Debug_NoNormal Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_TERRAIN, 1.0);
 	#endif
 
 	return Output;
@@ -853,14 +857,22 @@ technique t0 <
 	pass p0
 	{
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic();
 		#endif
@@ -869,15 +881,23 @@ technique t0 <
 	pass p1 // LightOnly
 	{
 		AlphaTestEnable = FALSE;
-		AlphaBlendEnable = FALSE;
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = FALSE;
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			AlphaBlendEnable = FALSE;
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic_LightOnly();
 		#endif
@@ -886,13 +906,20 @@ technique t0 <
 	pass p2 // ColorOnly
 	{
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic_ColorOnly();
 		#endif
@@ -901,13 +928,20 @@ technique t0 <
 	pass p3 // ColorOnly PointFilter
 	{
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic_ColorOnlyPointFilter();
 		#endif
@@ -916,15 +950,23 @@ technique t0 <
 	pass p4 // Hemimap LightOnly
 	{
 		AlphaTestEnable = FALSE;
-		AlphaBlendEnable = FALSE;
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = FALSE;
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			AlphaBlendEnable = FALSE;
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic_HemimapLightOnly();
 		#endif
@@ -1070,14 +1112,22 @@ technique EditorDetailBasePass
 	{
 		CullMode = CW;
 		ColorWriteEnable = 0;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_ZFill();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_EditorZFill();
 			PixelShader = compile ps_3_0 PS_EditorZFill();
 		#endif
@@ -1206,15 +1256,23 @@ technique EditorHemimap
 	pass p0
 	{
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_EditorHemimap();
 			PixelShader = compile ps_3_0 PS_EditorHemimap();
 		#endif
@@ -1223,15 +1281,23 @@ technique EditorHemimap
 	pass p1
 	{
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_EditorHemimap();
 			PixelShader = compile ps_3_0 PS_EditorHemimapAlpha();
 		#endif
@@ -1475,16 +1541,23 @@ technique SurroundingEditorTerrain <
 	pass p0 // Normal
 	{
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
 
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug_SET();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			AlphaBlendEnable = FALSE;
 
 			VertexShader = compile vs_3_0 VS_SET();
@@ -1495,15 +1568,22 @@ technique SurroundingEditorTerrain <
 	pass p1 // ColorLighting Only
 	{
 		CullMode = CW;
-		ZEnable = TRUE;
-		ZWriteEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug_SET();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			AlphaBlendEnable = FALSE;
 
 			VertexShader = compile vs_3_0 VS_SET_ColorLightingOnly();

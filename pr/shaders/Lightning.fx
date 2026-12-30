@@ -144,6 +144,8 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_LIGHT, 1.0);
 	#endif
 
 	return Output;
@@ -155,16 +157,22 @@ technique Lightning
 	{
 		CullMode = NONE;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = TRUE;
-
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = TRUE;
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = TRUE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = ONE;

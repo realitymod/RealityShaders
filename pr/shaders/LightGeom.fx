@@ -122,6 +122,8 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_LIGHT, 1.0);
 	#endif
 
 	return Output;
@@ -141,18 +143,26 @@ technique Pointlight
 	{
 		CullMode = NONE;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = TRUE;
 
 		StencilEnable = TRUE;
 		StencilFunc = ALWAYS;
 		StencilPass = ZERO;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = TRUE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = TRUE;
 			VertexShader = compile vs_3_0 VS_PointLight();
 			PixelShader = compile ps_3_0 PS_PointLight();
 		#endif
@@ -217,18 +227,26 @@ technique Spotlight
 	{
 		CullMode = NONE;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = TRUE;
 
 		StencilEnable = TRUE;
 		StencilFunc = ALWAYS;
 		StencilPass = ZERO;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = TRUE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = TRUE;
 			VertexShader = compile vs_3_0 VS_SpotLight();
 			PixelShader = compile ps_3_0 PS_SpotLight();
 		#endif

@@ -128,6 +128,8 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_SPLINE, 1.0);
 	#endif
 
 	return Output;
@@ -193,6 +195,8 @@ PS2FB PS_Debug_ControlPoint(VS2PS_Debug_ControlPoint Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_SPLINE, 1.0);
 	#endif
 
 	return Output;
@@ -217,7 +221,11 @@ technique spline
 		DepthBias = PR_DEPTHBIAS_SPLINE;
 
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
@@ -247,13 +255,19 @@ technique controlpoint
 	pass p0
 	{
 		CullMode = NONE;
-		AlphaBlendEnable = FALSE;
 		DepthBias = PR_DEPTHBIAS_SPLINE;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_ControlPoint();
 			PixelShader = compile ps_3_0 PS_Debug_ControlPoint();
 		#else
+			AlphaBlendEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_ControlPoint();
 			PixelShader = compile ps_3_0 PS_ControlPoint();
 		#endif

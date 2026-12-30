@@ -11,16 +11,23 @@ technique Low_Terrain
 	{
 		CullMode = CW;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = TRUE;
-
-		AlphaBlendEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = TRUE;
+				AlphaBlendEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = TRUE;
+			AlphaBlendEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
 			PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_1();
 		#endif
@@ -31,16 +38,22 @@ technique Low_Terrain
 	{
 		CullMode = CW;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = FALSE;
-
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = FALSE;
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
@@ -58,16 +71,23 @@ technique Low_Terrain
 	{
 		CullMode = CW;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = FALSE;
-
-		AlphaBlendEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = FALSE;
+				AlphaBlendEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = FALSE;
+			AlphaBlendEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Shared_LowDetail();
 			PixelShader = compile ps_3_0 PS_Shared_LowDetail();
 		#endif
@@ -87,16 +107,23 @@ technique Low_Terrain
 	{
 		CullMode = CW;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = FALSE;
-
-		AlphaBlendEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = FALSE;
+				AlphaBlendEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = FALSE;
+			AlphaBlendEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Shared_DirectionalLightShadows();
 			PixelShader = compile ps_3_0 PS_Shared_DirectionalLightShadows();
 		#endif
@@ -110,18 +137,27 @@ technique Low_Terrain
 	{
 		CullMode = CW;
 
-		ZEnable = FALSE;
-		ZWriteEnable = FALSE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-
-		AlphaBlendEnable = TRUE;
-		SrcBlend = DESTCOLOR;
-		DestBlend = ZERO;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				AlphaBlendEnable = TRUE;
+				SrcBlend = DESTCOLOR;
+				DestBlend = ZERO;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = FALSE;
+			ZWriteEnable = FALSE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			AlphaBlendEnable = TRUE;
+			SrcBlend = DESTCOLOR;
+			DestBlend = ZERO;
 			VertexShader = compile vs_3_0 VS_Shared_DynamicShadowmap();
 			PixelShader = compile ps_3_0 PS_Shared_DynamicShadowmap();
 		#endif
@@ -141,16 +177,22 @@ technique Low_Terrain
 	{
 		CullMode = CW;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = FALSE;
-
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = FALSE;
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
@@ -169,22 +211,31 @@ technique Low_Terrain
 	{
 		CullMode = CW;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = FALSE;
-
 		AlphaTestEnable = TRUE;
 		AlphaRef = 15;
 		AlphaFunc = GREATER;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = FALSE;
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = FALSE;
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
 			VertexShader = compile vs_3_0 VS_Shared_UnderWater();
 			PixelShader = compile ps_3_0 PS_Shared_UnderWater();
 		#endif

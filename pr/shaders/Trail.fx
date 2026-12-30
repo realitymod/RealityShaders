@@ -344,6 +344,8 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, 1.0);
 	#endif
 
 	return Output;
@@ -357,6 +359,10 @@ technique TrailShowFill
 	{
 		GET_RENDERSTATES_TRAIL(ONE, ONE)
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
@@ -374,6 +380,10 @@ technique TrailLow
 	{
 		GET_RENDERSTATES_TRAIL(SRCALPHA, INVSRCALPHA)
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
@@ -391,6 +401,10 @@ technique TrailMedium
 	{
 		GET_RENDERSTATES_TRAIL(SRCALPHA, INVSRCALPHA)
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
@@ -408,6 +422,10 @@ technique TrailHigh
 	{
 		GET_RENDERSTATES_TRAIL(SRCALPHA, INVSRCALPHA)
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else

@@ -168,6 +168,8 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_STATICMESH, 1.0);
 	#endif
 
 	return Output;
@@ -181,19 +183,24 @@ technique defaultTechnique
 			FillMode = WireFrame;
 		#endif
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-
 		AlphaTestEnable = TRUE; // <AlphaTest>;
 		AlphaRef = (alphaRef);
 		AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work
 
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			AlphaBlendEnable = (alphaBlendEnable);
 			SrcBlend = (srcBlend);
 			DestBlend = (destBlend);

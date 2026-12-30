@@ -242,6 +242,8 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_ROAD, 1.0);
 	#endif
 
 	return Output;
@@ -265,19 +267,25 @@ technique roadeditable
 {
 	pass p0
 	{
-		ZEnable = TRUE;
-		ZWriteEnable = FALSE;
 
 		AlphaTestEnable = TRUE;
 		AlphaFunc = GREATER;
 		AlphaRef = 0;
 
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = FALSE;
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
@@ -289,8 +297,6 @@ technique roadeditable
 
 	pass p1 // draw material
 	{
-		ZEnable = TRUE;
-		ZWriteEnable = FALSE;
 		DepthBias = PR_DEPTHBIAS_ROAD;
 		SlopeScaleDepthBias = PR_SLOPESCALE_ROAD;
 
@@ -299,11 +305,19 @@ technique roadeditable
 		AlphaRef = 0;
 
 		#if PR_DEBUG_MODE
-			AlphaBlendEnable = FALSE;
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZWriteEnable = FALSE;
+				AlphaBlendEnable = FALSE;
+			#endif
 
 			VertexShader = compile vs_3_0 VS_Debug_DrawMaterial();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;

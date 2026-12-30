@@ -199,6 +199,8 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_STATICMESH, 1.0);
 	#endif
 
 	return Output;
@@ -213,15 +215,23 @@ technique defaultTechnique
 		#endif
 
 		AlphaTestEnable = (AlphaTest);
-		AlphaBlendEnable = (AlphaBlendEnable);
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
 		AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = (AlphaBlendEnable);
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = (AlphaBlendEnable);
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic();
 		#endif

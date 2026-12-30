@@ -209,6 +209,8 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_DEBUG, 1.0);
 	#endif
 
 	return Output;
@@ -229,14 +231,21 @@ technique t0
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Basic_1();
 		#endif
@@ -292,18 +301,27 @@ technique occluder
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZWriteEnable = TRUE;
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZWriteEnable = TRUE;
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZWriteEnable = TRUE;
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_Debug_Occluder();
 			PixelShader = compile ps_3_0 PS_Debug_Occluder();
 		#endif
@@ -340,18 +358,27 @@ technique EditorDebug
 		ShadeMode = FLAT;
 		FillMode = SOLID;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZWriteEnable = 1;
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZWriteEnable = 1;
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZWriteEnable = 1;
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_Debug_Cone();
 			PixelShader = compile ps_3_0 PS_Debug_Editor();
 		#endif
@@ -361,14 +388,21 @@ technique EditorDebug
 	{
 		CullMode = CW;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
 		FillMode = WIREFRAME;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_Debug_Cone();
 			PixelShader = compile ps_3_0 PS_Debug_Editor(0.5);
 		#endif
@@ -436,19 +470,29 @@ technique collisionMesh
 		CullMode = NONE;
 		ShadeMode = FLAT;
 
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = TRUE;
 		DepthBias = PR_DEPTHBIAS_DEBUG;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = TRUE;
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = TRUE;
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
 			VertexShader = compile vs_3_0 VS_Debug_CollisionMesh();
 			PixelShader = compile ps_3_0 PS_Debug_CollisionMesh();
 		#endif
@@ -456,21 +500,31 @@ technique collisionMesh
 
 	pass p1
 	{
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = TRUE;
 		DepthBias = PR_DEPTHBIAS_DEBUG;
 
 		FillMode = WIREFRAME;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = TRUE;
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = TRUE;
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
 			VertexShader = compile vs_3_0 VS_Debug_CollisionMesh();
 			PixelShader = compile ps_3_0 PS_Debug_CollisionMesh(0.5);
 		#endif
@@ -497,16 +551,23 @@ technique marked
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Basic_1();
 		#endif
@@ -528,17 +589,25 @@ technique gamePlayObject
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Basic_2();
 		#endif
@@ -560,20 +629,28 @@ technique bounding
 {
 	pass p0
 	{
-		AlphaBlendEnable = FALSE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZWriteEnable = 0;
-		ZEnable = FALSE;
-
 		CullMode = NONE;
 		FillMode = WIREFRAME;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = FALSE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZWriteEnable = 0;
+				ZEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = FALSE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZWriteEnable = 0;
+			ZEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Basic_2();
 		#endif
@@ -648,16 +725,23 @@ technique grid
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_Debug_Grid();
 			PixelShader = compile ps_3_0 PS_Debug_Grid();
 		#endif
@@ -705,6 +789,10 @@ technique spotlight
 		CullMode = NONE;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
@@ -719,17 +807,25 @@ technique spotlight
 	{
 		ColorWriteEnable = Red|Blue|Green|Alpha;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZFunc = EQUAL;
-		ZWriteEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZFunc = EQUAL;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZFunc = EQUAL;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_SpotLight();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -769,17 +865,25 @@ technique pivotBox
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZEnable = FALSE;
-		ZWriteEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZEnable = FALSE;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_PivotBox();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -789,17 +893,25 @@ technique pivotBox
 	{
 		ColorWriteEnable = Red|Blue|Green|Alpha;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZFunc = EQUAL;
-		ZWriteEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZFunc = EQUAL;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZFunc = EQUAL;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_PivotBox();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -819,17 +931,25 @@ technique pivot
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZEnable = FALSE;
-		ZWriteEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZEnable = FALSE;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_Cone();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -839,17 +959,25 @@ technique pivot
 	{
 		ColorWriteEnable = Red|Blue|Green|Alpha;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
-		ZFunc = EQUAL;
-		ZWriteEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = INVSRCALPHA;
+				ZFunc = EQUAL;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+			ZFunc = EQUAL;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_Cone();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -964,6 +1092,8 @@ RGraphics_PS2FB PS_Debug_Frustum_Debug(VS2PS_Debug_Frustum Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_DEBUG, 1.0);
 	#endif
 
 	return Output;
@@ -973,21 +1103,30 @@ technique wirefrustum
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = ONE;
-
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
-		ZWriteEnable = FALSE;
-
 		CullMode = NONE;
 		FillMode = SOLID;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = ONE;
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum_Debug();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = ONE;
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(0.025);
 		#endif
@@ -995,19 +1134,26 @@ technique wirefrustum
 
 	pass p1
 	{
-		AlphaBlendEnable = FALSE;
-
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = FALSE;
-
 		CullMode = NONE;
 		FillMode = SOLID;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = FALSE;
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum_Debug();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum_Debug();
 		#else
+			AlphaBlendEnable = FALSE;
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(1.0);
 		#endif
@@ -1018,21 +1164,30 @@ technique solidfrustum
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = ONE;
-
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
-		ZWriteEnable = FALSE;
-
 		CullMode = NONE;
 		FillMode = SOLID;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = ONE;
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum_Debug();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = ONE;
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(0.25);
 		#endif
@@ -1040,19 +1195,26 @@ technique solidfrustum
 
 	pass p1
 	{
-		AlphaBlendEnable = FALSE;
-
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = FALSE;
-
 		CullMode = NONE;
 		FillMode = SOLID;
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = FALSE;
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum_Debug();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum_Debug();
 		#else
+			AlphaBlendEnable = FALSE;
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(1.0);
 		#endif
@@ -1063,18 +1225,27 @@ technique projectorfrustum
 {
 	pass p0
 	{
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = ONE;
-
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				AlphaBlendEnable = TRUE;
+				SrcBlend = SRCALPHA;
+				DestBlend = ONE;
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+				ZWriteEnable = FALSE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum_Debug();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = ONE;
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+			ZWriteEnable = FALSE;
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(1.0);
 		#endif

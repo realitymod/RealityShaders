@@ -731,7 +731,6 @@ technique Blit
 		VertexShader = compile vs_3_0 VS_Blit_Custom();
 		PixelShader = compile ps_3_0 PS_Passthrough();
 	}
-
 }
 
 float4 PS_StencilGather(VS2PS_Blit Input) : COLOR0

@@ -417,6 +417,8 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_SKINNEDMESH, 1.0);
 	#endif
 
 	return Output;
@@ -426,9 +428,6 @@ technique VariableTechnique
 {
 	pass p0
 	{
-		ZEnable = TRUE;
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-
 		AlphaTestEnable = (AlphaTest);
 		AlphaRef = (AlphaTestRef);
 
@@ -441,9 +440,18 @@ technique VariableTechnique
 		#endif
 
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = PR_ZFUNC_WITHEQUAL;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
 			VertexShader = compile vs_3_0 VS_SkinnedMesh();
 			PixelShader = compile ps_3_0 PS_SkinnedMesh();
 		#endif

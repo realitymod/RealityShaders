@@ -471,7 +471,6 @@ technique DrawShadowMap
 		GET_RENDERSTATES_SHADOWMAP
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap_Alpha();
-
 	}
 
 	pass Point_
@@ -512,7 +511,6 @@ technique DrawShadowMapNV
 		GET_RENDERSTATES_SHADOWMAP
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap_Alpha();
-
 	}
 
 	pass Point_

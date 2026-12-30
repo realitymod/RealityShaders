@@ -280,6 +280,8 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_UNDERGROWTH, 1.0);
 	#endif
 
 	return Output;
@@ -288,9 +290,21 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 #if PR_DEBUG_MODE
 	#define PR_UG_VS VS_Debug()
 	#define PR_UG_PS PS_Debug()
+	#if PR_DEBUG_OVERDRAW
+		#define PR_UG_ALPHA_BLEND TRUE
+		#define PR_UG_ZENABLE FALSE
+		#define PR_UG_ZWRITE FALSE
+	#else
+		#define PR_UG_ALPHA_BLEND FALSE
+		#define PR_UG_ZENABLE TRUE
+		#define PR_UG_ZWRITE TRUE
+	#endif
 #else
 	#define PR_UG_VS VERTEX_SHADER
 	#define PR_UG_PS PIXEL_SHADER
+	#define PR_UG_ALPHA_BLEND FALSE
+	#define PR_UG_ZENABLE TRUE
+	#define PR_UG_ZWRITE TRUE
 #endif
 
 #define CREATE_TECHNIQUE_UG(TECHNIQUE_NAME, VERTEX_SHADER, PIXEL_SHADER) \
@@ -312,6 +326,11 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
+			AlphaBlendEnable = PR_UG_ALPHA_BLEND; \
+			SrcBlend = ONE; \
+			DestBlend = ONE; \
+			ZEnable = PR_UG_ZENABLE; \
+			ZWriteEnable = PR_UG_ZWRITE; \
 			VertexShader = compile vs_3_0 PR_UG_VS; \
 			PixelShader = compile ps_3_0 PR_UG_PS; \
 		} \
@@ -470,6 +489,11 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
+			AlphaBlendEnable = PR_UG_ALPHA_BLEND; \
+			SrcBlend = ONE; \
+			DestBlend = ONE; \
+			ZEnable = PR_UG_ZENABLE; \
+			ZWriteEnable = PR_UG_ZWRITE; \
 			VertexShader = compile vs_3_0 PR_UG_VS; \
 			PixelShader = compile ps_3_0 PR_UG_PS; \
 		} \
@@ -551,6 +575,11 @@ PS2FB PS_Undergrowth_ZOnly(VS2PS_ZOnly Input)
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
 			ColorWriteEnable = 0; \
+			AlphaBlendEnable = PR_UG_ALPHA_BLEND; \
+			SrcBlend = ONE; \
+			DestBlend = ONE; \
+			ZEnable = PR_UG_ZENABLE; \
+			ZWriteEnable = PR_UG_ZWRITE; \
 			VertexShader = compile vs_3_0 PR_UG_VS; \
 			PixelShader = compile ps_3_0 PR_UG_PS; \
 		} \

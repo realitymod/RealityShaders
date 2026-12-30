@@ -173,6 +173,8 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_BUNDLEDMESH, 1.0);
 	#endif
 
 	return Output;
@@ -186,22 +188,31 @@ technique defaultTechnique
 			FillMode = WireFrame;
 		#endif
 
-		ZEnable = TRUE;
-		ZFunc = ALWAYS;
-		ZWriteEnable = FALSE;
-
 		AlphaTestEnable = TRUE;
 		AlphaRef = 0;
 		AlphaFunc = GREATER;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = ONE; // SRCALPHA;
-		DestBlend = ONE; // INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			#if PR_DEBUG_OVERDRAW
+				PR_DEBUG_OVERDRAW_RENDERSTATES
+			#else
+				ZEnable = TRUE;
+				ZFunc = ALWAYS;
+				ZWriteEnable = FALSE;
+				AlphaBlendEnable = TRUE;
+				SrcBlend = ONE;
+				DestBlend = ONE;
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ZEnable = TRUE;
+			ZFunc = ALWAYS;
+			ZWriteEnable = FALSE;
+			AlphaBlendEnable = TRUE;
+			SrcBlend = ONE;
+			DestBlend = ONE;
 			VertexShader = compile vs_3_0 VS_BM_Additive();
 			PixelShader = compile ps_3_0 PS_BM_Additive();
 		#endif
