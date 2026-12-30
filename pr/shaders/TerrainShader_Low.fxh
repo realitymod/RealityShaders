@@ -17,8 +17,13 @@ technique Low_Terrain
 
 		AlphaBlendEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
-		PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_1();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
+			PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_1();
+		#endif
 	}
 
 	// Pass 1
@@ -34,8 +39,13 @@ technique Low_Terrain
 		SrcBlend = ONE;
 		DestBlend = ONE;
 
-		VertexShader = compile vs_3_0 VS_Shared_PointLight_PerVertex();
-		PixelShader = compile ps_3_0 PS_Shared_PointLight_PerVertex();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerVertex();
+			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerVertex();
+		#endif
 	}
 
 	// Pass 2 (removed)
@@ -52,8 +62,13 @@ technique Low_Terrain
 
 		AlphaBlendEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_Shared_LowDetail();
-		PixelShader = compile ps_3_0 PS_Shared_LowDetail();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_LowDetail();
+			PixelShader = compile ps_3_0 PS_Shared_LowDetail();
+		#endif
 	}
 
 	// Pass 4
@@ -76,8 +91,13 @@ technique Low_Terrain
 
 		AlphaBlendEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_Shared_DirectionalLightShadows();
-		PixelShader = compile ps_3_0 PS_Shared_DirectionalLightShadows();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_DirectionalLightShadows();
+			PixelShader = compile ps_3_0 PS_Shared_DirectionalLightShadows();
+		#endif
 	}
 
 	// Pass 8 (removed)
@@ -96,8 +116,13 @@ technique Low_Terrain
 		SrcBlend = DESTCOLOR;
 		DestBlend = ZERO;
 
-		VertexShader = compile vs_3_0 VS_Shared_DynamicShadowmap();
-		PixelShader = compile ps_3_0 PS_Shared_DynamicShadowmap();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_DynamicShadowmap();
+			PixelShader = compile ps_3_0 PS_Shared_DynamicShadowmap();
+		#endif
 	}
 
 	// Pass 10
@@ -126,8 +151,13 @@ technique Low_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_Shared_PointLight_PerPixel();
-		PixelShader = compile ps_3_0 PS_Shared_PointLight_PerPixel();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerPixel();
+			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerPixel();
+		#endif
 	}
 
 	// Pass 14
@@ -147,7 +177,12 @@ technique Low_Terrain
 		SrcBlend = SRCALPHA;
 		DestBlend = INVSRCALPHA;
 
-		VertexShader = compile vs_3_0 VS_Shared_UnderWater();
-		PixelShader = compile ps_3_0 PS_Shared_UnderWater();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_UnderWater();
+			PixelShader = compile ps_3_0 PS_Shared_UnderWater();
+		#endif
 	}
 }

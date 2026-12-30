@@ -311,6 +311,47 @@ RGraphics_PS2FB_NoDepth PS_SkyDome_Flare_Occlude(VS2PS_NoClouds Input)
 	return Output;
 }
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float3 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	Output.HPos = mul(float4(Input.Pos.xyz, 1.0), _ViewProjMatrix);
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos = Input.Pos.xyz;
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = Output.HPos.w + 1.0;
+	#endif
+
+	return Output;
+}
+
+RGraphics_PS2FB_NoDepth PS_Debug(VS2PS_Debug Input)
+{
+	RGraphics_PS2FB_NoDepth Output = (RGraphics_PS2FB_NoDepth)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos, 1.0);
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
+	#endif
+
+	return Output;
+}
+
 #define GET_RENDERSTATES_SKY \
 	ZEnable = TRUE; \
 	ZFunc = PR_ZFUNC_WITHEQUAL; \
@@ -322,8 +363,13 @@ technique SkyDomeUnderWater
 	pass Sky
 	{
 		GET_RENDERSTATES_SKY
-		VertexShader = compile vs_3_0 VS_SkyDome();
-		PixelShader = compile ps_3_0 PS_SkyDome_UnderWater();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome();
+			PixelShader = compile ps_3_0 PS_SkyDome_UnderWater();
+		#endif
 	}
 }
 
@@ -332,8 +378,13 @@ technique SkyDomeNV3x
 	pass Sky
 	{
 		GET_RENDERSTATES_SKY
-		VertexShader = compile vs_3_0 VS_SkyDome();
-		PixelShader = compile ps_3_0 PS_SkyDome();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome();
+			PixelShader = compile ps_3_0 PS_SkyDome();
+		#endif
 	}
 }
 
@@ -342,8 +393,13 @@ technique SkyDomeNV3xLit
 	pass Sky
 	{
 		GET_RENDERSTATES_SKY
-		VertexShader = compile vs_3_0 VS_SkyDome();
-		PixelShader = compile ps_3_0 PS_SkyDome_Lit();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome();
+			PixelShader = compile ps_3_0 PS_SkyDome_Lit();
+		#endif
 	}
 }
 
@@ -352,8 +408,13 @@ technique SkyDomeNV3xDualClouds
 	pass Sky
 	{
 		GET_RENDERSTATES_SKY
-		VertexShader = compile vs_3_0 VS_SkyDome_DualClouds();
-		PixelShader = compile ps_3_0 PS_SkyDome_DualClouds();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome_DualClouds();
+			PixelShader = compile ps_3_0 PS_SkyDome_DualClouds();
+		#endif
 	}
 }
 
@@ -362,8 +423,13 @@ technique SkyDomeNV3xNoClouds
 	pass Sky
 	{
 		GET_RENDERSTATES_SKY
-		VertexShader = compile vs_3_0 VS_SkyDome_NoClouds();
-		PixelShader = compile ps_3_0 PS_SkyDome_NoClouds();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome_NoClouds();
+			PixelShader = compile ps_3_0 PS_SkyDome_NoClouds();
+		#endif
 	}
 }
 
@@ -372,8 +438,13 @@ technique SkyDomeNV3xNoCloudsLit
 	pass Sky
 	{
 		GET_RENDERSTATES_SKY
-		VertexShader = compile vs_3_0 VS_SkyDome_NoClouds();
-		PixelShader = compile ps_3_0 PS_SkyDome_NoClouds_Lit();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome_NoClouds();
+			PixelShader = compile ps_3_0 PS_SkyDome_NoClouds_Lit();
+		#endif
 	}
 }
 
@@ -392,8 +463,13 @@ technique SkyDomeSunFlare
 		SrcBlend = ONE;
 		DestBlend = ONE;
 
-		VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
-		PixelShader = compile ps_3_0 PS_SkyDome_SunFlare();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
+			PixelShader = compile ps_3_0 PS_SkyDome_SunFlare();
+		#endif
 	}
 }
 
@@ -416,8 +492,13 @@ technique SkyDomeFlareOccludeCheck
 		AlphaRef = 50; // 255
 		AlphaFunc = GREATER; // LESS
 
-		VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
-		PixelShader = compile ps_3_0 PS_SkyDome_Flare_Occlude();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
+			PixelShader = compile ps_3_0 PS_SkyDome_Flare_Occlude();
+		#endif
 	}
 }
 
@@ -440,7 +521,12 @@ technique SkyDomeFlareOcclude
 		AlphaRef = 50; // 255
 		AlphaFunc = GREATER; // LESS
 
-		VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
-		PixelShader = compile ps_3_0 PS_SkyDome_Flare_Occlude();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
+			PixelShader = compile ps_3_0 PS_SkyDome_Flare_Occlude();
+		#endif
 	}
 }

@@ -291,13 +291,76 @@ RGraphics_PS2FB_NoDepth PS_Particle_High_Additive(VS2PS Input)
 	SrcBlend = SRCBLEND; \
 	DestBlend = DESTBLEND; \
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float3 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float AgeFactor = Input.AgeFactorAndGraphIndex[0];
+	float ID = Input.AgeFactorAndGraphIndex[1];
+	float RandomSize = Input.RandomSizeAlphaAndIntensityBlendFactor[0];
+
+	float AgeFactor2 = AgeFactor * AgeFactor;
+	float AgeFactor3 = AgeFactor2 * AgeFactor;
+	float4 CubicPolynomial = float4(AgeFactor3, AgeFactor2, AgeFactor, 1.0);
+	float SizeFactor = min(dot(Template[ID].m_sizeGraph, CubicPolynomial), 1.0);
+
+	float3 WorldPos = Input.Pos.xyz;
+	float4 ViewPos = mul(float4(WorldPos, 1.0), _ViewMat);
+	float Size = (SizeFactor * Template[ID].m_uvRangeLMapIntensiyAndParticleMaxSize.w) + RandomSize;
+	ViewPos.xy += (Input.DisplaceCoords.xy * Size);
+	Output.HPos = mul(ViewPos, _ProjMat);
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos = WorldPos;
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_LOG_DEPTH
+		Output.HPos.z = RDepth_ApplyLogarithmicDepth(Output.HPos.w + 1.0) * Output.HPos.w;
+	#endif
+
+	return Output;
+}
+
+RGraphics_PS2FB_NoDepth PS_Debug(VS2PS_Debug Input)
+{
+	RGraphics_PS2FB_NoDepth Output = (RGraphics_PS2FB_NoDepth)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos, 1.0);
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
+	#endif
+
+	return Output;
+}
+
 technique ParticleShowFill
 {
 	pass p0
 	{
 		GET_RENDERSTATES_PARTICLES(ONE, ONE)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_ShowFill();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_ShowFill();
+		#endif
 	}
 }
 
@@ -306,8 +369,13 @@ technique ParticleLow
 	pass p0
 	{
 		GET_RENDERSTATES_PARTICLES(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_Low();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_Low();
+		#endif
 	}
 }
 
@@ -316,8 +384,13 @@ technique ParticleMedium
 	pass p0
 	{
 		GET_RENDERSTATES_PARTICLES(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_Medium();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_Medium();
+		#endif
 	}
 }
 
@@ -326,8 +399,13 @@ technique ParticleHigh
 	pass p0
 	{
 		GET_RENDERSTATES_PARTICLES(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_High();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_High();
+		#endif
 	}
 }
 
@@ -336,8 +414,13 @@ technique AdditiveLow
 	pass p0
 	{
 		GET_RENDERSTATES_PARTICLES(SRCALPHA, ONE)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_Low_Additive();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_Low_Additive();
+		#endif
 	}
 }
 
@@ -346,7 +429,12 @@ technique AdditiveHigh
 	pass p0
 	{
 		GET_RENDERSTATES_PARTICLES(SRCALPHA, ONE)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_High_Additive();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_High_Additive();
+		#endif
 	}
 }

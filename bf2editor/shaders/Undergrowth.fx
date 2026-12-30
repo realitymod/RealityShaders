@@ -219,6 +219,80 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 
 // { StreamNo, DataType, Usage, UsageIdx }
 // DECLARATION_END => End macro
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			float DebugLogDepth : TEXCOORD0;
+		#endif
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float4 Pos = GetUndergrowthPos(Input.Pos, Input.Packed);
+	Output.HPos = mul(Pos, _WorldViewProj);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = Pos.xyz;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			Output.DebugLogDepth = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
+		#endif
+	#endif
+
+	return Output;
+}
+
+#if PR_DEBUG_MODE
+	#define PR_UG_VS VS_Debug()
+	#define PR_UG_PS PS_Debug()
+#else
+	#define PR_UG_VS VERTEX_SHADER
+	#define PR_UG_PS PIXEL_SHADER
+#endif
+
 #define CREATE_TECHNIQUE_UG(TECHNIQUE_NAME, VERTEX_SHADER, PIXEL_SHADER) \
 	technique TECHNIQUE_NAME \
 	< \
@@ -238,8 +312,8 @@ PS2FB PS_Undergrowth(VS2PS Input, uniform bool PointLightEnable, uniform int Lig
 			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
-			VertexShader = compile vs_3_0 VERTEX_SHADER; \
-			PixelShader = compile ps_3_0 PIXEL_SHADER; \
+			VertexShader = compile vs_3_0 PR_UG_VS; \
+			PixelShader = compile ps_3_0 PR_UG_PS; \
 		} \
 	}
 
@@ -396,8 +470,8 @@ PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform bool PointLightEnable, u
 			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
-			VertexShader = compile vs_3_0 VERTEX_SHADER; \
-			PixelShader = compile ps_3_0 PIXEL_SHADER; \
+			VertexShader = compile vs_3_0 PR_UG_VS; \
+			PixelShader = compile ps_3_0 PR_UG_PS; \
 		} \
 	}
 
@@ -477,8 +551,8 @@ PS2FB PS_Undergrowth_ZOnly(VS2PS_ZOnly Input)
 			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
 			ColorWriteEnable = 0; \
-			VertexShader = compile vs_3_0 VERTEX_SHADER; \
-			PixelShader = compile ps_3_0 PIXEL_SHADER; \
+			VertexShader = compile vs_3_0 PR_UG_VS; \
+			PixelShader = compile ps_3_0 PR_UG_PS; \
 		} \
 	}
 

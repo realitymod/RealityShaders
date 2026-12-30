@@ -153,13 +153,69 @@ PS2FB PS_Additive(VS2PS Input)
 	SrcBlend = SRCBLEND; \
 	DestBlend = DESTBLEND; \
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float3 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		float3 DebugNormal : TEXCOORD0;
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	int4 IndexVector = D3DCOLORtoUBYTE4(Input.BlendIndices);
+	float3 WorldPos = mul(Input.Pos * _GlobalScale, _MatOneBoneSkinning[IndexVector[0]]);
+	Output.HPos = mul(float4(WorldPos.xyz, 1.0), _WorldViewProj);
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos = WorldPos;
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = Output.HPos.w + 1.0;
+	#elif PR_DEBUG_NORMALS
+		Output.DebugNormal = mul(Input.Normal, (float3x3)_MatOneBoneSkinning[IndexVector[0]]);
+	#endif
+
+	#if PR_LOG_DEPTH
+		Output.HPos.z = RDepth_ApplyLogarithmicDepth(Output.HPos.w + 1.0) * Output.HPos.w;
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos, 1.0);
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal)), 1.0);
+	#endif
+
+	return Output;
+}
+
 technique Diffuse
 {
 	pass p0
 	{
 		GET_RENDERSTATES_MESH_PARTICLES(FALSE, SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Diffuse();
-		PixelShader = compile ps_3_0 PS_Diffuse();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Diffuse();
+			PixelShader = compile ps_3_0 PS_Diffuse();
+		#endif
 	}
 }
 
@@ -168,8 +224,13 @@ technique Additive
 	pass p0
 	{
 		GET_RENDERSTATES_MESH_PARTICLES(FALSE, ONE, ONE)
-		VertexShader = compile vs_3_0 VS_Diffuse();
-		PixelShader = compile ps_3_0 PS_Additive();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Diffuse();
+			PixelShader = compile ps_3_0 PS_Additive();
+		#endif
 	}
 }
 
@@ -178,7 +239,12 @@ technique DiffuseWithZWrite
 	pass p0
 	{
 		GET_RENDERSTATES_MESH_PARTICLES(TRUE, SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Diffuse();
-		PixelShader = compile ps_3_0 PS_Diffuse();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Diffuse();
+			PixelShader = compile ps_3_0 PS_Diffuse();
+		#endif
 	}
 }

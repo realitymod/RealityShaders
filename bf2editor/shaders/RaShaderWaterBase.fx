@@ -270,6 +270,72 @@ PS2FB PS_Water(in VS2PS Input)
 	return Output;
 }
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			float DebugLogDepth : TEXCOORD0;
+		#endif
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float4 WorldPos = mul(Input.Pos, World);
+	Output.HPos = mul(WorldPos, ViewProjection);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = WorldPos.xyz;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			Output.DebugLogDepth = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
+		#endif
+	#endif
+
+	return Output;
+}
+
 technique defaultShader
 {
 	pass p0
@@ -290,7 +356,12 @@ technique defaultShader
 		SrcBlend = SRCALPHA;
 		DestBlend = INVSRCALPHA;
 
-		VertexShader = compile vs_3_0 VS_Water();
-		PixelShader = compile ps_3_0 PS_Water();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Water();
+			PixelShader = compile ps_3_0 PS_Water();
+		#endif
 	}
 }

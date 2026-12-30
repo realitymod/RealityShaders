@@ -285,6 +285,78 @@ PS2FB PS_Trail_High(VS2PS Input)
 	};
 */
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		float4 DebugNormal : TEXCOORD0;
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float Age = Input.IntensityAgeAnimBlendFactorAndAlpha[1];
+	float Age2 = Age * Age;
+	float Age3 = Age2 * Age;
+	float4 CubicPolynomial = float4(Age3, Age2, Age, 1.0);
+	float Size = min(dot(Template.m_sizeGraph, CubicPolynomial), 1.0) * Template.m_uvRangeLMapIntensiyAndParticleMaxSize.w;
+
+	float3 WorldPos = Input.Pos.xyz;
+	float4 ViewPos = mul(float4(WorldPos + Size * (Input.LocalCoords.xyz * Input.TexCoords.y), 1.0), _ViewMat);
+	Output.HPos = mul(ViewPos, _ProjMat);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = WorldPos;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		Output.DebugNormal.xyz = cross(Input.Tangent, -Input.LocalCoords);
+		#if PR_LOG_DEPTH
+			Output.DebugNormal.w = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal.xyz)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
+		#endif
+	#endif
+
+	return Output;
+}
+
 technique TrailShowFill
 <
 >
@@ -292,8 +364,13 @@ technique TrailShowFill
 	pass p0
 	{
 		GET_RENDERSTATES_TRAIL(ONE, ONE)
-		VertexShader = compile vs_3_0 VS_Trail();
-		PixelShader = compile ps_3_0 PS_Trail_ShowFill();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Trail();
+			PixelShader = compile ps_3_0 PS_Trail_ShowFill();
+		#endif
 	}
 }
 
@@ -304,8 +381,13 @@ technique TrailLow
 	pass p0
 	{
 		GET_RENDERSTATES_TRAIL(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Trail();
-		PixelShader = compile ps_3_0 PS_Trail_Low();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Trail();
+			PixelShader = compile ps_3_0 PS_Trail_Low();
+		#endif
 	}
 }
 
@@ -316,8 +398,13 @@ technique TrailMedium
 	pass p0
 	{
 		GET_RENDERSTATES_TRAIL(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Trail();
-		PixelShader = compile ps_3_0 PS_Trail_Medium();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Trail();
+			PixelShader = compile ps_3_0 PS_Trail_Medium();
+		#endif
 	}
 }
 
@@ -328,7 +415,12 @@ technique TrailHigh
 	pass p0
 	{
 		GET_RENDERSTATES_TRAIL(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Trail();
-		PixelShader = compile ps_3_0 PS_Trail_High();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Trail();
+			PixelShader = compile ps_3_0 PS_Trail_High();
+		#endif
 	}
 }

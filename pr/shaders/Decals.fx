@@ -171,6 +171,73 @@ RGraphics_PS2FB PS_Decals(VS2PS Input)
 	SrcBlend = SRCALPHA; \
 	DestBlend = INVSRCALPHA; \
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		float4 DebugNormal : TEXCOORD0;
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float Index = Input.P_Tex_Index_Alpha.z;
+	float4x3 WorldMat = _InstanceTransformations[Index];
+	float3 WorldPos = mul(Input.Pos, WorldMat);
+	Output.HPos = mul(float4(WorldPos, 1.0), _WorldViewProjection);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = WorldPos;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		Output.DebugNormal.xyz = normalize(mul(Input.Normal.xyz, (float3x3)WorldMat));
+		#if PR_LOG_DEPTH
+			Output.DebugNormal.w = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal.xyz)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
+		#endif
+	#endif
+
+	return Output;
+}
+
 technique Decal
 <
 	int Declaration[] =
@@ -187,14 +254,24 @@ technique Decal
 	pass p0
 	{
 		GET_RENDERSTATES_DECAL
-		VertexShader = compile vs_3_0 VS_Decals();
-		PixelShader = compile ps_3_0 PS_Decals();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Decals();
+			PixelShader = compile ps_3_0 PS_Decals();
+		#endif
 	}
 
 	pass p1
 	{
 		GET_RENDERSTATES_DECAL
-		VertexShader = compile vs_3_0 VS_Decals();
-		PixelShader = compile ps_3_0 PS_Decals();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Decals();
+			PixelShader = compile ps_3_0 PS_Decals();
+		#endif
 	}
 }

@@ -64,6 +64,71 @@ RGraphics_PS2FB PS_Debug_Circle(VS2PS Input)
 	return Output;
 }
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			float DebugLogDepth : TEXCOORD0;
+		#endif
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	Output.HPos = mul(float4(Input.Pos.xyz, 1.0), _WorldViewProj);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = Input.Pos.xyz;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			Output.DebugLogDepth = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	RGraphics_PS2FB Output = (RGraphics_PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
+		#endif
+	#endif
+
+	return Output;
+}
+
 technique t0
 <
 	int DetailLevel = DLHigh+DLNormal+DLLow+DLAbysmal;
@@ -91,8 +156,13 @@ technique t0
 		SrcBlend = SRCALPHA;
 		DestBlend = INVSRCALPHA;
 
-		VertexShader = compile vs_3_0 VS_Debug_Circle();
-		PixelShader = compile ps_3_0 PS_Debug_Circle();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_Circle();
+			PixelShader = compile ps_3_0 PS_Debug_Circle();
+		#endif
 	}
 }
 
@@ -119,7 +189,12 @@ technique t0_usezbuffer
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = TRUE;
 
-		VertexShader = compile vs_3_0 VS_Debug_Circle();
-		PixelShader = compile ps_3_0 PS_Debug_Circle();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_Circle();
+			PixelShader = compile ps_3_0 PS_Debug_Circle();
+		#endif
 	}
 }

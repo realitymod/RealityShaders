@@ -494,6 +494,206 @@ CREATE_PS_EDITORDETAILTEXTURED(VS2PS_EditorDetail, PS_EditorDetailTexturedColorO
 CREATE_PS_EDITORDETAILTEXTURED(VS2PS_EditorDetailPlaneMapping, PS_EditorDetailTextured_PlaneMappingColorOnly, GetEditorDetailTexturedPlaneMapping, false, true)
 CREATE_PS_EDITORDETAILTEXTURED(VS2PS_EditorDetail, PS_EditorDetailTextured_WithEnvMapColorOnly, GetEditorDetailTextured, true, true)
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		float4 DebugNormal : TEXCOORD0;
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS_EditorDetailTextured Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float4 MorphedWorldPos = Ra_GetWorldPos(Input.Pos0.xy, Input.Pos1.xw);
+	Output.HPos = mul(MorphedWorldPos, _ViewProj);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = MorphedWorldPos.xyz;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		Output.DebugNormal.xyz = Input.Normal;
+		#if PR_LOG_DEPTH
+			Output.DebugNormal.w = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+VS2PS_Debug VS_Debug_SET(APP2VS_SET Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float4 WorldPos = 0.0;
+	WorldPos.xz = mul(float4(Input.Pos0.xy, 0.0, 1.0), _SETTransXZ).xy;
+	WorldPos.yw = (Input.Pos1.xw * _ScaleTransY.xy) + _ScaleTransY.zw;
+	Output.HPos = mul(WorldPos, _ViewProj);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = WorldPos.xyz;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		Output.DebugNormal.xyz = Input.Normal;
+		#if PR_LOG_DEPTH
+			Output.DebugNormal.w = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal.xyz)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
+		#endif
+	#endif
+
+	return Output;
+}
+
+struct VS2PS_Debug_NoNormal
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			float DebugLogDepth : TEXCOORD0;
+		#endif
+	#endif
+};
+
+VS2PS_Debug_NoNormal VS_Debug_Basic(APP2VS Input)
+{
+	VS2PS_Debug_NoNormal Output = (VS2PS_Debug_NoNormal)0.0;
+
+	float4 WorldPos = Ra_GetWorldPos(Input.Pos0.xy, Input.Pos1.xw);
+	Output.HPos = mul(WorldPos, _ViewProj);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = WorldPos.xyz;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			Output.DebugLogDepth = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+VS2PS_Debug_NoNormal VS_Debug_ZFill(APP2VS_VS_EditorZFill Input)
+{
+	VS2PS_Debug_NoNormal Output = (VS2PS_Debug_NoNormal)0.0;
+
+	float4 WorldPos = Ra_GetWorldPos(Input.Pos0.xy, Input.Pos1.xw);
+	Output.HPos = mul(WorldPos, _ViewProj);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = WorldPos.xyz;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			Output.DebugLogDepth = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug_NoNormal(VS2PS_Debug_NoNormal Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
+		#endif
+	#endif
+
+	return Output;
+}
+
+#if PR_DEBUG_MODE
+	#define PR_EDT_VS VS_Debug()
+	#define PR_EDT_PS PS_Debug()
+	#define PR_EDB_VS VS_Debug_Basic()
+	#define PR_EDB_PS PS_Debug_NoNormal()
+#else
+	#define PR_EDT_VS VERTEX_SHADER
+	#define PR_EDT_PS PIXEL_SHADER
+	#define PR_EDB_VS VERTEX_SHADER
+	#define PR_EDB_PS PIXEL_SHADER
+#endif
+
 #define CREATE_PASS_EDITORDETAILTEXTURED(PASS_NAME, VERTEX_SHADER, PIXEL_SHADER) \
 	pass PASS_NAME \
 	{ \
@@ -505,8 +705,8 @@ CREATE_PS_EDITORDETAILTEXTURED(VS2PS_EditorDetail, PS_EditorDetailTextured_WithE
 		ZWriteEnable = TRUE; \
 		ZFunc = PR_ZFUNC_WITHEQUAL; \
 		ColorWriteEnable = RED|BLUE|GREEN|ALPHA; \
-		VertexShader = compile vs_3_0 VERTEX_SHADER; \
-		PixelShader = compile ps_3_0 PIXEL_SHADER; \
+		VertexShader = compile vs_3_0 PR_EDT_VS; \
+		PixelShader = compile ps_3_0 PR_EDT_PS; \
 	}
 
 technique EditorDetailTextured
@@ -655,8 +855,13 @@ technique t0 <
 		ZWriteEnable = TRUE;
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 
-		VertexShader = compile vs_3_0 VS_Basic();
-		PixelShader = compile ps_3_0 PS_Basic();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
+		#else
+			VertexShader = compile vs_3_0 VS_Basic();
+			PixelShader = compile ps_3_0 PS_Basic();
+		#endif
 	}
 
 	pass p1 // LightOnly
@@ -667,8 +872,13 @@ technique t0 <
 		ZEnable = TRUE;
 		ZWriteEnable = TRUE;
 
-		VertexShader = compile vs_3_0 VS_Basic();
-		PixelShader = compile ps_3_0 PS_Basic_LightOnly();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
+		#else
+			VertexShader = compile vs_3_0 VS_Basic();
+			PixelShader = compile ps_3_0 PS_Basic_LightOnly();
+		#endif
 	}
 
 	pass p2 // ColorOnly
@@ -677,8 +887,13 @@ technique t0 <
 		ZEnable = TRUE;
 		ZWriteEnable = TRUE;
 
-		VertexShader = compile vs_3_0 VS_Basic();
-		PixelShader = compile ps_3_0 PS_Basic_ColorOnly();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
+		#else
+			VertexShader = compile vs_3_0 VS_Basic();
+			PixelShader = compile ps_3_0 PS_Basic_ColorOnly();
+		#endif
 	}
 
 	pass p3 // ColorOnly PointFilter
@@ -687,8 +902,13 @@ technique t0 <
 		ZEnable = TRUE;
 		ZWriteEnable = TRUE;
 
-		VertexShader = compile vs_3_0 VS_Basic();
-		PixelShader = compile ps_3_0 PS_Basic_ColorOnlyPointFilter();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
+		#else
+			VertexShader = compile vs_3_0 VS_Basic();
+			PixelShader = compile ps_3_0 PS_Basic_ColorOnlyPointFilter();
+		#endif
 	}
 
 	pass p4 // Hemimap LightOnly
@@ -699,8 +919,13 @@ technique t0 <
 		ZEnable = TRUE;
 		ZWriteEnable = TRUE;
 
-		VertexShader = compile vs_3_0 VS_Basic();
-		PixelShader = compile ps_3_0 PS_Basic_HemimapLightOnly();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
+		#else
+			VertexShader = compile vs_3_0 VS_Basic();
+			PixelShader = compile ps_3_0 PS_Basic_HemimapLightOnly();
+		#endif
 	}
 }
 
@@ -796,8 +1021,8 @@ PS2FB PS_EditorTopoGrid(VS2PS_EditorTopoGrid Input)
 			ZEnable = TRUE; \
 			ZWriteEnable = TRUE; \
 			ZFunc = PR_ZFUNC_WITHEQUAL; \
-			VertexShader = compile vs_3_0 VERTEX_SHADER; \
-			PixelShader = compile ps_3_0 PIXEL_SHADER; \
+			VertexShader = compile vs_3_0 PR_EDB_VS; \
+			PixelShader = compile ps_3_0 PR_EDB_PS; \
 		} \
 	}
 
@@ -847,8 +1072,13 @@ technique EditorDetailBasePass
 		ZWriteEnable = TRUE;
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 
-		VertexShader = compile vs_3_0 VS_EditorZFill();
-		PixelShader = compile ps_3_0 PS_EditorZFill();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_ZFill();
+			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
+		#else
+			VertexShader = compile vs_3_0 VS_EditorZFill();
+			PixelShader = compile ps_3_0 PS_EditorZFill();
+		#endif
 	}
 }
 
@@ -900,8 +1130,8 @@ PS2FB PS_EditorGrowth(VS2PS_EditorFoliage Input)
 			ZWriteEnable = TRUE; \
 			ZFunc = PR_ZFUNC_WITHEQUAL; \
 			ColorWriteEnable = RED|BLUE|GREEN|ALPHA; \
-			VertexShader = compile vs_3_0 VERTEX_SHADER; \
-			PixelShader = compile ps_3_0 PIXEL_SHADER; \
+			VertexShader = compile vs_3_0 PR_EDB_VS; \
+			PixelShader = compile ps_3_0 PR_EDB_PS; \
 		} \
 	}
 
@@ -979,8 +1209,13 @@ technique EditorHemimap
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
 
-		VertexShader = compile vs_3_0 VS_EditorHemimap();
-		PixelShader = compile ps_3_0 PS_EditorHemimap();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
+		#else
+			VertexShader = compile vs_3_0 VS_EditorHemimap();
+			PixelShader = compile ps_3_0 PS_EditorHemimap();
+		#endif
 	}
 
 	pass p1
@@ -991,8 +1226,13 @@ technique EditorHemimap
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ColorWriteEnable = RED|BLUE|GREEN|ALPHA;
 
-		VertexShader = compile vs_3_0 VS_EditorHemimap();
-		PixelShader = compile ps_3_0 PS_EditorHemimapAlpha();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
+		#else
+			VertexShader = compile vs_3_0 VS_EditorHemimap();
+			PixelShader = compile ps_3_0 PS_EditorHemimapAlpha();
+		#endif
 	}
 }
 
@@ -1238,8 +1478,13 @@ technique SurroundingEditorTerrain <
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		AlphaBlendEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_SET();
-		PixelShader = compile ps_3_0 PS_SET();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_SET();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SET();
+			PixelShader = compile ps_3_0 PS_SET();
+		#endif
 	}
 
 	pass p1 // ColorLighting Only
@@ -1250,7 +1495,12 @@ technique SurroundingEditorTerrain <
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		AlphaBlendEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_SET_ColorLightingOnly();
-		PixelShader = compile ps_3_0 PS_SET_ColorLightingOnly();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug_SET();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_SET_ColorLightingOnly();
+			PixelShader = compile ps_3_0 PS_SET_ColorLightingOnly();
+		#endif
 	}
 }

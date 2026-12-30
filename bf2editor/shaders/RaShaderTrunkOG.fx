@@ -184,6 +184,70 @@ PS2FB PS_TrunkOG(VS2PS Input)
 	return Output;
 };
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		float4 DebugNormal : TEXCOORD0;
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	Output.HPos = mul(float4(Input.Pos.xyz, 1.0), WorldViewProjection);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = (Input.Pos.xyz * PosUnpack.xyz) + (WorldSpaceCamPos.xyz - ObjectSpaceCamPos.xyz);
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		Output.DebugNormal.xyz = Ra_GetWorldNormal(RGraphics_ConvertUNORMtoSNORM_FLT3(Input.Normal));
+		#if PR_LOG_DEPTH
+			Output.DebugNormal.w = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal.xyz)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
+		#endif
+	#endif
+
+	return Output;
+}
+
 technique defaultTechnique
 {
 	pass p0
@@ -195,7 +259,12 @@ technique defaultTechnique
 			FillMode = WireFrame;
 		#endif
 
-		VertexShader = compile vs_3_0 VS_TrunkOG();
-		PixelShader = compile ps_3_0 PS_TrunkOG();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_TrunkOG();
+			PixelShader = compile ps_3_0 PS_TrunkOG();
+		#endif
 	}
 }

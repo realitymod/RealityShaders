@@ -102,6 +102,11 @@
 	// #define PR_TONEMAPPING
 	#define PR_TERRAIN_POINTLIGHT
 
+	#define PR_DEBUG_POSITION 0
+	#define PR_DEBUG_DEPTH 0
+	#define PR_DEBUG_NORMALS 0
+	#define PR_DEBUG_MODE (PR_DEBUG_POSITION || PR_DEBUG_DEPTH || PR_DEBUG_NORMALS)
+
 	struct RGraphics_PS2FB
 	{
 		float4 Color : COLOR0;

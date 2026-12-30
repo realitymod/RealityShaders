@@ -133,6 +133,71 @@ technique t0_States < bool Restore = false; >
 	}
 }
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		float4 DebugNormal : TEXCOORD0;
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float3 Pos = mul(Input.Pos, _World);
+	Output.HPos = mul(float4(Pos.xyz, 1.0), _WorldViewProj);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = Pos;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		Output.DebugNormal.xyz = mul(Input.Normal, (float3x3)_World);
+		#if PR_LOG_DEPTH
+			Output.DebugNormal.w = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal.xyz)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
+		#endif
+	#endif
+
+	return Output;
+}
+
 technique t0
 <
 	int Declaration[] =
@@ -148,8 +213,13 @@ technique t0
 {
 	pass p0
 	{
-		VertexShader = compile vs_3_0 VS_Debug_Basic();
-		PixelShader = compile ps_3_0 PS_Debug_Basic();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_Basic();
+		#endif
 	}
 }
 
@@ -172,8 +242,13 @@ technique marked
 		CullMode = NONE;
 		AlphaBlendEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_Debug_Basic();
-		PixelShader = compile ps_3_0 PS_Debug_Marked();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_Basic();
+			PixelShader = compile ps_3_0 PS_Debug_Marked();
+		#endif
 	}
 }
 
@@ -237,8 +312,13 @@ technique lightsource
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = TRUE;
 
-		VertexShader = compile vs_3_0 VS_Debug_LightSource();
-		PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_LightSource();
+			PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#endif
 	}
 
 	pass p1
@@ -252,8 +332,13 @@ technique lightsource
 		ZFunc = EQUAL;
 		ZWriteEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_Debug_LightSource();
-		PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_LightSource();
+			PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#endif
 	}
 }
 
@@ -277,8 +362,13 @@ technique editor
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = TRUE;
 
-		VertexShader = compile vs_3_0 VS_Debug_LightSource();
-		PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_LightSource();
+			PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#endif
 	}
 
 	pass p1
@@ -292,8 +382,13 @@ technique editor
 		ZFunc = EQUAL;
 		ZWriteEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_Debug_LightSource();
-		PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_LightSource();
+			PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#endif
 	}
 }
 
@@ -314,7 +409,12 @@ technique EditorDebug
 		ShadeMode = FLAT;
 		FillMode = SOLID;
 
-		VertexShader = compile vs_3_0 VS_Debug_LightSource();
-		PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Debug_LightSource();
+			PixelShader = compile ps_3_0 PS_Debug_LightSource();
+		#endif
 	}
 }

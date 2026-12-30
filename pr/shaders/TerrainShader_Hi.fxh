@@ -212,8 +212,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
-		PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_1();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
+			PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_1();
+		#endif
 	}
 
 	// Pass 1
@@ -237,8 +242,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_Shared_PointLight_PerVertex();
-		PixelShader = compile ps_3_0 PS_Shared_PointLight_PerVertex();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerVertex();
+			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerVertex();
+		#endif
 	}
 
 	// Pass 2 (removed)
@@ -260,8 +270,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_Shared_LowDetail();
-		PixelShader = compile ps_3_0 PS_Shared_LowDetail();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_LowDetail();
+			PixelShader = compile ps_3_0 PS_Shared_LowDetail();
+		#endif
 	}
 
 	// Pass 4
@@ -288,8 +303,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_FullDetail_Hi();
-		PixelShader = compile ps_3_0 PS_FullDetail_Hi();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
+			PixelShader = compile ps_3_0 PS_FullDetail_Hi();
+		#endif
 	}
 
 	// Pass 5
@@ -309,8 +329,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_FullDetail_Hi();
-		PixelShader = compile ps_3_0 PS_FullDetail_Hi_Mounten();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
+			PixelShader = compile ps_3_0 PS_FullDetail_Hi_Mounten();
+		#endif
 	}
 
 	// Pass 6 (removed)
@@ -333,8 +358,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_Shared_DirectionalLightShadows();
-		PixelShader = compile ps_3_0 PS_Shared_DirectionalLightShadows();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_DirectionalLightShadows();
+			PixelShader = compile ps_3_0 PS_Shared_DirectionalLightShadows();
+		#endif
 	}
 
 	// Pass 8 (removed)
@@ -369,8 +399,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_FullDetail_Hi();
-		PixelShader = compile ps_3_0 PS_FullDetail_Hi_EnvMap();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
+			PixelShader = compile ps_3_0 PS_FullDetail_Hi_EnvMap();
+		#endif
 	}
 
 	// Pass 12 (removed)
@@ -393,8 +428,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_Shared_PointLight_PerPixel();
-		PixelShader = compile ps_3_0 PS_Shared_PointLight_PerPixel();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerPixel();
+			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerPixel();
+		#endif
 	}
 
 	// Pass 14
@@ -418,8 +458,13 @@ technique Hi_Terrain
 			GET_RENDERSTATES_NV4X
 		#endif
 
-		VertexShader = compile vs_3_0 VS_Shared_UnderWater();
-		PixelShader = compile ps_3_0 PS_Shared_UnderWater();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_UnderWater();
+			PixelShader = compile ps_3_0 PS_Shared_UnderWater();
+		#endif
 	}
 
 	// Pass 15
@@ -434,7 +479,12 @@ technique Hi_Terrain
 
 		AlphaBlendEnable = FALSE;
 
-		VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
-		PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_2();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
+			PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_2();
+		#endif
 	}
 }

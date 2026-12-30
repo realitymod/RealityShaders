@@ -281,6 +281,87 @@ PS2FB PS_Particle_High(VS2PS Input)
 	SrcBlend = SRCBLEND; \
 	DestBlend = DESTBLEND; \
 
+struct VS2PS_Debug
+{
+	float4 HPos : POSITION;
+	#if PR_DEBUG_POSITION
+		float4 DebugPos : TEXCOORD0;
+	#elif PR_DEBUG_DEPTH
+		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			float DebugLogDepth : TEXCOORD0;
+		#endif
+	#endif
+};
+
+VS2PS_Debug VS_Debug(APP2VS Input)
+{
+	VS2PS_Debug Output = (VS2PS_Debug)0.0;
+
+	float AgeFactor = Input.AgeFactorAndGraphIndex[0];
+	float ID = Input.AgeFactorAndGraphIndex[1];
+	float RandomSize = Input.RandomSizeAlphaAndIntensityBlendFactor[0];
+	float4 Rotation = DECODE_SHORT(Input.RotationAndWaterSurfaceOffset);
+
+	float AgeFactor2 = AgeFactor * AgeFactor;
+	float AgeFactor3 = AgeFactor2 * AgeFactor;
+	float4 CubicPolynomial = float4(AgeFactor3, AgeFactor2, AgeFactor, 1.0);
+	float SizeFactor = min(dot(Template[ID].m_sizeGraph, CubicPolynomial), 1.0);
+
+	float3 WorldPos = Input.Pos.xyz;
+	float Size = (SizeFactor * Template[ID].m_uvRangeLMapIntensiyAndParticleMaxSize.w) + RandomSize;
+	float3 ScaledPos = WorldPos + (Input.DisplaceCoords * Size);
+	ScaledPos.y += Rotation.w;
+
+	float4 ViewPos = mul(float4(ScaledPos, 1.0), _ViewMat);
+	Output.HPos = mul(ViewPos, _ProjMat);
+
+	#if PR_LOG_DEPTH || PR_DEBUG_DEPTH
+		float LogDepth = Output.HPos.w + 1.0;
+	#endif
+
+	#if PR_DEBUG_POSITION
+		Output.DebugPos.xyz = ScaledPos;
+		#if PR_LOG_DEPTH
+			Output.DebugPos.w = LogDepth;
+		#endif
+	#elif PR_DEBUG_DEPTH
+		Output.DebugDepth = LogDepth;
+	#elif PR_DEBUG_NORMALS
+		#if PR_LOG_DEPTH
+			Output.DebugLogDepth = LogDepth;
+		#endif
+	#endif
+
+	return Output;
+}
+
+PS2FB PS_Debug(VS2PS_Debug Input)
+{
+	PS2FB Output = (PS2FB)0.0;
+
+	#if PR_DEBUG_POSITION
+		Output.Color = float4(Input.DebugPos.xyz, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugPos.w);
+		#endif
+	#elif PR_DEBUG_DEPTH
+		float DepthColor = RDepth_ApplyLogarithmicDepth(Input.DebugDepth);
+		Output.Color = float4(DepthColor.xxx, 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = DepthColor;
+		#endif
+	#elif PR_DEBUG_NORMALS
+		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
+		#if PR_LOG_DEPTH
+			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
+		#endif
+	#endif
+
+	return Output;
+}
+
 technique NSAParticleShowFill
 <
 >
@@ -288,8 +369,13 @@ technique NSAParticleShowFill
 	pass p0
 	{
 		GET_RENDERSTATES_NSAP(ONE, ONE)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_ShowFill();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_ShowFill();
+		#endif
 	}
 }
 
@@ -300,8 +386,13 @@ technique NSAParticleLow
 	pass p0
 	{
 		GET_RENDERSTATES_NSAP(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_Low();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_Low();
+		#endif
 	}
 }
 
@@ -312,8 +403,13 @@ technique NSAParticleMedium
 	pass p0
 	{
 		GET_RENDERSTATES_NSAP(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_Medium();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_Medium();
+		#endif
 	}
 }
 
@@ -324,7 +420,12 @@ technique NSAParticleHigh
 	pass p0
 	{
 		GET_RENDERSTATES_NSAP(SRCALPHA, INVSRCALPHA)
-		VertexShader = compile vs_3_0 VS_Particle();
-		PixelShader = compile ps_3_0 PS_Particle_High();
+		#if PR_DEBUG_MODE
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
+		#else
+			VertexShader = compile vs_3_0 VS_Particle();
+			PixelShader = compile ps_3_0 PS_Particle_High();
+		#endif
 	}
 }
