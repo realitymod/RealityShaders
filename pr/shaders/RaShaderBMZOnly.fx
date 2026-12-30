@@ -181,15 +181,12 @@ technique Variable
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = TRUE;
 
-		#if !PR_DEBUG_MODE
-			ColorWriteEnable = 0;
-		#endif
-		CullMode = CCW;
-
 		#if PR_DEBUG_MODE
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ColorWriteEnable = 0;
+
 			VertexShader = compile vs_3_0 VS_BM_ZOnly();
 			PixelShader = compile ps_3_0 PS_BM_ZOnly();
 		#endif

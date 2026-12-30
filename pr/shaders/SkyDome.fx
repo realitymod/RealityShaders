@@ -459,14 +459,16 @@ technique SkyDomeSunFlare
 		ZFunc = ALWAYS;
 		ZWriteEnable = FALSE;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = ONE;
-		DestBlend = ONE;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = ONE;
+			DestBlend = ONE;
+
 			VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
 			PixelShader = compile ps_3_0 PS_SkyDome_SunFlare();
 		#endif

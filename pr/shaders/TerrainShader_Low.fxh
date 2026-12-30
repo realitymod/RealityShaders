@@ -37,16 +37,14 @@ technique Low_Terrain
 
 		#if PR_DEBUG_MODE
 			AlphaBlendEnable = FALSE;
+
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
 		#else
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
 			DestBlend = ONE;
-		#endif
 
-		#if PR_DEBUG_MODE
-			VertexShader = compile vs_3_0 VS_Debug();
-			PixelShader = compile ps_3_0 PS_Debug();
-		#else
 			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerVertex();
 			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerVertex();
 		#endif
@@ -149,6 +147,9 @@ technique Low_Terrain
 
 		#if PR_DEBUG_MODE
 			AlphaBlendEnable = FALSE;
+
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
 		#else
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
@@ -157,12 +158,7 @@ technique Low_Terrain
 
 		#if IS_NV4X
 			GET_RENDERSTATES_NV4X
-		#endif
 
-		#if PR_DEBUG_MODE
-			VertexShader = compile vs_3_0 VS_Debug();
-			PixelShader = compile ps_3_0 PS_Debug();
-		#else
 			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerPixel();
 			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerPixel();
 		#endif

@@ -240,12 +240,14 @@ technique marked
 	pass p0
 	{
 		CullMode = NONE;
-		AlphaBlendEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Marked();
 		#endif

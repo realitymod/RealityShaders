@@ -1478,12 +1478,15 @@ technique SurroundingEditorTerrain <
 		ZEnable = TRUE;
 		ZWriteEnable = TRUE;
 		ZFunc = PR_ZFUNC_WITHEQUAL;
-		AlphaBlendEnable = FALSE;
 
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_SET();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_SET();
 			PixelShader = compile ps_3_0 PS_SET();
 		#endif
@@ -1495,12 +1498,14 @@ technique SurroundingEditorTerrain <
 		ZEnable = TRUE;
 		ZWriteEnable = TRUE;
 		ZFunc = PR_ZFUNC_WITHEQUAL;
-		AlphaBlendEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_SET();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_SET_ColorLightingOnly();
 			PixelShader = compile ps_3_0 PS_SET_ColorLightingOnly();
 		#endif

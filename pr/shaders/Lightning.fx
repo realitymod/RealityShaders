@@ -159,14 +159,16 @@ technique Lightning
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = TRUE;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = ONE;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = ONE;
+
 			VertexShader = compile vs_3_0 VS_Lightning();
 			PixelShader = compile ps_3_0 PS_Lightning();
 		#endif

@@ -712,19 +712,13 @@ technique spotlight
 	{
 		CullMode = NONE;
 
-		#if !PR_DEBUG_MODE
-			ColorWriteEnable = 0;
-		#endif
-
-		AlphaBlendEnable = FALSE;
-
-		ZFunc = PR_ZFUNC_WITHEQUAL;
-		ZWriteEnable = TRUE;
-
 		#if PR_DEBUG_MODE
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			ColorWriteEnable = 0;
+			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_Debug_SpotLight();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif

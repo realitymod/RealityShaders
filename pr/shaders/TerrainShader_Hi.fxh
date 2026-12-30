@@ -232,6 +232,9 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			AlphaBlendEnable = FALSE;
+
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
 		#else
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
@@ -244,12 +247,7 @@ technique Hi_Terrain
 
 		#if IS_NV4X
 			GET_RENDERSTATES_NV4X
-		#endif
 
-		#if PR_DEBUG_MODE
-			VertexShader = compile vs_3_0 VS_Debug();
-			PixelShader = compile ps_3_0 PS_Debug();
-		#else
 			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerVertex();
 			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerVertex();
 		#endif
@@ -294,6 +292,9 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			AlphaBlendEnable = FALSE;
+
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
 		#else
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
@@ -309,12 +310,7 @@ technique Hi_Terrain
 
 		#if IS_NV4X
 			GET_RENDERSTATES_NV4X
-		#endif
 
-		#if PR_DEBUG_MODE
-			VertexShader = compile vs_3_0 VS_Debug();
-			PixelShader = compile ps_3_0 PS_Debug();
-		#else
 			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
 			PixelShader = compile ps_3_0 PS_FullDetail_Hi();
 		#endif
@@ -331,6 +327,9 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			AlphaBlendEnable = FALSE;
+
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
 		#else
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
@@ -339,12 +338,7 @@ technique Hi_Terrain
 
 		#if IS_NV4X
 			GET_RENDERSTATES_NV4X
-		#endif
 
-		#if PR_DEBUG_MODE
-			VertexShader = compile vs_3_0 VS_Debug();
-			PixelShader = compile ps_3_0 PS_Debug();
-		#else
 			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
 			PixelShader = compile ps_3_0 PS_FullDetail_Hi_Mounten();
 		#endif
@@ -399,6 +393,9 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			AlphaBlendEnable = FALSE;
+
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
 		#else
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
@@ -413,12 +410,7 @@ technique Hi_Terrain
 
 		#if IS_NV4X
 			GET_RENDERSTATES_NV4X
-		#endif
 
-		#if PR_DEBUG_MODE
-			VertexShader = compile vs_3_0 VS_Debug();
-			PixelShader = compile ps_3_0 PS_Debug();
-		#else
 			VertexShader = compile vs_3_0 VS_FullDetail_Hi();
 			PixelShader = compile ps_3_0 PS_FullDetail_Hi_EnvMap();
 		#endif
@@ -438,6 +430,9 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			AlphaBlendEnable = FALSE;
+
+			VertexShader = compile vs_3_0 VS_Debug();
+			PixelShader = compile ps_3_0 PS_Debug();
 		#else
 			AlphaBlendEnable = TRUE;
 			SrcBlend = ONE;
@@ -446,12 +441,7 @@ technique Hi_Terrain
 
 		#if IS_NV4X
 			GET_RENDERSTATES_NV4X
-		#endif
 
-		#if PR_DEBUG_MODE
-			VertexShader = compile vs_3_0 VS_Debug();
-			PixelShader = compile ps_3_0 PS_Debug();
-		#else
 			VertexShader = compile vs_3_0 VS_Shared_PointLight_PerPixel();
 			PixelShader = compile ps_3_0 PS_Shared_PointLight_PerPixel();
 		#endif

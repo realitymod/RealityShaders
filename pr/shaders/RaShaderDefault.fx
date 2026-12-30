@@ -147,14 +147,16 @@ technique defaultShader
 		CullMode = NONE;
 		AlphaTestEnable = FALSE;
 
-		AlphaBlendEnable = (alphaBlendEnable);
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = (alphaBlendEnable);
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Default();
 			PixelShader = compile ps_3_0 PS_Default();
 		#endif

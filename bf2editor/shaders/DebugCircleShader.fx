@@ -160,14 +160,16 @@ technique t0
 		ZWriteEnable = TRUE;
 		DepthBias = PR_DEPTHBIAS_DEBUG;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Debug_Circle();
 			PixelShader = compile ps_3_0 PS_Debug_Circle();
 		#endif

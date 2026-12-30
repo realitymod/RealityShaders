@@ -242,14 +242,16 @@ technique roadcompiledFull
 		AlphaFunc = GREATER;
 		AlphaRef = 0;
 
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_RoadCompiled();
 			PixelShader = compile ps_3_0 PS_RoadCompiled();
 		#endif
@@ -262,12 +264,14 @@ technique roadcompiledFull
 		DepthBias = PR_DEPTHBIAS_ROAD;
 		SlopeScaleDepthBias = PR_SLOPESCALE_ROAD;
 
-		AlphaBlendEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_RoadCompiled();
 			PixelShader = compile ps_3_0 PS_RoadCompiled();
 		#endif

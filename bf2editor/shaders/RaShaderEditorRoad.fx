@@ -255,14 +255,16 @@ technique defaultTechnique
 		AlphaTestEnable = TRUE;
 		AlphaFunc = GREATER;
 		AlphaRef = 0;
-		AlphaBlendEnable = TRUE;
-		SrcBlend = SRCALPHA;
-		DestBlend = INVSRCALPHA;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = TRUE;
+			SrcBlend = SRCALPHA;
+			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Editor_Road();
 			PixelShader = compile ps_3_0 PS_Editor_Road();
 		#endif

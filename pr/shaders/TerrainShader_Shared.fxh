@@ -657,12 +657,14 @@ technique Shared_SurroundingTerrain
 		ZFunc = PR_ZFUNC_WITHEQUAL;
 		ZWriteEnable = TRUE;
 
-		AlphaBlendEnable = FALSE;
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_ST();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Shared_ST_Normal();
 			PixelShader = compile ps_3_0 PS_Shared_ST_Normal();
 		#endif

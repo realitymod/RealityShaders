@@ -175,14 +175,16 @@ technique defaultTechnique
 		AlphaTestEnable = (AlphaTest);
 		AlphaRef = (alphaRef);
 
-		AlphaBlendEnable = (AlphaBlendEnable);
-		SrcBlend = (srcBlend);
-		DestBlend = (destBlend);
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaBlendEnable = (AlphaBlendEnable);
+			SrcBlend = (srcBlend);
+			DestBlend = (destBlend);
+
 			VertexShader = compile vs_3_0 VS_DiffuseBone();
 			PixelShader = compile ps_3_0 PS_DiffuseBone();
 		#endif

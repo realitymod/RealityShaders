@@ -404,20 +404,22 @@ technique defaultTechnique
 		AlphaRef = PR_ALPHA_REF_LEAF;
 		AlphaFunc = GREATER;
 
-		#if _POINTLIGHT_
-			AlphaBlendEnable = TRUE;
-			SrcBlend = ONE;
-			DestBlend = ONE;
-		#else
-			AlphaBlendEnable = FALSE;
-			SrcBlend = (srcBlend);
-			DestBlend = (destBlend);
-		#endif
-
 		#if PR_DEBUG_MODE
+			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			#if _POINTLIGHT_
+				AlphaBlendEnable = TRUE;
+				SrcBlend = ONE;
+				DestBlend = ONE;
+			#else
+				AlphaBlendEnable = FALSE;
+				SrcBlend = (srcBlend);
+				DestBlend = (destBlend);
+			#endif
+
 			VertexShader = compile vs_3_0 VS_Leaf();
 			PixelShader = compile ps_3_0 PS_Leaf();
 		#endif
