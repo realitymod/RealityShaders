@@ -237,12 +237,6 @@
 		#define PR_SHADOW_FILTER LINEAR
 	#endif
 
-	#if PR_IS_REVERSED_Z
-		#define PR_SHADOW_BORDER_COLOR 0x00000000
-	#else
-		#define PR_SHADOW_BORDER_COLOR 0xFFFFFFFF
-	#endif
-
 	#define CREATE_SHADOW_SAMPLER(SAMPLER_NAME, TEXTURE) \
 		sampler SAMPLER_NAME = sampler_state \
 		{ \
@@ -250,10 +244,9 @@
 			MinFilter = PR_SHADOW_FILTER; \
 			MagFilter = PR_SHADOW_FILTER; \
 			MipFilter = PR_SHADOW_FILTER; \
-			AddressU = BORDER; \
-			AddressV = BORDER; \
-			AddressW = BORDER; \
-			BorderColor = PR_SHADOW_BORDER_COLOR; \
+			AddressU = CLAMP; \
+			AddressV = CLAMP; \
+			AddressW = CLAMP; \
 		}; \
 
 	texture ShadowMap : SHADOWMAP;
