@@ -133,8 +133,8 @@
 		AlphaBlendEnable = TRUE; \
 		SrcBlend = ONE; \
 		DestBlend = ONE; \
-		ZEnable = FALSE; \
-		ZWriteEnable = FALSE;
+		ZEnable = TRUE; \
+		ZWriteEnable = TRUE;
 
 	#define PR_DEBUG_OVERDRAW_COLOR_DEFAULT (float3(0.60, 0.45, 0.35) * PR_DEBUG_OVERDRAW_INTENSITY)     // Warm Muted Clay
 	#define PR_DEBUG_OVERDRAW_COLOR_TERRAIN (float3(0.55, 0.42, 0.25) * PR_DEBUG_OVERDRAW_INTENSITY)     // Earthy Ochre

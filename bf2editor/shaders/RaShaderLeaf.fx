@@ -399,6 +399,9 @@ technique defaultTechnique
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				AlphaTestEnable = TRUE;
+				AlphaRef = PR_ALPHA_REF_LEAF;
+				AlphaFunc = GREATER;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;

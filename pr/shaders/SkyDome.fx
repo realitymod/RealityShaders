@@ -368,6 +368,7 @@ technique SkyDomeUnderWater
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -389,6 +390,7 @@ technique SkyDomeNV3x
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -410,6 +412,7 @@ technique SkyDomeNV3xLit
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -431,6 +434,7 @@ technique SkyDomeNV3xDualClouds
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -452,6 +456,7 @@ technique SkyDomeNV3xNoClouds
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -473,6 +478,7 @@ technique SkyDomeNV3xNoCloudsLit
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -496,6 +502,7 @@ technique SkyDomeSunFlare
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -532,6 +539,7 @@ technique SkyDomeFlareOccludeCheck
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -573,6 +581,7 @@ technique SkyDomeFlareOcclude
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;

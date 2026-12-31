@@ -367,6 +367,7 @@ technique TrailShowFill
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -393,6 +394,7 @@ technique TrailLow
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -419,6 +421,7 @@ technique TrailMedium
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -445,6 +448,7 @@ technique TrailHigh
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif

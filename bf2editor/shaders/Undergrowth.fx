@@ -290,11 +290,14 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 #if PR_DEBUG_MODE
 	#if PR_DEBUG_OVERDRAW
 		#define PR_UG_RENDERSTATES \
+			AlphaTestEnable = TRUE; \
+			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
+			AlphaFunc = GREATER; \
 			AlphaBlendEnable = TRUE; \
 			SrcBlend = ONE; \
 			DestBlend = ONE; \
-			ZEnable = FALSE; \
-			ZWriteEnable = FALSE;
+			ZEnable = TRUE; \
+			ZWriteEnable = TRUE;
 	#elif PR_DEBUG_WIREFRAME
 		#define PR_UG_RENDERSTATES \
 			FillMode = WIREFRAME; \

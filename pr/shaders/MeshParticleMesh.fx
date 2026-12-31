@@ -205,6 +205,7 @@ technique Diffuse
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -230,6 +231,7 @@ technique Additive
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -255,6 +257,7 @@ technique DiffuseWithZWrite
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ZWriteEnable = FALSE;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif

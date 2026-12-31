@@ -888,10 +888,7 @@ technique t0 <
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				ColorWriteEnable = 0;
-				AlphaBlendEnable = FALSE;
-				ZEnable = FALSE;
-				ZWriteEnable = FALSE;
+PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -972,10 +969,7 @@ technique t0 <
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				ColorWriteEnable = 0;
-				AlphaBlendEnable = FALSE;
-				ZEnable = FALSE;
-				ZWriteEnable = FALSE;
+PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -1321,10 +1315,7 @@ technique EditorHemimap
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				ColorWriteEnable = 0;
-				AlphaBlendEnable = FALSE;
-				ZEnable = FALSE;
-				ZWriteEnable = FALSE;
+PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -1616,10 +1607,7 @@ technique SurroundingEditorTerrain <
 		CullMode = CW;
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				ColorWriteEnable = 0;
-				AlphaBlendEnable = FALSE;
-				ZEnable = FALSE;
-				ZWriteEnable = FALSE;
+PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;

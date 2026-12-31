@@ -13,10 +13,7 @@ technique Low_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				ColorWriteEnable = 0;
-				AlphaBlendEnable = FALSE;
-				ZEnable = FALSE;
-				ZWriteEnable = FALSE;
+				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -126,10 +123,7 @@ technique Low_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				ColorWriteEnable = 0;
-				AlphaBlendEnable = FALSE;
-				ZEnable = FALSE;
-				ZWriteEnable = FALSE;
+				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -163,10 +157,7 @@ technique Low_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				ColorWriteEnable = 0;
-				AlphaBlendEnable = FALSE;
-				ZEnable = FALSE;
-				ZWriteEnable = FALSE;
+				PR_DEBUG_OVERDRAW_RENDERSTATES
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
