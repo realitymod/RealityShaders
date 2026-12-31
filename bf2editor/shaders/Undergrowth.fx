@@ -230,6 +230,8 @@ struct VS2PS_Debug
 		#if PR_LOG_DEPTH
 			float DebugLogDepth : TEXCOORD0;
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		float2 DebugTex0 : TEXCOORD0;
 	#endif
 };
 
@@ -255,6 +257,8 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 		#if PR_LOG_DEPTH
 			Output.DebugLogDepth = LogDepth;
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		Output.DebugTex0 = DECODE_SHORT(Input.Tex0);
 	#endif
 
 	return Output;
@@ -280,7 +284,11 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
-	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
+	#elif PR_DEBUG_OVERDRAW
+		float Alpha = saturate(tex2D(SampleColorMap, Input.DebugTex0).a * (_Transparency_x8.a * 8.0));
+		RPixel_SetHashedAlphaTest(Input.DebugTex0, Alpha);
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_UNDERGROWTH, Alpha);
+	#elif PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_UNDERGROWTH, 1.0);
 	#endif
 

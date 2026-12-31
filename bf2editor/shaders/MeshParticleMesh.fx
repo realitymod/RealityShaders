@@ -159,6 +159,8 @@ struct VS2PS_Debug
 		float DebugDepth : TEXCOORD0;
 	#elif PR_DEBUG_NORMALS
 		float3 DebugNormal : TEXCOORD0;
+	#elif PR_DEBUG_OVERDRAW
+		float2 DebugTex0 : TEXCOORD0;
 	#endif
 };
 
@@ -176,6 +178,8 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 		Output.DebugDepth = Output.HPos.w + 1.0;
 	#elif PR_DEBUG_NORMALS
 		Output.DebugNormal = mul(Input.Normal, (float3x3)_MatOneBoneSkinning[IndexVector[0]]);
+	#elif PR_DEBUG_OVERDRAW
+		Output.DebugTex0 = Input.TexCoord;
 	#endif
 
 	#if PR_LOG_DEPTH
@@ -196,7 +200,10 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		Output.Color = float4(DepthColor.xxx, 1.0);
 	#elif PR_DEBUG_NORMALS
 		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(normalize(Input.DebugNormal)), 1.0);
-	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
+	#elif PR_DEBUG_OVERDRAW
+		float Alpha = tex2D(SampleDiffuseMap, Input.DebugTex0).a;
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, Alpha);
+	#elif PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, 1.0);
 	#endif
 
@@ -212,6 +219,9 @@ technique Diffuse
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = 0;
+				AlphaFunc = GREATER;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -238,6 +248,9 @@ technique Additive
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = 0;
+				AlphaFunc = GREATER;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -264,6 +277,9 @@ technique DiffuseWithZWrite
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = 0;
+				AlphaFunc = GREATER;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif

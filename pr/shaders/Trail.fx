@@ -284,6 +284,8 @@ struct VS2PS_Debug
 		float DebugDepth : TEXCOORD0;
 	#elif PR_DEBUG_NORMALS
 		float4 DebugNormal : TEXCOORD0;
+	#elif PR_DEBUG_OVERDRAW
+		float2 DebugTex0 : TEXCOORD0;
 	#endif
 };
 
@@ -317,6 +319,17 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 		#if PR_LOG_DEPTH
 			Output.DebugNormal.w = LogDepth;
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		float2 RotatedTexCoords = Input.TexCoords;
+		RotatedTexCoords.x -= Age * Template.m_fadeInOutTileFactorAndUVOffsetVelocity.w;
+		RotatedTexCoords.xy *= Template.m_uvRangeLMapIntensiyAndParticleMaxSize.xy;
+		RotatedTexCoords.x *= Template.m_fadeInOutTileFactorAndUVOffsetVelocity.z / Template.m_uvRangeLMapIntensiyAndParticleMaxSize.w;
+		RotatedTexCoords.y = -RotatedTexCoords.y;
+		RotatedTexCoords.xy += Template.m_uvRangeLMapIntensiyAndParticleMaxSize.xy;
+		RotatedTexCoords.y *= 0.5;
+
+		float4 UVOffsets = DECODE_SHORT(Input.UVOffsets);
+		Output.DebugTex0 = RotatedTexCoords.xy + UVOffsets.xy;
 	#endif
 
 	return Output;
@@ -342,7 +355,10 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugNormal.w);
 		#endif
-	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
+	#elif PR_DEBUG_OVERDRAW
+		float Alpha = tex2D(SampleDiffuseMap, Input.DebugTex0).a;
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, Alpha);
+	#elif PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, 1.0);
 	#endif
 
@@ -360,6 +376,8 @@ technique TrailShowFill
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = (_AlphaPixelTestRef);
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -387,6 +405,8 @@ technique TrailLow
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = (_AlphaPixelTestRef);
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -414,6 +434,8 @@ technique TrailMedium
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = (_AlphaPixelTestRef);
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -441,6 +463,8 @@ technique TrailHigh
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = (_AlphaPixelTestRef);
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif

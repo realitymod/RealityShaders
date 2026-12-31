@@ -128,7 +128,7 @@
 		#define PR_DEBUG_WIREFRAME 1
 	#endif
 
-	#define PR_DEBUG_OVERDRAW_INTENSITY 0.08
+	#define PR_DEBUG_OVERDRAW_INTENSITY 0.1
 	#define PR_DEBUG_OVERDRAW_RENDERSTATES \
 		AlphaBlendEnable = TRUE; \
 		SrcBlend = ONE; \

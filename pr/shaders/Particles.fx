@@ -295,6 +295,8 @@ struct VS2PS_Debug
 		float3 DebugPos : TEXCOORD0;
 	#elif PR_DEBUG_DEPTH
 		float DebugDepth : TEXCOORD0;
+	#elif PR_DEBUG_OVERDRAW
+		float2 DebugTex0 : TEXCOORD0;
 	#endif
 };
 
@@ -321,6 +323,18 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 		Output.DebugPos = WorldPos;
 	#elif PR_DEBUG_DEPTH
 		Output.DebugDepth = Output.HPos.w + 1.0;
+	#elif PR_DEBUG_OVERDRAW
+		float4 Rotation = DECODE_SHORT(Input.RotationAndWaterSurfaceOffset);
+		float2 TexCoords = DECODE_SHORT(Input.TexCoords);
+		float4 UVOffsets = DECODE_SHORT(Input.UVOffsets);
+		float2x2 RotationMat = { Rotation.y, Rotation.x, -Rotation.x, Rotation.y };
+		float2 RotatedTexCoords = mul(TexCoords.xy, RotationMat);
+
+		RotatedTexCoords *= Template[ID].m_uvRangeLMapIntensiyAndParticleMaxSize.xy * _UVScale;
+		RotatedTexCoords.y = -RotatedTexCoords.y;
+		RotatedTexCoords = RotatedTexCoords + Template[ID].m_uvRangeLMapIntensiyAndParticleMaxSize.xy;
+		RotatedTexCoords *= 0.5;
+		Output.DebugTex0 = RotatedTexCoords + UVOffsets.xy;
 	#endif
 
 	#if PR_LOG_DEPTH
@@ -341,7 +355,10 @@ RGraphics_PS2FB_NoDepth PS_Debug(VS2PS_Debug Input)
 		Output.Color = float4(DepthColor.xxx, 1.0);
 	#elif PR_DEBUG_NORMALS
 		Output.Color = float4(RGraphics_ConvertSNORMtoUNORM_FLT3(float3(0.0, 0.0, 1.0)), 1.0);
-	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
+	#elif PR_DEBUG_OVERDRAW
+		float Alpha = tex2D(SampleDiffuseMap, Input.DebugTex0).a;
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, Alpha);
+	#elif PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, 1.0);
 	#endif
 
@@ -357,6 +374,9 @@ technique ParticleShowFill
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaFunc = GREATER;
+				AlphaRef = 0;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -383,6 +403,9 @@ technique ParticleLow
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaFunc = GREATER;
+				AlphaRef = 0;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -409,6 +432,9 @@ technique ParticleMedium
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaFunc = GREATER;
+				AlphaRef = 0;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -435,6 +461,9 @@ technique ParticleHigh
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaFunc = GREATER;
+				AlphaRef = 0;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -461,6 +490,9 @@ technique AdditiveLow
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaFunc = GREATER;
+				AlphaRef = 0;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -487,6 +519,9 @@ technique AdditiveHigh
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaFunc = GREATER;
+				AlphaRef = 0;
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif

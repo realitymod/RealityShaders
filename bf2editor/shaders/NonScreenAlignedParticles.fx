@@ -290,6 +290,8 @@ struct VS2PS_Debug
 		#if PR_LOG_DEPTH
 			float DebugLogDepth : TEXCOORD0;
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		float2 DebugTex0 : TEXCOORD0;
 	#endif
 };
 
@@ -330,6 +332,17 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 		#if PR_LOG_DEPTH
 			Output.DebugLogDepth = LogDepth;
 		#endif
+	#elif PR_DEBUG_OVERDRAW
+		float2 TexCoords = DECODE_SHORT(Input.TexCoords);
+		float4 UVOffsets = DECODE_SHORT(Input.UVOffsets);
+		float2x2 RotationMat = { Rotation.y, Rotation.x, -Rotation.x, Rotation.y };
+		float2 RotatedTexCoords = mul(TexCoords.xy, RotationMat);
+
+		RotatedTexCoords *= Template[ID].m_uvRangeLMapIntensiyAndParticleMaxSize.xy * _UVScale;
+		RotatedTexCoords.y = -RotatedTexCoords.y;
+		RotatedTexCoords = RotatedTexCoords + Template[ID].m_uvRangeLMapIntensiyAndParticleMaxSize.xy;
+		RotatedTexCoords *= 0.5;
+		Output.DebugTex0 = RotatedTexCoords + UVOffsets.xy;
 	#endif
 
 	return Output;
@@ -355,7 +368,10 @@ PS2FB PS_Debug(VS2PS_Debug Input)
 		#if PR_LOG_DEPTH
 			Output.Depth = RDepth_ApplyLogarithmicDepth(Input.DebugLogDepth);
 		#endif
-	#elif PR_DEBUG_OVERDRAW || PR_DEBUG_WIREFRAME
+	#elif PR_DEBUG_OVERDRAW
+		float Alpha = tex2D(SampleDiffuseMap, Input.DebugTex0).a;
+		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, Alpha);
+	#elif PR_DEBUG_WIREFRAME
 		Output.Color = float4(PR_DEBUG_OVERDRAW_COLOR_PARTICLE, 1.0);
 	#endif
 
@@ -373,6 +389,8 @@ technique NSAParticleShowFill
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = (_AlphaPixelTestRef);
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -400,6 +418,8 @@ technique NSAParticleLow
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = (_AlphaPixelTestRef);
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -427,6 +447,8 @@ technique NSAParticleMedium
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = (_AlphaPixelTestRef);
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
@@ -454,6 +476,8 @@ technique NSAParticleHigh
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
 				ZWriteEnable = FALSE;
+				AlphaTestEnable = TRUE;
+				AlphaRef = (_AlphaPixelTestRef);
 			#elif PR_DEBUG_WIREFRAME
 				FillMode = WIREFRAME;
 			#endif
