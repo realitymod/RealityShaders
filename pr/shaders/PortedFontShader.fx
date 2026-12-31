@@ -31,7 +31,7 @@ float4 _Alpha : BLENDALPHA;
 		MipFilter = LINEAR; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
-	}; \
+	};
 
 texture Tex0: TEXLAYER0;
 CREATE_SAMPLER(SampleTex0_Clamp, Tex0, CLAMP)

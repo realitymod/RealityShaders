@@ -39,7 +39,7 @@ float4 ParallaxScaleBias;
 		MaxAnisotropy = PR_MAX_ANISOTROPY; \
 		AddressU = WRAP; \
 		AddressV = WRAP; \
-	}; \
+	};
 
 texture LightMap;
 CREATE_SAMPLER(SampleLightMap, LightMap)

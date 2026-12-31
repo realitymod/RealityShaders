@@ -222,7 +222,7 @@
 			DATA_TYPE Noise = lerp(lerp(A, B, UV.x), lerp(C, D, UV.x), UV.y); \
 			Noise = OutputSigned ? Noise : saturate(RGraphics_ConvertSNORMtoUNORM_FLT##LENGTH(Noise)); \
 			return Noise; \
-		} \
+		}
 
 	TEMPLATE_RPIXEL_GET_GRADIENT_NOISE(float, 1) // float RPixel_GetGradientNoise_FLT1(float2 Tex, float Bias, bool OutputSigned)
 	TEMPLATE_RPIXEL_GET_GRADIENT_NOISE(float2, 2) // float2 RPixel_GetGradientNoise_FLT2(float2 Tex, float Bias, bool OutputSigned)

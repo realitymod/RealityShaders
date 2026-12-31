@@ -171,7 +171,7 @@ PS2FB PS_Decals(VS2PS Input)
 	ZWriteEnable = FALSE; \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCALPHA; \
-	DestBlend = INVSRCALPHA; \
+	DestBlend = INVSRCALPHA;
 
 struct VS2PS_Debug
 {

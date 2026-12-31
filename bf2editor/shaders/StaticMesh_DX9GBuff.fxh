@@ -1034,7 +1034,6 @@ PS2FB_MRT PS_GBuffBaseDetailDirtCrackLMParallax(VS2PS_GBuffBaseDetailDirtCrackLM
 			ZFunc = EQUAL; \
 			ZEnable = TRUE; \
 			StencilEnable = FALSE; \
-			\
 			VertexShader = compile vs_3_0 VERTEX_SHADER; \
 			PixelShader = compile ps_3_0 PIXEL_SHADER; \
 		} \
@@ -1050,7 +1049,6 @@ PS2FB_MRT PS_GBuffBaseDetailDirtCrackLMParallax(VS2PS_GBuffBaseDetailDirtCrackLM
 			ZFunc = PR_ZFUNC_WITHEQUAL; \
 			ColorWriteEnable = RED|BLUE|GREEN|ALPHA; \
 			StencilEnable = FALSE; \
-			\
 			VertexShader = compile vs_3_0 VERTEX_SHADER; \
 			PixelShader = compile ps_3_0 PIXEL_SHADER; \
 		} \

@@ -40,7 +40,7 @@ float4 _TexProjScale : TEXPROJSCALE;
 		MaxAnisotropy = PR_MAX_ANISOTROPY; \
 		AddressU = ADDRESS_U; \
 		AddressV = ADDRESS_V; \
-	}; \
+	};
 
 texture DetailMap0 : TEXLAYER3;
 CREATE_SAMPLER(SampleDetailMap0, DetailMap0, CLAMP, WRAP)

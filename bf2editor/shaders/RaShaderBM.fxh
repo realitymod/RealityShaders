@@ -54,7 +54,7 @@ float2 NormalUnpack;
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
 		AddressW = ADDRESS; \
-	}; \
+	};
 
 #define CREATE_SAMPLER_ANISOTROPIC(SAMPLER_NAME, TEXTURE, ADDRESS) \
 	sampler SAMPLER_NAME = sampler_state \
@@ -67,7 +67,7 @@ float2 NormalUnpack;
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
 		AddressW = ADDRESS; \
-	}; \
+	};
 
 texture DiffuseMap;
 CREATE_SAMPLER_ANISOTROPIC(SampleDiffuseMap, DiffuseMap, CLAMP)

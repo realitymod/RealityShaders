@@ -38,7 +38,7 @@ float3 _LightingColor : LIGHTINGCOLOR;
 		MipFilter = LINEAR; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
-	}; \
+	};
 
 texture Tex0 : TEXLAYER0;
 CREATE_SAMPLER(SampleTex0, Tex0, CLAMP)
@@ -358,7 +358,7 @@ RGraphics_PS2FB_NoDepth PS_Debug(VS2PS_Debug Input)
 	ZEnable = TRUE; \
 	ZFunc = PR_ZFUNC_WITHEQUAL; \
 	ZWriteEnable = TRUE; \
-	AlphaBlendEnable = FALSE; \
+	AlphaBlendEnable = FALSE;
 
 technique SkyDomeUnderWater
 {

@@ -27,7 +27,7 @@ float Time : TIME;
 		MipFilter = NONE; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
-	}; \
+	};
 
 texture TexMap : TEXTURE;
 CREATE_SAMPLER(SampleTexMap_Clamp, TexMap, CLAMP)

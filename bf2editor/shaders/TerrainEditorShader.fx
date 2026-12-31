@@ -711,7 +711,6 @@ PS2FB PS_Debug_NoNormal(VS2PS_Debug_NoNormal Input)
 		ZWriteEnable = TRUE; \
 		ZFunc = PR_ZFUNC_WITHEQUAL; \
 		ColorWriteEnable = RED|BLUE|GREEN|ALPHA; \
-		\
 		VertexShader = compile vs_3_0 PR_EDT_VS; \
 		PixelShader = compile ps_3_0 PR_EDT_PS; \
 	}
@@ -889,7 +888,10 @@ technique t0 <
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -970,7 +972,10 @@ technique t0 <
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -1086,7 +1091,6 @@ PS2FB PS_EditorTopoGrid(VS2PS_EditorTopoGrid Input)
 			ZEnable = TRUE; \
 			ZWriteEnable = TRUE; \
 			ZFunc = PR_ZFUNC_WITHEQUAL; \
-			\
 			VertexShader = compile vs_3_0 PR_EDB_VS; \
 			PixelShader = compile ps_3_0 PR_EDB_PS; \
 		} \
@@ -1137,7 +1141,9 @@ technique EditorDetailBasePass
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -1208,7 +1214,6 @@ PS2FB PS_EditorGrowth(VS2PS_EditorFoliage Input)
 			ZWriteEnable = TRUE; \
 			ZFunc = PR_ZFUNC_WITHEQUAL; \
 			ColorWriteEnable = RED|BLUE|GREEN|ALPHA; \
-			\
 			VertexShader = compile vs_3_0 PR_EDB_VS; \
 			PixelShader = compile ps_3_0 PR_EDB_PS; \
 		} \
@@ -1316,7 +1321,10 @@ technique EditorHemimap
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -1608,7 +1616,10 @@ technique SurroundingEditorTerrain <
 		CullMode = CW;
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;

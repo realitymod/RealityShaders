@@ -38,7 +38,7 @@ float TexUnpack;
 		MaxAnisotropy = PR_MAX_ANISOTROPY; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
-	}; \
+	};
 
 texture DiffuseMap;
 CREATE_SAMPLER(SampleDiffuseMap, DiffuseMap, WRAP)

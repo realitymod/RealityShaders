@@ -175,11 +175,10 @@
 		{ \
 			return (X * (DATA_TYPE)2.0) - (DATA_TYPE)1.0; \
 		} \
-		\
 		DATA_TYPE RGraphics_ConvertSNORMtoUNORM_FLT##LENGTH(DATA_TYPE X) \
 		{ \
 			return (X * (DATA_TYPE)0.5) + (DATA_TYPE)0.5; \
-		} \
+		}
 
 	// Instantiate template over vector dimensions
 	TEMPLATE_RGRAPHICS_DATA_CONV(float, 1)

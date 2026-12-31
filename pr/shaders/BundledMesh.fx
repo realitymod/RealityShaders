@@ -425,7 +425,7 @@ float4 PS_EnvMap_Alpha(VS2PS_EnvMap_Alpha Input) : COLOR0
 	DestBlend = INVSRCALPHA; \
 	AlphaTestEnable = TRUE; \
 	AlphaRef = 0; \
-	AlphaFunc = GREATER; \
+	AlphaFunc = GREATER;
 
 technique Alpha
 {
@@ -520,7 +520,7 @@ float4 PS_ShadowMap_Alpha(VS2PS_ShadowMap_Alpha Input) : COLOR0
 	ZFunc = PR_ZFUNC_WITHEQUAL; \
 	ZWriteEnable = TRUE; \
 	ScissorTestEnable = TRUE; \
-	AlphaBlendEnable = FALSE; \
+	AlphaBlendEnable = FALSE;
 
 technique DrawShadowMap
 {

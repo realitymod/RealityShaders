@@ -48,7 +48,7 @@ float4x4 _ProjMatrix : matPROJ;
 		MipFilter = LINEAR; \
 		AddressU = CLAMP; \
 		AddressV = CLAMP; \
-	}; \
+	};
 
 texture Tex0: TEXLAYER0;
 CREATE_SAMPLER(SampleTex0, Tex0)
@@ -126,7 +126,7 @@ float4 PS_Quad_WTex_Tex_Masked(VS2PS Input) : COLOR0
 	AlphaRef = (_AlphaRef); \
 	ZEnable = (_ZEnable); \
 	ZFunc = (_ZFunc); \
-	ZWriteEnable = (_ZWriteEnable); \
+	ZWriteEnable = (_ZWriteEnable);
 
 technique QuadWithTexture
 <

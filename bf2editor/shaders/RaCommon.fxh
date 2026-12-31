@@ -247,7 +247,7 @@
 			AddressU = CLAMP; \
 			AddressV = CLAMP; \
 			AddressW = CLAMP; \
-		}; \
+		};
 
 	texture ShadowMap : SHADOWMAP;
 	#if defined(_CUSTOMSHADOWSAMPLER_)

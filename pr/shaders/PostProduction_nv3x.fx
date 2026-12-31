@@ -59,7 +59,7 @@ float _DeltaV : DELTAV;
 		MipFilter = FILTER; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
-	}; \
+	};
 
 // Unused?
 texture Texture4 : TEXLAYER4;

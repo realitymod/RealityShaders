@@ -67,7 +67,7 @@ float4 _ParaboloidZValues : ParaboloidZValues;
 		MinFilter = FILTER; \
 		MagFilter = FILTER; \
 		MipFilter = FILTER; \
-	}; \
+	};
 
 texture Tex0 : TEXLAYER0;
 CREATE_SAMPLER(SampleTex0, Tex0, LINEAR)
@@ -368,7 +368,7 @@ float4 PS_ApplySkin(VS2PS_ApplySkin Input) : COLOR0
 	StencilEnable = FALSE; \
 	ZEnable = FALSE; \
 	ZWriteEnable = FALSE; \
-	ZFunc = PR_ZFUNC_WITHEQUAL; \
+	ZFunc = PR_ZFUNC_WITHEQUAL;
 
 technique humanskin
 {
@@ -448,7 +448,7 @@ float4 PS_ShadowMap_Alpha(VS2PS_ShadowMap Input) : COLOR0
 	ZFunc = PR_ZFUNC_WITHEQUAL; \
 	ZWriteEnable = TRUE; \
 	ScissorTestEnable = TRUE; \
-	AlphaBlendEnable = FALSE; \
+	AlphaBlendEnable = FALSE;
 
 technique DrawShadowMap
 {

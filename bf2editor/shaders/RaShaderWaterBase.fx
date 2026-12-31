@@ -66,7 +66,7 @@ float4 PointColor;
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
 		AddressW = ADDRESS; \
-	}; \
+	};
 
 texture CubeMap;
 CREATE_SAMPLER(samplerCUBE, SampleCubeMap, CubeMap, LINEAR, WRAP)

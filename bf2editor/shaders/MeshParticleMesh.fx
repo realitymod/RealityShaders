@@ -148,7 +148,7 @@ PS2FB PS_Additive(VS2PS Input)
 	ZWriteEnable = ZWRITE; \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCBLEND; \
-	DestBlend = DESTBLEND; \
+	DestBlend = DESTBLEND;
 
 struct VS2PS_Debug
 {

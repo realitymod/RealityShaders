@@ -68,7 +68,7 @@ sampler SAMPLER_NAME = sampler_state \
 	MaxAnisotropy = PR_MAX_ANISOTROPY; \
 	AddressU = ADDRESS; \
 	AddressV = ADDRESS; \
-}; \
+};
 
 texture Tex0 : TEXLAYER0;
 CREATE_SAMPLER(SampleTex0_Clamp, Tex0, LINEAR, CLAMP)
@@ -517,17 +517,16 @@ float4 PS_Blur(VS2PS_Blit Input) : COLOR0
 		AlphaBlendEnable = FALSE; \
 		StencilEnable = FALSE; \
 		AlphaTestEnable = FALSE; \
-		\
 		VertexShader = compile vs_3_0 VERTEX_SHADER; \
 		PixelShader = compile ps_3_0 PIXEL_SHADER; \
-	} \
+	}
 
 #define CREATE_NULL_PASS \
 	pass \
 	{ \
 		VertexShader = NULL; \
 		PixelShader = NULL; \
-	} \
+	}
 
 technique Blit
 {

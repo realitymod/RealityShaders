@@ -67,7 +67,7 @@ float4 _EyePosObjectSpace : EyePosObjectSpace;
 		MipFilter = LINEAR; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
-	}; \
+	};
 
 texture Tex0: TEXLAYER0;
 texture Tex1: TEXLAYER1;
@@ -189,7 +189,7 @@ float4 PS_ShadowMap_Alpha(VS2PS_ShadowMap Input) : COLOR0
 	ZFunc = PR_ZFUNC_WITHEQUAL; \
 	ZWriteEnable = TRUE; \
 	ScissorTestEnable = TRUE; \
-	AlphaBlendEnable = FALSE; \
+	AlphaBlendEnable = FALSE;
 
 technique DrawShadowMap
 {

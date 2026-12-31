@@ -204,7 +204,10 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -239,7 +242,10 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -405,7 +411,10 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -495,7 +504,10 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -532,7 +544,10 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;
@@ -575,7 +590,10 @@ technique Hi_Terrain
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
-				PR_DEBUG_OVERDRAW_RENDERSTATES
+				ColorWriteEnable = 0;
+				AlphaBlendEnable = FALSE;
+				ZEnable = FALSE;
+				ZWriteEnable = FALSE;
 			#else
 				#if PR_DEBUG_WIREFRAME
 					FillMode = WIREFRAME;

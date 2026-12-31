@@ -269,7 +269,7 @@ RGraphics_PS2FB PS_Particle_High(VS2PS Input)
 	StencilPass = ZERO; \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCBLEND; \
-	DestBlend = DESTBLEND; \
+	DestBlend = DESTBLEND;
 
 struct VS2PS_Debug
 {

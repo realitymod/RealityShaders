@@ -53,7 +53,7 @@ Light Lights[1];
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
 		AddressW = ADDRESS; \
-	}; \
+	};
 
 texture HemiMap;
 CREATE_SAMPLER(SampleHemiMap, HemiMap, CLAMP)

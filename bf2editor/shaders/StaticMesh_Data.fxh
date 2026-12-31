@@ -56,7 +56,7 @@
 			MipFilter = LINEAR; \
 			AddressU = ADDRESS; \
 			AddressV = ADDRESS; \
-		}; \
+		};
 
 	CREATE_SAMPLER(SamplerWrap0, texture0, LINEAR, WRAP)
 	CREATE_SAMPLER(SamplerWrap1, texture1, LINEAR, WRAP)

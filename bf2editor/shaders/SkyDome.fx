@@ -38,7 +38,7 @@ float3 _LightingColor : LIGHTINGCOLOR;
 		MipFilter = LINEAR; \
 		AddressU = ADDRESS; \
 		AddressV = ADDRESS; \
-	}; \
+	};
 
 texture Tex0 : TEXLAYER0;
 CREATE_SAMPLER(SampleTex0, Tex0, CLAMP)
@@ -324,7 +324,7 @@ PS2FB PS_SkyDome_Flare_Occlude(VS2PS_NoClouds Input)
 	ZEnable = TRUE; \
 	ZFunc = PR_ZFUNC_WITHEQUAL; \
 	ZWriteEnable = TRUE; \
-	AlphaBlendEnable = FALSE; \
+	AlphaBlendEnable = FALSE;
 
 struct VS2PS_Debug
 {

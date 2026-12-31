@@ -260,7 +260,7 @@ RGraphics_PS2FB PS_Trail_High(VS2PS Input)
 	StencilPass = ZERO; \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCBLEND; \
-	DestBlend = DESTBLEND; \
+	DestBlend = DESTBLEND;
 
 /*	int Declaration[] =
 	{

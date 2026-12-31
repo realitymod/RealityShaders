@@ -32,7 +32,7 @@ float4 _DiffuseColor : DIFFUSE;
 		MipFilter = NONE; \
 		AddressU = CLAMP; \
 		AddressV = CLAMP; \
-	}; \
+	};
 
 texture TexMap : TEXTURE;
 CREATE_SAMPLER(SampleTexMap, TexMap, POINT)

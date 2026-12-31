@@ -51,7 +51,7 @@ float4 _Transparency_x8 : TRANSPARENCY_X8;
 		MipFilter = LINEAR; \
 		AddressU = CLAMP; \
 		AddressV = CLAMP; \
-	}; \
+	};
 
 texture Tex0 : TEXLAYER0;
 CREATE_SAMPLER(SampleColorMap, Tex0)
@@ -260,32 +260,35 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 }
 
 #if PR_DEBUG_MODE
-	#define PR_UG_VS VS_Debug()
-	#define PR_UG_PS PS_Debug()
-	#define PR_UG_ALPHA_TEST FALSE
 	#if PR_DEBUG_OVERDRAW
-		#define PR_UG_ALPHA_BLEND TRUE
-		#define PR_UG_FILLMODE SOLID
-		#define PR_UG_ZENABLE FALSE
-		#define PR_UG_ZWRITE FALSE
+		#define PR_UG_RENDERSTATES \
+			AlphaBlendEnable = TRUE; \
+			SrcBlend = ONE; \
+			DestBlend = ONE; \
+			ZEnable = FALSE; \
+			ZWriteEnable = FALSE;
+	#elif PR_DEBUG_WIREFRAME
+		#define PR_UG_RENDERSTATES \
+			FillMode = WIREFRAME; \
+			AlphaBlendEnable = FALSE; \
+			ZEnable = TRUE; \
+			ZWriteEnable = TRUE;
 	#else
-		#define PR_UG_ALPHA_BLEND FALSE
-		#if PR_DEBUG_WIREFRAME
-			#define PR_UG_FILLMODE WIREFRAME
-		#else
-			#define PR_UG_FILLMODE SOLID
-		#endif
-		#define PR_UG_ZENABLE TRUE
-		#define PR_UG_ZWRITE TRUE
+		#define PR_UG_RENDERSTATES \
+			FillMode = SOLID; \
+			AlphaBlendEnable = FALSE; \
+			ZEnable = TRUE; \
+			ZWriteEnable = TRUE;
 	#endif
 #else
-	#define PR_UG_VS VERTEX_SHADER
-	#define PR_UG_PS PIXEL_SHADER
-	#define PR_UG_ALPHA_BLEND FALSE
-	#define PR_UG_FILLMODE SOLID
-	#define PR_UG_ALPHA_TEST TRUE
-	#define PR_UG_ZENABLE TRUE
-	#define PR_UG_ZWRITE TRUE
+	#define PR_UG_RENDERSTATES \
+		FillMode = SOLID; \
+		AlphaTestEnable = TRUE; \
+		AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
+		AlphaFunc = GREATER; \
+		AlphaBlendEnable = FALSE; \
+		ZEnable = TRUE; \
+		ZWriteEnable = TRUE;
 #endif
 
 // { StreamNo, DataType, Usage, UsageIdx }
@@ -305,32 +308,36 @@ RGraphics_PS2FB PS_Debug(VS2PS_Debug Input)
 		pass Normal \
 		{ \
 			CullMode = CW; \
-			FillMode = PR_UG_FILLMODE; \
-			AlphaTestEnable = PR_UG_ALPHA_TEST; \
-			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
-			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
-			AlphaBlendEnable = PR_UG_ALPHA_BLEND; \
-			SrcBlend = ONE; \
-			DestBlend = ONE; \
-			ZEnable = PR_UG_ZENABLE; \
-			ZWriteEnable = PR_UG_ZWRITE; \
-			\
-			VertexShader = compile vs_3_0 PR_UG_VS; \
-			PixelShader = compile ps_3_0 PR_UG_PS; \
+			PR_UG_RENDERSTATES \
+			VertexShader = compile vs_3_0 VERTEX_SHADER; \
+			PixelShader = compile ps_3_0 PIXEL_SHADER; \
 		} \
 	}
 
-CREATE_TECHNIQUE_UG(t0_l0, VS_Undergrowth(false), PS_Undergrowth(0, false))
-CREATE_TECHNIQUE_UG(t0_l1, VS_Undergrowth(false), PS_Undergrowth(1, false))
-CREATE_TECHNIQUE_UG(t0_l2, VS_Undergrowth(false), PS_Undergrowth(2, false))
-CREATE_TECHNIQUE_UG(t0_l3, VS_Undergrowth(false), PS_Undergrowth(3, false))
-CREATE_TECHNIQUE_UG(t0_l4, VS_Undergrowth(false), PS_Undergrowth(4, false))
-CREATE_TECHNIQUE_UG(t0_l0_ds, VS_Undergrowth(true), PS_Undergrowth(0, true))
-CREATE_TECHNIQUE_UG(t0_l1_ds, VS_Undergrowth(true), PS_Undergrowth(1, true))
-CREATE_TECHNIQUE_UG(t0_l2_ds, VS_Undergrowth(true), PS_Undergrowth(2, true))
-CREATE_TECHNIQUE_UG(t0_l3_ds, VS_Undergrowth(true), PS_Undergrowth(3, true))
-CREATE_TECHNIQUE_UG(t0_l4_ds, VS_Undergrowth(true), PS_Undergrowth(4, true))
+#if PR_DEBUG_MODE
+	CREATE_TECHNIQUE_UG(t0_l0, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l1, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l2, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l3, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l4, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l0_ds, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l1_ds, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l2_ds, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l3_ds, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG(t0_l4_ds, VS_Debug(), PS_Debug())
+#else
+	CREATE_TECHNIQUE_UG(t0_l0, VS_Undergrowth(false), PS_Undergrowth(0, false))
+	CREATE_TECHNIQUE_UG(t0_l1, VS_Undergrowth(false), PS_Undergrowth(1, false))
+	CREATE_TECHNIQUE_UG(t0_l2, VS_Undergrowth(false), PS_Undergrowth(2, false))
+	CREATE_TECHNIQUE_UG(t0_l3, VS_Undergrowth(false), PS_Undergrowth(3, false))
+	CREATE_TECHNIQUE_UG(t0_l4, VS_Undergrowth(false), PS_Undergrowth(4, false))
+	CREATE_TECHNIQUE_UG(t0_l0_ds, VS_Undergrowth(true), PS_Undergrowth(0, true))
+	CREATE_TECHNIQUE_UG(t0_l1_ds, VS_Undergrowth(true), PS_Undergrowth(1, true))
+	CREATE_TECHNIQUE_UG(t0_l2_ds, VS_Undergrowth(true), PS_Undergrowth(2, true))
+	CREATE_TECHNIQUE_UG(t0_l3_ds, VS_Undergrowth(true), PS_Undergrowth(3, true))
+	CREATE_TECHNIQUE_UG(t0_l4_ds, VS_Undergrowth(true), PS_Undergrowth(4, true))
+#endif
 
 /*
 	Undergrowth simple shaders
@@ -450,32 +457,36 @@ RGraphics_PS2FB PS_Undergrowth_Simple(VS2PS_Simple Input, uniform int LightCount
 		pass Normal \
 		{ \
 			CullMode = CW; \
-			FillMode = PR_UG_FILLMODE; \
-			AlphaTestEnable = PR_UG_ALPHA_TEST; \
-			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
-			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
-			AlphaBlendEnable = PR_UG_ALPHA_BLEND; \
-			SrcBlend = ONE; \
-			DestBlend = ONE; \
-			ZEnable = PR_UG_ZENABLE; \
-			ZWriteEnable = PR_UG_ZWRITE; \
-			\
-			VertexShader = compile vs_3_0 PR_UG_VS; \
-			PixelShader = compile ps_3_0 PR_UG_PS; \
+			PR_UG_RENDERSTATES \
+			VertexShader = compile vs_3_0 VERTEX_SHADER; \
+			PixelShader = compile ps_3_0 PIXEL_SHADER; \
 		} \
 	}
 
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l0_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(0, false))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l1_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(1, false))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l2_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(2, false))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l3_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(3, false))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l4_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(4, false))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l0_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(0, true))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l1_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(1, true))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l2_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(2, true))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l3_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(3, true))
-CREATE_TECHNIQUE_UG_SIMPLE(t0_l4_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(4, true))
+#if PR_DEBUG_MODE
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l0_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l1_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l2_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l3_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l4_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l0_ds_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l1_ds_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l2_ds_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l3_ds_simple, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l4_ds_simple, VS_Debug(), PS_Debug())
+#else
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l0_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(0, false))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l1_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(1, false))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l2_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(2, false))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l3_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(3, false))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l4_simple, VS_Undergrowth_Simple(false), PS_Undergrowth_Simple(4, false))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l0_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(0, true))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l1_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(1, true))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l2_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(2, true))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l3_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(3, true))
+	CREATE_TECHNIQUE_UG_SIMPLE(t0_l4_ds_simple, VS_Undergrowth_Simple(true), PS_Undergrowth_Simple(4, true))
+#endif
 
 /*
 	Undergrowth ZOnly shaders
@@ -537,22 +548,18 @@ RGraphics_PS2FB PS_Undergrowth_ZOnly(VS2PS_ZOnly Input)
 		pass Normal \
 		{ \
 			CullMode = CW; \
-			FillMode = PR_UG_FILLMODE; \
-			AlphaTestEnable = PR_UG_ALPHA_TEST; \
-			AlphaRef = PR_ALPHA_REF_UNDERGROWTH; \
-			AlphaFunc = GREATER; \
 			ZFunc = PR_ZFUNC_NOEQUAL; \
 			ColorWriteEnable = 0; \
-			AlphaBlendEnable = PR_UG_ALPHA_BLEND; \
-			SrcBlend = ONE; \
-			DestBlend = ONE; \
-			ZEnable = PR_UG_ZENABLE; \
-			ZWriteEnable = PR_UG_ZWRITE; \
-			\
-			VertexShader = compile vs_3_0 PR_UG_VS; \
-			PixelShader = compile ps_3_0 PR_UG_PS; \
+			PR_UG_RENDERSTATES \
+			VertexShader = compile vs_3_0 VERTEX_SHADER; \
+			PixelShader = compile ps_3_0 PIXEL_SHADER; \
 		} \
 	}
 
-CREATE_TECHNIQUE_UG_ZONLY(ZOnly, VS_Undergrowth_ZOnly(), PS_Undergrowth_ZOnly())
-CREATE_TECHNIQUE_UG_ZONLY(ZOnly_Simple, VS_Undergrowth_ZOnly(), PS_Undergrowth_ZOnly())
+#if PR_DEBUG_MODE
+	CREATE_TECHNIQUE_UG_ZONLY(ZOnly, VS_Debug(), PS_Debug())
+	CREATE_TECHNIQUE_UG_ZONLY(ZOnly_Simple, VS_Debug(), PS_Debug())
+#else
+	CREATE_TECHNIQUE_UG_ZONLY(ZOnly, VS_Undergrowth_ZOnly(), PS_Undergrowth_ZOnly())
+	CREATE_TECHNIQUE_UG_ZONLY(ZOnly_Simple, VS_Undergrowth_ZOnly(), PS_Undergrowth_ZOnly())
+#endif

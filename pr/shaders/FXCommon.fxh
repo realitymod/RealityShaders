@@ -29,7 +29,7 @@
 			MipFilter = LINEAR; \
 			AddressU = CLAMP; \
 			AddressV = CLAMP; \
-		}; \
+		};
 
 	// Particle Texture
 	texture Tex0: Texture0;

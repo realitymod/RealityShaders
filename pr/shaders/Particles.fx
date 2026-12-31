@@ -286,7 +286,7 @@ RGraphics_PS2FB_NoDepth PS_Particle_High_Additive(VS2PS Input)
 	StencilPass = ZERO; \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCBLEND; \
-	DestBlend = DESTBLEND; \
+	DestBlend = DESTBLEND;
 
 struct VS2PS_Debug
 {

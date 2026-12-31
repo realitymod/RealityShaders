@@ -117,7 +117,7 @@
 			MaxAnisotropy = PR_MAX_ANISOTROPY; \
 			AddressU = ADDRESS; \
 			AddressV = ADDRESS; \
-		}; \
+		};
 
 	texture Tex0 : TEXLAYER0;
 	CREATE_SAMPLER(sampler, SampleTex0_Clamp, Tex0, CLAMP)
@@ -147,7 +147,7 @@
 		StencilRef = 0xa; \
 		StencilPass = KEEP; \
 		StencilZFail = KEEP; \
-		StencilFail = KEEP; \
+		StencilFail = KEEP;
 
 	struct APP2VS_Shared
 	{

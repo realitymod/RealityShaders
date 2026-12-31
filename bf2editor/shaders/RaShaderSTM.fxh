@@ -39,7 +39,7 @@ float4 ParallaxScaleBias;
 		MaxAnisotropy = PR_MAX_ANISOTROPY; \
 		AddressU = WRAP; \
 		AddressV = WRAP; \
-	}; \
+	};
 
 #define CREATE_SAMPLER_ANISOTROPIC(SAMPLER_NAME, TEXTURE) \
 	sampler SAMPLER_NAME = sampler_state \
@@ -50,7 +50,7 @@ float4 ParallaxScaleBias;
 		MipFilter = LINEAR; \
 		AddressU = WRAP; \
 		AddressV = WRAP; \
-	}; \
+	};
 
 texture DiffuseMap;
 CREATE_SAMPLER_ANISOTROPIC(SampleDiffuseMap, DiffuseMap)

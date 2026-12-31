@@ -39,7 +39,7 @@ Light Lights[1];
 		MipFilter = LINEAR; \
 		AddressU = WRAP; \
 		AddressV = WRAP; \
-	}; \
+	};
 
 texture DetailMap;
 CREATE_SAMPLER(SampleDetailMap, DetailMap)
