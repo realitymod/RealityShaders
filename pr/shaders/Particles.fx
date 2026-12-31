@@ -324,8 +324,8 @@ VS2PS_Debug VS_Debug(APP2VS Input)
 	#elif PR_DEBUG_DEPTH
 		Output.DebugDepth = Output.HPos.w + 1.0;
 	#elif PR_DEBUG_OVERDRAW
-		float4 Rotation = DECODE_SHORT(Input.RotationAndWaterSurfaceOffset);
-		float2 TexCoords = DECODE_SHORT(Input.TexCoords);
+		float2 TexCoords = DECODE_SHORT(Input.TexCoords.xy);
+		float4 Rotation = DECODE_SHORT(Input.Rotation);
 		float4 UVOffsets = DECODE_SHORT(Input.UVOffsets);
 		float2x2 RotationMat = { Rotation.y, Rotation.x, -Rotation.x, Rotation.y };
 		float2 RotatedTexCoords = mul(TexCoords.xy, RotationMat);
