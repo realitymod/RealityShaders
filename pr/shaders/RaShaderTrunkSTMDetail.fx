@@ -266,9 +266,6 @@ technique defaultTechnique
 {
 	pass p0
 	{
-		AlphaTestEnable = (AlphaTest);
-		AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work
-
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
@@ -283,8 +280,11 @@ technique defaultTechnique
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = (AlphaTest);
+			AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_TrunkSTMDetail();
 			PixelShader = compile ps_3_0 PS_TrunkSTMDetail();
 		#endif

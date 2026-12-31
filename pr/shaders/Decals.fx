@@ -164,9 +164,6 @@ RGraphics_PS2FB PS_Decals(VS2PS Input)
 	ZEnable = TRUE; \
 	ZFunc = PR_ZFUNC_WITHEQUAL; \
 	ZWriteEnable = FALSE; \
-	AlphaTestEnable = TRUE; \
-	AlphaFunc = GREATER; \
-	AlphaRef = 0; \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCALPHA; \
 	DestBlend = INVSRCALPHA; \
@@ -266,6 +263,10 @@ technique Decal
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
+
 			VertexShader = compile vs_3_0 VS_Decals();
 			PixelShader = compile ps_3_0 PS_Decals();
 		#endif
@@ -284,6 +285,10 @@ technique Decal
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
+
 			VertexShader = compile vs_3_0 VS_Decals();
 			PixelShader = compile ps_3_0 PS_Decals();
 		#endif

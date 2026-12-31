@@ -166,6 +166,7 @@ technique Pointlight
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_PointLight();
 			PixelShader = compile ps_3_0 PS_PointLight();
 		#endif
@@ -253,6 +254,7 @@ technique Spotlight
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_SpotLight();
 			PixelShader = compile ps_3_0 PS_SpotLight();
 		#endif

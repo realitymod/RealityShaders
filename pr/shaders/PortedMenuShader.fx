@@ -145,6 +145,7 @@ technique QuadWithTexture
 	{
 		// App alpha/depth settings
 		APP_ALPHA_DEPTH_SETTINGS
+
 		VertexShader = compile vs_3_0 VS_Basic();
 		PixelShader = compile ps_3_0 PS_Quad_WTex_NoTex();
 	}
@@ -153,6 +154,7 @@ technique QuadWithTexture
 	{
 		// App alpha/depth settings
 		APP_ALPHA_DEPTH_SETTINGS
+
 		VertexShader = compile vs_3_0 VS_Basic();
 		PixelShader = compile ps_3_0 PS_Quad_WTex_Tex();
 	}
@@ -161,6 +163,7 @@ technique QuadWithTexture
 	{
 		// App alpha/depth settings
 		APP_ALPHA_DEPTH_SETTINGS
+
 		VertexShader = compile vs_3_0 VS_Basic();
 		PixelShader = compile ps_3_0 PS_Quad_WTex_Tex_Masked();
 	}

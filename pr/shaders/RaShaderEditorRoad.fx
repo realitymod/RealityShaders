@@ -239,9 +239,6 @@ technique defaultTechnique
 		// DepthBias = (RoadDepthBias);
 		// SlopeScaleDepthBias = (RoadSlopeScaleDepthBias);
 
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
@@ -258,6 +255,9 @@ technique defaultTechnique
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;

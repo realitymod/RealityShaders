@@ -77,6 +77,7 @@ technique Screen
 		StencilEnable = FALSE;
 		AlphaTestEnable = FALSE;
 		AlphaBlendEnable = FALSE;
+
 		VertexShader = compile vs_3_0 VS_Screen();
 		PixelShader = compile ps_3_0 PS_Screen();
 	}

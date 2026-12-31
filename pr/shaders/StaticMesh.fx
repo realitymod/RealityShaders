@@ -200,6 +200,7 @@ technique DrawShadowMap
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap();
 	}
@@ -214,6 +215,7 @@ technique DrawShadowMap
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap_Alpha();
 	}
@@ -225,6 +227,7 @@ technique DrawShadowMap
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap();
 	}
@@ -241,6 +244,7 @@ technique DrawShadowMapNV
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap();
 	}
@@ -255,6 +259,7 @@ technique DrawShadowMapNV
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap_Alpha();
 	}
@@ -266,6 +271,7 @@ technique DrawShadowMapNV
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap();
 	}

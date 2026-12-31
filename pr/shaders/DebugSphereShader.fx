@@ -336,6 +336,7 @@ technique lightsource
 			AlphaBlendEnable = FALSE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_Debug_LightSource();
 			PixelShader = compile ps_3_0 PS_Debug_LightSource();
 		#endif
@@ -369,6 +370,7 @@ technique lightsource
 			DestBlend = INVSRCALPHA;
 			ZFunc = EQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_LightSource();
 			PixelShader = compile ps_3_0 PS_Debug_LightSource();
 		#endif
@@ -410,6 +412,7 @@ technique editor
 			AlphaBlendEnable = FALSE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_Debug_LightSource();
 			PixelShader = compile ps_3_0 PS_Debug_LightSource();
 		#endif
@@ -443,6 +446,7 @@ technique editor
 			DestBlend = INVSRCALPHA;
 			ZFunc = EQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_LightSource();
 			PixelShader = compile ps_3_0 PS_Debug_LightSource();
 		#endif
@@ -484,6 +488,7 @@ technique EditorDebug
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_Debug_LightSource();
 			PixelShader = compile ps_3_0 PS_Debug_LightSource();
 		#endif

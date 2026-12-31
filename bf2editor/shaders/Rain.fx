@@ -177,9 +177,6 @@ technique Point
 	{
 		CullMode = NONE;
 
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -199,12 +196,16 @@ technique Point
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = ONE;
+
 			VertexShader = compile vs_3_0 VS_Point();
 			PixelShader = compile ps_3_0 PS_Point();
 		#endif
@@ -264,9 +265,6 @@ technique Line
 	{
 		CullMode = NONE;
 
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -286,12 +284,16 @@ technique Line
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = ONE;
+
 			VertexShader = compile vs_3_0 VS_Line();
 			PixelShader = compile ps_3_0 PS_Line();
 		#endif
@@ -347,9 +349,6 @@ technique Cells
 	{
 		CullMode = NONE;
 
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -369,12 +368,16 @@ technique Cells
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SrcAlpha;
 			DestBlend = ONE;
+
 			VertexShader = compile vs_3_0 VS_Cells();
 			PixelShader = compile ps_3_0 PS_Cells();
 		#endif

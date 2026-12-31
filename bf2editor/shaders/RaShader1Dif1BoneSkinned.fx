@@ -178,8 +178,6 @@ technique defaultTechnique
 {
 	pass p0
 	{
-		AlphaTestEnable = (AlphaTest);
-		AlphaRef = (alphaRef);
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -196,6 +194,8 @@ technique defaultTechnique
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = (AlphaTest);
+			AlphaRef = (alphaRef);
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			AlphaBlendEnable = (AlphaBlendEnable);

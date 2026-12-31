@@ -249,6 +249,7 @@ technique t0
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Basic_1();
 		#endif
@@ -328,6 +329,7 @@ technique occluder
 			ZWriteEnable = TRUE;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_Debug_Occluder();
 			PixelShader = compile ps_3_0 PS_Debug_Occluder();
 		#endif
@@ -390,6 +392,7 @@ technique EditorDebug
 			ZWriteEnable = 1;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_Debug_Cone();
 			PixelShader = compile ps_3_0 PS_Debug_Editor();
 		#endif
@@ -414,6 +417,7 @@ technique EditorDebug
 		#else
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_Debug_Cone();
 			PixelShader = compile ps_3_0 PS_Debug_Editor(0.5);
 		#endif
@@ -507,6 +511,7 @@ technique collisionMesh
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Debug_CollisionMesh();
 			PixelShader = compile ps_3_0 PS_Debug_CollisionMesh();
 		#endif
@@ -539,6 +544,7 @@ technique collisionMesh
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Debug_CollisionMesh();
 			PixelShader = compile ps_3_0 PS_Debug_CollisionMesh(0.5);
 		#endif
@@ -585,6 +591,7 @@ technique marked
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Basic_1();
 		#endif
@@ -628,6 +635,7 @@ technique gamePlayObject
 			DestBlend = INVSRCALPHA;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Basic_2();
 		#endif
@@ -671,6 +679,7 @@ technique bounding
 			DestBlend = INVSRCALPHA;
 			ZWriteEnable = 0;
 			ZEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_Basic_2();
 		#endif
@@ -765,6 +774,7 @@ technique grid
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_Debug_Grid();
 			PixelShader = compile ps_3_0 PS_Debug_Grid();
 		#endif
@@ -854,6 +864,7 @@ technique spotlight
 			DestBlend = INVSRCALPHA;
 			ZFunc = EQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_SpotLight();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -915,6 +926,7 @@ technique pivotBox
 			DestBlend = INVSRCALPHA;
 			ZEnable = FALSE;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_PivotBox();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -946,6 +958,7 @@ technique pivotBox
 			DestBlend = INVSRCALPHA;
 			ZFunc = EQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_PivotBox();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -987,6 +1000,7 @@ technique pivot
 			DestBlend = INVSRCALPHA;
 			ZEnable = FALSE;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Cone();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -1018,6 +1032,7 @@ technique pivot
 			DestBlend = INVSRCALPHA;
 			ZFunc = EQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Cone();
 			PixelShader = compile ps_3_0 PS_Debug_Object();
 		#endif
@@ -1172,6 +1187,7 @@ technique wirefrustum
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(0.025);
 		#endif
@@ -1204,6 +1220,7 @@ technique wirefrustum
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(1.0);
 		#endif
@@ -1243,6 +1260,7 @@ technique solidfrustum
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_INVERSE_NOEQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(0.25);
 		#endif
@@ -1275,6 +1293,7 @@ technique solidfrustum
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(1.0);
 		#endif
@@ -1309,6 +1328,7 @@ technique projectorfrustum
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Frustum();
 			PixelShader = compile ps_3_0 PS_Debug_Frustum(1.0);
 		#endif

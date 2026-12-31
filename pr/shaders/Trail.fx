@@ -258,8 +258,6 @@ RGraphics_PS2FB PS_Trail_High(VS2PS Input)
 	StencilEnable = FALSE; \
 	StencilFunc = ALWAYS; \
 	StencilPass = ZERO; \
-	AlphaTestEnable = TRUE; \
-	AlphaRef = (_AlphaPixelTestRef); \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCBLEND; \
 	DestBlend = DESTBLEND; \
@@ -368,6 +366,9 @@ technique TrailShowFill
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = (_AlphaPixelTestRef);
+
 			VertexShader = compile vs_3_0 VS_Trail();
 			PixelShader = compile ps_3_0 PS_Trail_ShowFill();
 		#endif
@@ -391,6 +392,9 @@ technique TrailLow
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = (_AlphaPixelTestRef);
+
 			VertexShader = compile vs_3_0 VS_Trail();
 			PixelShader = compile ps_3_0 PS_Trail_Low();
 		#endif
@@ -414,6 +418,9 @@ technique TrailMedium
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = (_AlphaPixelTestRef);
+
 			VertexShader = compile vs_3_0 VS_Trail();
 			PixelShader = compile ps_3_0 PS_Trail_Medium();
 		#endif
@@ -437,6 +444,9 @@ technique TrailHigh
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = (_AlphaPixelTestRef);
+
 			VertexShader = compile vs_3_0 VS_Trail();
 			PixelShader = compile ps_3_0 PS_Trail_High();
 		#endif

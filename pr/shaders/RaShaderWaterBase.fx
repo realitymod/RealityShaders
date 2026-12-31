@@ -335,9 +335,6 @@ technique defaultShader
 	pass p0
 	{
 		CullMode = NONE;
-		AlphaTestEnable = TRUE;
-		AlphaRef = 1;
-		AlphaFunc = GREATER;
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -359,6 +356,10 @@ technique defaultShader
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
+			AlphaTestEnable = TRUE;
+			AlphaRef = 1;
+			AlphaFunc = GREATER;
 
 			VertexShader = compile vs_3_0 VS_Water();
 			PixelShader = compile ps_3_0 PS_Water();

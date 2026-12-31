@@ -711,6 +711,7 @@ PS2FB PS_Debug_NoNormal(VS2PS_Debug_NoNormal Input)
 		ZWriteEnable = TRUE; \
 		ZFunc = PR_ZFUNC_WITHEQUAL; \
 		ColorWriteEnable = RED|BLUE|GREEN|ALPHA; \
+		\
 		VertexShader = compile vs_3_0 PR_EDT_VS; \
 		PixelShader = compile ps_3_0 PR_EDT_PS; \
 	}
@@ -876,6 +877,7 @@ technique t0 <
 			ZEnable = TRUE;
 			ZWriteEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic();
 		#endif
@@ -883,7 +885,6 @@ technique t0 <
 
 	pass p1 // LightOnly
 	{
-		AlphaTestEnable = FALSE;
 		CullMode = CW;
 
 		#if PR_DEBUG_MODE
@@ -901,9 +902,11 @@ technique t0 <
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			AlphaTestEnable = FALSE;
 			AlphaBlendEnable = FALSE;
 			ZEnable = TRUE;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic_LightOnly();
 		#endif
@@ -929,6 +932,7 @@ technique t0 <
 		#else
 			ZEnable = TRUE;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic_ColorOnly();
 		#endif
@@ -954,6 +958,7 @@ technique t0 <
 		#else
 			ZEnable = TRUE;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic_ColorOnlyPointFilter();
 		#endif
@@ -961,7 +966,6 @@ technique t0 <
 
 	pass p4 // Hemimap LightOnly
 	{
-		AlphaTestEnable = FALSE;
 		CullMode = CW;
 
 		#if PR_DEBUG_MODE
@@ -979,9 +983,11 @@ technique t0 <
 			VertexShader = compile vs_3_0 VS_Debug_Basic();
 			PixelShader = compile ps_3_0 PS_Debug_NoNormal();
 		#else
+			AlphaTestEnable = FALSE;
 			AlphaBlendEnable = FALSE;
 			ZEnable = TRUE;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic_HemimapLightOnly();
 		#endif
@@ -1080,6 +1086,7 @@ PS2FB PS_EditorTopoGrid(VS2PS_EditorTopoGrid Input)
 			ZEnable = TRUE; \
 			ZWriteEnable = TRUE; \
 			ZFunc = PR_ZFUNC_WITHEQUAL; \
+			\
 			VertexShader = compile vs_3_0 PR_EDB_VS; \
 			PixelShader = compile ps_3_0 PR_EDB_PS; \
 		} \
@@ -1146,6 +1153,7 @@ technique EditorDetailBasePass
 			ZEnable = TRUE;
 			ZWriteEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_EditorZFill();
 			PixelShader = compile ps_3_0 PS_EditorZFill();
 		#endif
@@ -1200,6 +1208,7 @@ PS2FB PS_EditorGrowth(VS2PS_EditorFoliage Input)
 			ZWriteEnable = TRUE; \
 			ZFunc = PR_ZFUNC_WITHEQUAL; \
 			ColorWriteEnable = RED|BLUE|GREEN|ALPHA; \
+			\
 			VertexShader = compile vs_3_0 PR_EDB_VS; \
 			PixelShader = compile ps_3_0 PR_EDB_PS; \
 		} \
@@ -1294,6 +1303,7 @@ technique EditorHemimap
 			ZEnable = TRUE;
 			ZWriteEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_EditorHemimap();
 			PixelShader = compile ps_3_0 PS_EditorHemimap();
 		#endif
@@ -1322,6 +1332,7 @@ technique EditorHemimap
 			ZEnable = TRUE;
 			ZWriteEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_EditorHemimap();
 			PixelShader = compile ps_3_0 PS_EditorHemimapAlpha();
 		#endif

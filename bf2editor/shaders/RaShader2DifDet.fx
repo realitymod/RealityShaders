@@ -210,8 +210,6 @@ technique defaultTechnique
 {
 	pass P0
 	{
-		AlphaTestEnable = (AlphaTest);
-		AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -228,9 +226,12 @@ technique defaultTechnique
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = (AlphaTest);
+			AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work
 			AlphaBlendEnable = (AlphaBlendEnable);
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_Basic();
 			PixelShader = compile ps_3_0 PS_Basic();
 		#endif

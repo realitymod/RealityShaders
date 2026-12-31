@@ -281,9 +281,6 @@ technique Hi_Terrain
 	{
 		CullMode = CW;
 
-		AlphaTestEnable = FALSE;
-
-
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
@@ -300,6 +297,7 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = FALSE;
 			#if IS_NV4X
 				GET_RENDERSTATES_NV4X
 			#endif
@@ -532,10 +530,6 @@ technique Hi_Terrain
 	{
 		CullMode = CW;
 
-		AlphaTestEnable = TRUE;
-		AlphaRef = 15; // tl: leave cap above 0 for better results
-		AlphaFunc = GREATER;
-
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
@@ -554,6 +548,9 @@ technique Hi_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = 15; // tl: leave cap above 0 for better results
+			AlphaFunc = GREATER;
 			#if IS_NV4X
 				GET_RENDERSTATES_NV4X
 			#endif
@@ -596,6 +593,7 @@ technique Hi_Terrain
 			ZFunc = PR_ZFUNC_NOEQUAL;
 			ZWriteEnable = TRUE;
 			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_Shared_ZFillLightMap();
 			PixelShader = compile ps_3_0 PS_Shared_ZFillLightMap_2();
 		#endif

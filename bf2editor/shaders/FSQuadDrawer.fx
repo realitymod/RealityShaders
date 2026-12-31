@@ -517,6 +517,7 @@ float4 PS_Blur(VS2PS_Blit Input) : COLOR0
 		AlphaBlendEnable = FALSE; \
 		StencilEnable = FALSE; \
 		AlphaTestEnable = FALSE; \
+		\
 		VertexShader = compile vs_3_0 VERTEX_SHADER; \
 		PixelShader = compile ps_3_0 PIXEL_SHADER; \
 	} \
@@ -664,6 +665,7 @@ technique Blit
 	pass ClearAlpha
 	{
 		ColorWriteEnable = ALPHA;
+
 		VertexShader = compile vs_3_0 VS_Blit_Magnified(); // is this needed? -mosq
 		PixelShader = compile ps_3_0 PS_Clear();
 	}
@@ -769,6 +771,7 @@ technique StencilPasses
 		AlphaBlendEnable = FALSE;
 		AlphaTestEnable = FALSE;
 		StencilEnable = FALSE;
+
 		VertexShader = compile vs_3_0 VS_Blit();
 		PixelShader = compile ps_3_0 PS_StencilMap();
 	}

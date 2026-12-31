@@ -140,7 +140,6 @@ technique defaultShader
 	pass p0
 	{
 		CullMode = NONE;
-		AlphaTestEnable = FALSE;
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -157,6 +156,7 @@ technique defaultShader
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = FALSE;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			AlphaBlendEnable = (alphaBlendEnable);

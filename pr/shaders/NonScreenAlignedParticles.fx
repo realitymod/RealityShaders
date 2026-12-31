@@ -267,8 +267,6 @@ RGraphics_PS2FB PS_Particle_High(VS2PS Input)
 	StencilEnable = FALSE; \
 	StencilFunc = ALWAYS; \
 	StencilPass = ZERO; \
-	AlphaTestEnable = TRUE; \
-	AlphaRef = (_AlphaPixelTestRef); \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCBLEND; \
 	DestBlend = DESTBLEND; \
@@ -373,6 +371,9 @@ technique NSAParticleShowFill
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = (_AlphaPixelTestRef);
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_ShowFill();
 		#endif
@@ -396,6 +397,9 @@ technique NSAParticleLow
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = (_AlphaPixelTestRef);
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_Low();
 		#endif
@@ -419,6 +423,9 @@ technique NSAParticleMedium
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = (_AlphaPixelTestRef);
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_Medium();
 		#endif
@@ -442,6 +449,9 @@ technique NSAParticleHigh
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = (_AlphaPixelTestRef);
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_High();
 		#endif

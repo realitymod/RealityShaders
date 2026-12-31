@@ -237,10 +237,6 @@ technique roadcompiledFull
 		DepthBias = PR_DEPTHBIAS_ROAD;
 		SlopeScaleDepthBias = PR_SLOPESCALE_ROAD;
 
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
-
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
@@ -257,6 +253,9 @@ technique roadcompiledFull
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;
@@ -326,11 +325,6 @@ technique roadcompiledLightingOnly
 {
 	pass p0
 	{
-		AlphaTestEnable = TRUE;
-		AlphaFunc = GREATER;
-		AlphaRef = 0;
-
-
 		// CullMode = NONE;
 		// FillMode = WIREFRAME;
 		DepthBias = PR_DEPTHBIAS_ROAD;
@@ -352,10 +346,14 @@ technique roadcompiledLightingOnly
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
 			ZEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_RoadCompiled();
 			PixelShader = compile ps_3_0 PS_RoadCompiled_LightingOnly();
 		#endif

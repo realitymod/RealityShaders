@@ -233,10 +233,6 @@ technique Low_Terrain
 	{
 		CullMode = CW;
 
-		AlphaTestEnable = TRUE;
-		AlphaRef = 15;
-		AlphaFunc = GREATER;
-
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
@@ -255,6 +251,9 @@ technique Low_Terrain
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = 15;
+			AlphaFunc = GREATER;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = FALSE;

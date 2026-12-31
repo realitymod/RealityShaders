@@ -185,8 +185,6 @@ technique Variable
 {
 	pass p0
 	{
-		AlphaTestEnable = FALSE;
-
 		CullMode = CCW;
 
 		#if PR_DEBUG_MODE
@@ -205,6 +203,7 @@ technique Variable
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = FALSE;
 			AlphaBlendEnable = FALSE;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;

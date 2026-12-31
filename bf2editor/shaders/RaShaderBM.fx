@@ -540,8 +540,6 @@ technique Variable
 {
 	pass p0
 	{
-		AlphaTestEnable = (AlphaTest);
-		AlphaRef = (AlphaTestRef);
 
 		#if _POINTLIGHT_
 			AlphaBlendEnable = TRUE;
@@ -568,8 +566,11 @@ technique Variable
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = (AlphaTest);
+			AlphaRef = (AlphaTestRef);
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_BundledMesh();
 			PixelShader = compile ps_3_0 PS_BundledMesh();
 		#endif

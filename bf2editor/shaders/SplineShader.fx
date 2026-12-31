@@ -274,6 +274,7 @@ technique controlpoint
 			PixelShader = compile ps_3_0 PS_Debug_ControlPoint();
 		#else
 			AlphaBlendEnable = FALSE;
+
 			VertexShader = compile vs_3_0 VS_ControlPoint();
 			PixelShader = compile ps_3_0 PS_ControlPoint();
 		#endif

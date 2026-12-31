@@ -262,6 +262,7 @@ technique defaultTechnique
 		#else
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
+
 			VertexShader = compile vs_3_0 VS_TrunkOG();
 			PixelShader = compile ps_3_0 PS_TrunkOG();
 		#endif

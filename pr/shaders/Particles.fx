@@ -284,9 +284,6 @@ RGraphics_PS2FB_NoDepth PS_Particle_High_Additive(VS2PS Input)
 	StencilEnable = FALSE; \
 	StencilFunc = ALWAYS; \
 	StencilPass = ZERO; \
-	AlphaTestEnable = TRUE; \
-	AlphaFunc = GREATER; \
-	AlphaRef = 0; \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCBLEND; \
 	DestBlend = DESTBLEND; \
@@ -366,6 +363,10 @@ technique ParticleShowFill
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_ShowFill();
 		#endif
@@ -387,6 +388,10 @@ technique ParticleLow
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_Low();
 		#endif
@@ -408,6 +413,10 @@ technique ParticleMedium
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_Medium();
 		#endif
@@ -429,6 +438,10 @@ technique ParticleHigh
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_High();
 		#endif
@@ -450,6 +463,10 @@ technique AdditiveLow
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_Low_Additive();
 		#endif
@@ -471,6 +488,10 @@ technique AdditiveHigh
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaFunc = GREATER;
+			AlphaRef = 0;
+
 			VertexShader = compile vs_3_0 VS_Particle();
 			PixelShader = compile ps_3_0 PS_Particle_High_Additive();
 		#endif

@@ -150,6 +150,7 @@ technique Line
 	pass p0
 	{
 		AlphaTestEnable = FALSE;
+
 		VertexShader = compile vs_3_0 VS_Line();
 		PixelShader = compile ps_3_0 PS_Line();
 	}

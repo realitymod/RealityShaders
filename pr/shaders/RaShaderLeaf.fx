@@ -386,9 +386,6 @@ technique defaultTechnique
 	pass p0
 	{
 		CullMode = NONE;
-		AlphaTestEnable = TRUE;
-		AlphaRef = PR_ALPHA_REF_LEAF;
-		AlphaFunc = GREATER;
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -405,6 +402,9 @@ technique defaultTechnique
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = PR_ALPHA_REF_LEAF;
+			AlphaFunc = GREATER;
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			#if _POINTLIGHT_

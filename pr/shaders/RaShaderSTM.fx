@@ -443,9 +443,6 @@ technique defaultTechnique
 {
 	pass p0
 	{
-		AlphaTestEnable = (AlphaTest);
-		AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work
-
 		#if _POINTLIGHT_
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			AlphaBlendEnable = TRUE;
@@ -467,8 +464,11 @@ technique defaultTechnique
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = (AlphaTest);
+			AlphaRef = PR_ALPHA_REF; // temporary hack by johan because "m_shaderSettings.m_alphaTestRef = 127" somehow doesn't work
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_NOEQUAL;
+
 			VertexShader = compile vs_3_0 VS_StaticMesh();
 			PixelShader = compile ps_3_0 PS_StaticMesh();
 		#endif

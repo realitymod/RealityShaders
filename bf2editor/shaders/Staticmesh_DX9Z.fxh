@@ -408,6 +408,7 @@ float4 PS_ZAndDiffusebasedetaildirtcrackparallax(VS2PS_ZAndDiffusebasedetaildirt
 			StencilFunc = ALWAYS; \
 			StencilZFail = KEEP; \
 			StencilPass = REPLACE; \
+			\
 			VertexShader = compile vs_3_0 VERTEX_SHADER; \
 			PixelShader = compile ps_3_0 PIXEL_SHADER; \
 		} \

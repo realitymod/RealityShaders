@@ -529,10 +529,6 @@ technique SkyDomeFlareOccludeCheck
 		CullMode = NONE;
 		ColorWriteEnable = 0;
 
-		AlphaTestEnable = TRUE;
-		AlphaRef = 50; // 255
-		AlphaFunc = GREATER; // LESS
-
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
 				PR_DEBUG_OVERDRAW_RENDERSTATES
@@ -551,12 +547,16 @@ technique SkyDomeFlareOccludeCheck
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = 50; // 255
+			AlphaFunc = GREATER; // LESS
 			ZEnable = TRUE;
 			ZFunc = ALWAYS;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
 			PixelShader = compile ps_3_0 PS_SkyDome_Flare_Occlude();
 		#endif
@@ -569,10 +569,6 @@ technique SkyDomeFlareOcclude
 	{
 		CullMode = NONE;
 		ColorWriteEnable = 0;
-
-		AlphaTestEnable = TRUE;
-		AlphaRef = 50; // 255
-		AlphaFunc = GREATER; // LESS
 
 		#if PR_DEBUG_MODE
 			#if PR_DEBUG_OVERDRAW
@@ -592,12 +588,16 @@ technique SkyDomeFlareOcclude
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = 50; // 255
+			AlphaFunc = GREATER; // LESS
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_NOEQUAL;
 			ZWriteEnable = FALSE;
 			AlphaBlendEnable = TRUE;
 			SrcBlend = SRCALPHA;
 			DestBlend = INVSRCALPHA;
+
 			VertexShader = compile vs_3_0 VS_SkyDome_SunFlare();
 			PixelShader = compile ps_3_0 PS_SkyDome_Flare_Occlude();
 		#endif

@@ -219,6 +219,7 @@ technique t0_usezbuffer
 			ZEnable = TRUE;
 			ZFunc = PR_ZFUNC_WITHEQUAL;
 			ZWriteEnable = TRUE;
+
 			VertexShader = compile vs_3_0 VS_Debug_Circle();
 			PixelShader = compile ps_3_0 PS_Debug_Circle();
 		#endif

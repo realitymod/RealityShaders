@@ -140,9 +140,6 @@ RGraphics_PS2FB_NoDepth PS_Additive(VS2PS Input)
 	ZEnable = TRUE; \
 	ZFunc = PR_ZFUNC_WITHEQUAL; \
 	ZWriteEnable = ZWRITE; \
-	AlphaTestEnable = TRUE; \
-	AlphaRef = 0; \
-	AlphaFunc = GREATER; \
 	AlphaBlendEnable = TRUE; \
 	SrcBlend = SRCBLEND; \
 	DestBlend = DESTBLEND; \
@@ -215,6 +212,10 @@ technique Diffuse
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = 0;
+			AlphaFunc = GREATER;
+
 			VertexShader = compile vs_3_0 VS_Diffuse();
 			PixelShader = compile ps_3_0 PS_Diffuse();
 		#endif
@@ -236,6 +237,10 @@ technique Additive
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = 0;
+			AlphaFunc = GREATER;
+
 			VertexShader = compile vs_3_0 VS_Diffuse();
 			PixelShader = compile ps_3_0 PS_Additive();
 		#endif
@@ -257,6 +262,10 @@ technique DiffuseWithZWrite
 			VertexShader = compile vs_3_0 VS_Debug();
 			PixelShader = compile ps_3_0 PS_Debug();
 		#else
+			AlphaTestEnable = TRUE;
+			AlphaRef = 0;
+			AlphaFunc = GREATER;
+
 			VertexShader = compile vs_3_0 VS_Diffuse();
 			PixelShader = compile ps_3_0 PS_Diffuse();
 		#endif

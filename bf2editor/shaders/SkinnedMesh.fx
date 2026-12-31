@@ -377,6 +377,7 @@ technique humanskin
 	pass Pre
 	{
 		GET_RENDERSTATES_SKIN(NONE)
+
 		VertexShader = compile vs_3_0 VS_PreSkin();
 		PixelShader = compile ps_3_0 PS_PreSkin();
 	}
@@ -384,6 +385,7 @@ technique humanskin
 	pass PreShadowed
 	{
 		GET_RENDERSTATES_SKIN(NONE)
+
 		VertexShader = compile vs_3_0 VS_ShadowedPreSkin();
 		PixelShader = compile ps_3_0 PS_ShadowedPreSkin();
 	}
@@ -391,6 +393,7 @@ technique humanskin
 	pass Apply
 	{
 		GET_RENDERSTATES_SKIN(CCW)
+
 		VertexShader = compile vs_3_0 VS_ApplySkin();
 		PixelShader = compile ps_3_0 PS_ApplySkin();
 	}
@@ -458,6 +461,7 @@ technique DrawShadowMap
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap();
 	}
@@ -471,6 +475,7 @@ technique DrawShadowMap
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap_Alpha();
 	}
@@ -482,6 +487,7 @@ technique DrawShadowMap
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap();
 	}
@@ -498,6 +504,7 @@ technique DrawShadowMapNV
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap();
 	}
@@ -511,6 +518,7 @@ technique DrawShadowMapNV
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap_Alpha();
 	}
@@ -522,6 +530,7 @@ technique DrawShadowMapNV
 		#endif
 
 		GET_RENDERSTATES_SHADOWMAP
+
 		VertexShader = compile vs_3_0 VS_ShadowMap();
 		PixelShader = compile ps_3_0 PS_ShadowMap();
 	}
